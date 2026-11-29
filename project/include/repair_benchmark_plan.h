@@ -169,9 +169,14 @@ inline std::vector<DoubleRepairCase> make_olrc_k64_double_block_cases()
     l0_l1_sources.insert(l0_l1_sources.end(), {64, 65, 66});
     auto l0_l2_sources = inclusive_range(0, 41);
     l0_l2_sources.insert(l0_l2_sources.end(), {64, 65, 66});
+    auto l0_l4_sources = inclusive_range(0, 20);
+    const auto l4_data_sources = inclusive_range(42, 63);
+    l0_l4_sources.insert(l0_l4_sources.end(), l4_data_sources.begin(), l4_data_sources.end());
+    l0_l4_sources.insert(l0_l4_sources.end(), {64, 65, 66});
     return {
         {"L0+L1", {{{67, 68}, std::move(l0_l1_sources)}}},
         {"L0+L2", {{{67, 69}, std::move(l0_l2_sources)}}},
+        {"L0+L4", {{{67, 71}, std::move(l0_l4_sources)}}},
         {"G0+L4", {{{64, 71}, inclusive_range(0, 63)}}},
     };
 }
