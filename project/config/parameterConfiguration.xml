@@ -3,14 +3,14 @@
     <AlignedSize>4096</AlignedSize>
     <UnitSize>8192</UnitSize>
     <BlockSize>16777216</BlockSize>
-    <CoordinatorIP>172.16.2.163</CoordinatorIP>
+    <CoordinatorIP>172.16.2.9</CoordinatorIP>
     <CoordinatorPort>55555</CoordinatorPort>
     <AppendMode>UNILRC_MODE</AppendMode>
     <alpha>2</alpha>
-    <CodeType>NLRC</CodeType>
-    <k>96</k>
+    <CodeType>OLRC</CodeType>
+    <k>64</k>
     <r>3</r>
-    <z>7</z>
-    <NodeNum>140</NodeNum>
+    <z>5</z>
+    <NodeNum>72</NodeNum>
     <ClientIP>172.16.2.54</ClientIP>
 </Configuration>
