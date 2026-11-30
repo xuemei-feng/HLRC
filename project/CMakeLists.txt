@@ -1636,3 +1636,39 @@ add_executable(olrc_layout_verify
 target_include_directories(olrc_layout_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_test(NAME olrc_layout_verify COMMAND olrc_layout_verify)
 set_tests_properties(olrc_layout_verify PROPERTIES TIMEOUT 30)
+
+# WiseCode step 1: deterministic scalar GF(2^16), independent of existing GF(2^8) code.
+add_library(wise_code_gf16 STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/gf16.cpp
+)
+target_include_directories(wise_code_gf16 PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_executable(wise_code_gf16_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_gf16_test.cpp
+)
+target_include_directories(wise_code_gf16_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/gf-complete/include
+)
+target_link_libraries(wise_code_gf16_test PRIVATE
+    wise_code_gf16
+    -lgf_complete
+)
+add_test(NAME wise_code_gf16_test COMMAND wise_code_gf16_test)
+set_tests_properties(wise_code_gf16_test PROPERTIES TIMEOUT 30)
+
+# WiseCode step 2: A.3 structural SPCM incidence only; no numeric coefficients.
+add_library(wise_code_structure STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/structure.cpp
+)
+target_include_directories(wise_code_structure PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_executable(wise_code_structure_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_structure_test.cpp
+)
+target_link_libraries(wise_code_structure_test PRIVATE wise_code_structure)
+add_test(NAME wise_code_structure_test COMMAND wise_code_structure_test)
+set_tests_properties(wise_code_structure_test PROPERTIES TIMEOUT 30)
