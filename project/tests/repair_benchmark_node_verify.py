@@ -16,8 +16,21 @@ assert "--failed-node" in benchmark and "--expected-blocks" in benchmark
 assert "node mode forbids --stripe-id" in benchmark
 assert "node mode forbids --check-plan" in benchmark
 assert "only valid in node mode" in benchmark
-assert "block_num != options.expected_blocks" in benchmark
-assert "block_num != measured_block_count" in benchmark
+assert re.search(
+    r"const int expected_blocks = options\.expected_blocks >= 0\s*"
+    r"\? options\.expected_blocks\s*: config->RepairStripeCount;",
+    benchmark,
+)
+assert re.search(
+    r'expected_blocks_source\s*=\s*options\.expected_blocks >= 0\s*'
+    r'\? "cli" : "config";',
+    benchmark,
+)
+assert "block_num != expected_blocks" in benchmark
+assert "measured_block_count" not in benchmark
+assert "config->n != config->NodeNum" in benchmark
+assert "explicit layout support is required" in benchmark
+assert "options.failed_node >= config->NodeNum" in benchmark
 assert "mean=" in benchmark and "median=" in benchmark and "p95=" in benchmark
 assert (
     "round,failed_node,block_count,repair_concurrency,block_size_bytes,"
@@ -33,6 +46,7 @@ assert re.search(r"config_path,\s*false\)", body)
 assert ".list_stripes(" not in body
 assert ".set(" not in body
 assert "make_repair_plan(" not in body
+assert re.search(r"for \(int iteration.*?if \(block_num != expected_blocks\)", body, re.S)
 
 assert re.search(
     r"bool\s+repair_boost_node\(int node_id, int &block_num,\s*"

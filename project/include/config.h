@@ -29,6 +29,7 @@ public:
   int r;
   int NodeNum;
   int RepairConcurrency = 1;
+  int RepairStripeCount = 30;
   std::string CoordinatorIP;
   std::string ClientIP;
   int CoordinatorPort;

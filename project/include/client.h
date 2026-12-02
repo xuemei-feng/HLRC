@@ -176,6 +176,7 @@ public:
                                   const int parity_slice_size,
                                   const int parity_slice_offset);
   std::vector<int> get_parameters();
+  bool list_stripes(std::vector<int> &ids, std::string *error = nullptr);
   std::vector<int> list_stripes();
   bool decode_test(int stripe_id, int failed_block_id, std::string client_ip,
                    int client_port, double &decode_time);

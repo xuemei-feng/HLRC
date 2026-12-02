@@ -147,7 +147,8 @@ aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src/   PROJECT_SRC)
 
 # Targets (client|server)
 foreach (_target
-       run_coordinator run_proxy run_datanode main_client repair_benchmark)
+       run_coordinator run_proxy run_datanode main_client repair_benchmark
+       prepare_repair_experiment)
     add_executable(${_target}
             ${cn_proto_srcs}
             ${cn_grpc_srcs}
@@ -219,6 +220,12 @@ add_test(NAME repair_concurrency_config_verify
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_concurrency_config_verify.py
             ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(repair_concurrency_config_verify PROPERTIES TIMEOUT 30)
+
+add_test(NAME prepare_repair_experiment_verify
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/prepare_repair_experiment_verify.py
+            ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(prepare_repair_experiment_verify PROPERTIES TIMEOUT 30)
 
 # Layout 单元测试（仅依赖 encoder_layout，不依赖 gRPC）
 add_executable(layout_test

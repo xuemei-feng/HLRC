@@ -13,5 +13,6 @@
     <z>7</z>
     <NodeNum>106</NodeNum>
     <RepairConcurrency>1</RepairConcurrency>
+    <RepairStripeCount>30</RepairStripeCount>
     <ClientIP>172.16.2.54</ClientIP>
 </Configuration>

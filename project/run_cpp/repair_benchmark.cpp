@@ -1307,6 +1307,11 @@ int run_node_benchmark(const BenchmarkOptions &options,
     }
   }
 
+  const int expected_blocks = options.expected_blocks >= 0
+                                  ? options.expected_blocks
+                                  : config->RepairStripeCount;
+  const char *expected_blocks_source =
+      options.expected_blocks >= 0 ? "cli" : "config";
   const std::string client_ip = config->ClientIP;
   const int client_port = 44444;
   ECProject::Client client(client_ip, client_port,
@@ -1321,10 +1326,11 @@ int run_node_benchmark(const BenchmarkOptions &options,
       << "Repair benchmark: mode=logical-overwrite, failure=node, failed_node="
       << options.failed_node << ", repeat=" << options.repeat
       << ", warmup=" << options.warmup
-      << ", concurrency=" << config->RepairConcurrency << std::endl;
+      << ", concurrency=" << config->RepairConcurrency
+      << ", expected_blocks=" << expected_blocks
+      << ", expected_blocks_source=" << expected_blocks_source << std::endl;
 
   std::vector<double> samples;
-  int measured_block_count = -1;
   for (int iteration = 0; iteration < options.warmup + options.repeat;
        ++iteration) {
     const bool warming_up = iteration < options.warmup;
@@ -1349,22 +1355,12 @@ int run_node_benchmark(const BenchmarkOptions &options,
                 << std::endl;
       return 1;
     }
-    if (options.expected_blocks >= 0 && block_num != options.expected_blocks) {
+    if (block_num != expected_blocks) {
       std::cerr << "Error: " << (warming_up ? "warmup" : "measured")
                 << " round " << round << " returned " << block_num
-                << " blocks; expected " << options.expected_blocks << "."
-                << std::endl;
+                << " blocks; expected " << expected_blocks << " from "
+                << expected_blocks_source << "." << std::endl;
       return 1;
-    }
-    if (!warming_up && options.expected_blocks < 0) {
-      if (measured_block_count < 0)
-        measured_block_count = block_num;
-      else if (block_num != measured_block_count) {
-        std::cerr << "Error: measured round " << round << " returned "
-                  << block_num << " blocks; first measured round returned "
-                  << measured_block_count << "." << std::endl;
-        return 1;
-      }
     }
 
     const double blocks_per_second = latency > 0.0 ? block_num / latency : 0.0;
@@ -1488,8 +1484,23 @@ int main(int argc, char **argv) {
 
   std::cout << "Current code type: " << config->CodeType << std::endl;
 
-  if (node_mode)
+  if (node_mode) {
+    if (config->n != config->NodeNum) {
+      std::cerr << "Error: node mode requires XML n == NodeNum because the "
+                   "current experiment model assumes one block per node per "
+                   "stripe; explicit layout support is required for n="
+                << config->n << ", NodeNum=" << config->NodeNum << "."
+                << std::endl;
+      return 1;
+    }
+    if (options.failed_node >= config->NodeNum) {
+      std::cerr << "Error: failed node " << options.failed_node
+                << " must be less than NodeNum=" << config->NodeNum << "."
+                << std::endl;
+      return 1;
+    }
     return run_node_benchmark(options, config, config_path);
+  }
 
   RepairPlan repair_plan;
   std::string plan_error;

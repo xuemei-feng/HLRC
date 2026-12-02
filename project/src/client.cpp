@@ -1477,7 +1477,8 @@ bool Client::delete_all_stripes() {
   return false;
 }
 
-std::vector<int> Client::list_stripes() {
+bool Client::list_stripes(std::vector<int> &ids, std::string *error) {
+  ids.clear();
   grpc::ClientContext context;
   coordinator_proto::RequestToCoordinator request;
   request.set_name(m_clientID);
@@ -1485,11 +1486,24 @@ std::vector<int> Client::list_stripes() {
   grpc::Status status =
       m_coordinator_ptr->listStripes(&context, request, &reply);
   if (!status.ok()) {
-    std::cout << "[Client] list stripes failed: " << status.error_message()
-              << std::endl;
-    return {};
+    const std::string message =
+        "[Client] list stripes failed: " + status.error_message();
+    if (error != nullptr)
+      *error = message;
+    else
+      std::cout << message << std::endl;
+    return false;
   }
-  return std::vector<int>(reply.stripe_ids().begin(), reply.stripe_ids().end());
+  ids.assign(reply.stripe_ids().begin(), reply.stripe_ids().end());
+  if (error != nullptr)
+    error->clear();
+  return true;
+}
+
+std::vector<int> Client::list_stripes() {
+  std::vector<int> ids;
+  list_stripes(ids);
+  return ids;
 }
 
 std::vector<int> Client::get_parameters() {

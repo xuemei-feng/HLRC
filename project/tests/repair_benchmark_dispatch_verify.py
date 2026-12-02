@@ -10,6 +10,9 @@ from pathlib import Path
 
 
 BINARY = str(Path(sys.argv.pop(1)).resolve())
+PREPARE_SOURCE = (Path(__file__).resolve().parents[1] / "run_cpp" / "prepare_repair_experiment.cpp").read_text()
+assert 'argument == "--target-stripe-count" || argument == "--stripe-count"' in PREPARE_SOURCE
+assert "duplicate target stripe count option" in PREPARE_SOURCE
 FAILURE_COUNTS = {"single": 1, "double": 2, "triple": 3, "quadruple": 4}
 CASE_COUNTS = {
     "NLRC": {64: (2, 4, 3, 2), 96: (2, 5, 5, 5), 128: (2, 4, 5, 6)},

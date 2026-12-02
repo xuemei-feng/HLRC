@@ -53,6 +53,10 @@ void Config::validateConfig() const {
     throw std::runtime_error("Invalid RepairConcurrency: actual=" +
                              std::to_string(RepairConcurrency) +
                              ", required=positive integer");
+  if (RepairStripeCount <= 0)
+    throw std::runtime_error("Invalid RepairStripeCount: actual=" +
+                             std::to_string(RepairStripeCount) +
+                             ", required=positive integer");
   if (k <= 0 || r <= 0 || z <= 0)
     throw std::runtime_error(
         "Invalid coding parameters for " + CodeType +
@@ -165,6 +169,18 @@ void Config::loadConfig(const std::string &configPath) {
           ", required=positive integer");
     RepairConcurrency = value;
   }
+  RepairStripeCount = 30;
+  if (const auto *element = root->FirstChildElement("RepairStripeCount")) {
+    int value = 0;
+    const char *text = element->GetText();
+    if (text == nullptr ||
+        element->QueryIntText(&value) != tinyxml2::XML_SUCCESS || value <= 0)
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairStripeCount': actual=" +
+          std::string(text == nullptr ? "<empty>" : text) +
+          ", required=positive integer");
+    RepairStripeCount = value;
+  }
   CoordinatorIP = requiredElement(root, "CoordinatorIP", configPath)->GetText();
   const tinyxml2::XMLElement *client = root->FirstChildElement("ClientIP");
   ClientIP = client && client->GetText() ? client->GetText() : "127.0.0.1";
@@ -186,6 +202,7 @@ void Config::printConfigs() const {
             << ")" << std::endl;
   std::cout << "  NodeNum: " << NodeNum << " nodes" << std::endl;
   std::cout << "  RepairConcurrency: " << RepairConcurrency << std::endl;
+  std::cout << "  RepairStripeCount: " << RepairStripeCount << std::endl;
   std::cout << "  CoordinatorIP: " << CoordinatorIP << std::endl;
   std::cout << "  ClientIP: " << ClientIP << std::endl;
   std::cout << "  CoordinatorPort: " << CoordinatorPort << std::endl;
