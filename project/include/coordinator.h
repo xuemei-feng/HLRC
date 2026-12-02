@@ -13,6 +13,7 @@
 #include <config.h>
 #include <toolbox.h>
 #include "encoder.h"
+#include "repair_node_planner.h"
 // #define IF_DEBUG true
 #define IF_DEBUG false
 namespace ECProject

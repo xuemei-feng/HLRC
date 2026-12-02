@@ -3,6 +3,14 @@ project(project)
 
 enable_testing()
 
+# RepairBoost pure scheduler unit test (no gRPC dependency).
+add_executable(repair_worker_scheduler_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_worker_scheduler_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp)
+target_include_directories(repair_worker_scheduler_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_test(NAME repair_worker_scheduler_test COMMAND repair_worker_scheduler_test)
+set_tests_properties(repair_worker_scheduler_test PROPERTIES TIMEOUT 30)
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME parameter_configuration_test
     COMMAND ${Python3_EXECUTABLE} -m unittest test_generate_xml_from_ini.py
@@ -160,6 +168,8 @@ foreach (_target
             ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
             #${_target}.cpp
             )
     target_link_libraries(${_target}
@@ -172,6 +182,43 @@ foreach (_target
             -lJerasure -lgf_complete
             )
 endforeach ()
+
+add_executable(min_single_block_recovery_plan_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/min_single_block_recovery_plan_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES})
+target_include_directories(min_single_block_recovery_plan_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(min_single_block_recovery_plan_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME min_single_block_recovery_plan_test COMMAND min_single_block_recovery_plan_test)
+set_tests_properties(min_single_block_recovery_plan_test PROPERTIES TIMEOUT 60)
+
+
+add_executable(repair_node_planner_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_node_planner_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES})
+target_include_directories(repair_node_planner_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(repair_node_planner_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME repair_node_planner_test COMMAND repair_node_planner_test)
+set_tests_properties(repair_node_planner_test PROPERTIES TIMEOUT 60)
+
+add_test(NAME coordinator_full_node_repairboost_verify
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/coordinator_full_node_repairboost_verify.py
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/coordinator.cpp)
+set_tests_properties(coordinator_full_node_repairboost_verify PROPERTIES TIMEOUT 30)
+
+add_test(NAME repair_concurrency_config_verify
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_concurrency_config_verify.py
+            ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(repair_concurrency_config_verify PROPERTIES TIMEOUT 30)
 
 # Layout 单元测试（仅依赖 encoder_layout，不依赖 gRPC）
 add_executable(layout_test
@@ -189,6 +236,9 @@ add_test(NAME repair_benchmark_dispatch_verify
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_benchmark_dispatch_verify.py
             $<TARGET_FILE:repair_benchmark>)
 set_tests_properties(repair_benchmark_dispatch_verify PROPERTIES TIMEOUT 60)
+add_test(NAME repair_benchmark_node_verify
+         COMMAND ${Python3_EXECUTABLE}
+                 ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_benchmark_node_verify.py)
 
 # Exp#7: pure encoding microbenchmark (no gRPC / cluster)
 add_executable(encode_benchmark

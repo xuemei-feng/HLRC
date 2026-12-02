@@ -8,9 +8,10 @@
     <AppendMode>UNILRC_MODE</AppendMode>
     <alpha>2</alpha>
     <CodeType>OLRC</CodeType>
-    <k>64</k>
+    <k>96</k>
     <r>3</r>
-    <z>5</z>
-    <NodeNum>72</NodeNum>
+    <z>7</z>
+    <NodeNum>106</NodeNum>
+    <RepairConcurrency>1</RepairConcurrency>
     <ClientIP>172.16.2.54</ClientIP>
 </Configuration>

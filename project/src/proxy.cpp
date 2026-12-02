@@ -2942,12 +2942,19 @@ namespace ECProject
           const std::string key = multi_output
               ? recovery_request->custom_failed_block_keys(i)
               : recovery_request->failed_block_key();
+          if (!multi_output &&
+              (recovery_request->replaced_node_ip().empty() ||
+               recovery_request->replaced_node_port() <= 0)) {
+            std::free(recovered);
+            return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                                "invalid single-output recovery target");
+          }
           const std::string target_ip = multi_output
               ? recovery_request->custom_target_proxy_ips(i)
-              : proxy_ip_port.substr(0, proxy_ip_port.rfind(':'));
+              : recovery_request->replaced_node_ip();
           const int target_port = multi_output
               ? recovery_request->custom_target_proxy_ports(i)
-              : std::stoi(proxy_ip_port.substr(proxy_ip_port.rfind(':') + 1));
+              : recovery_request->replaced_node_port();
           write_jobs.emplace_back([this, recovered, i, failed_id,
                                       key, target_ip, target_port, &write_back_times]() {
             const auto write_start = std::chrono::steady_clock::now();

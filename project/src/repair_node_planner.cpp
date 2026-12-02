@@ -1,0 +1,130 @@
+#include "repair_node_planner.h"
+
+#include "encoder.h"
+
+#include <limits>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+namespace ECProject {
+namespace RepairBoost {
+namespace {
+
+bool supported_olrc_parameters(int k, int r, int z) {
+  return (k == 64 && r == 3 && z == 5) || (k == 96 && r == 3 && z == 7) ||
+         (k == 128 && r == 3 && z == 9);
+}
+
+std::string stripe_context(int stripe_id) {
+  return "stripe " + std::to_string(stripe_id);
+}
+
+} // namespace
+
+NodeRepairPlan build_node_repair_plan(
+    const std::string &code_type, const std::vector<StripePlacement> &stripes,
+    int failed_node_id, const std::vector<int> &healthy_node_ids) {
+  if (stripes.empty())
+    throw std::invalid_argument("stripes must not be empty");
+  if (failed_node_id < 0)
+    throw std::invalid_argument("failed node must be non-negative");
+  if (code_type != "OLRC")
+    throw std::invalid_argument("unsupported code type: " + code_type);
+
+  std::set<int> stripe_ids;
+  const uint64_t block_size = stripes.front().block_size;
+  std::vector<RepairTask> scheduler_tasks;
+  NodeRepairPlan result;
+  scheduler_tasks.reserve(stripes.size());
+  result.tasks.reserve(stripes.size());
+
+  for (size_t index = 0; index < stripes.size(); ++index) {
+    const StripePlacement &stripe = stripes[index];
+    const std::string context = stripe_context(stripe.stripe_id);
+    if (!stripe_ids.insert(stripe.stripe_id).second)
+      throw std::invalid_argument(context + ": duplicate stripe id");
+    if (!supported_olrc_parameters(stripe.k, stripe.r, stripe.z))
+      throw std::invalid_argument(context + ": invalid OLRC parameters");
+    const int64_t block_count =
+        static_cast<int64_t>(stripe.k) + stripe.r + stripe.z;
+    if (block_count <= 0 ||
+        block_count > static_cast<int64_t>(std::numeric_limits<int>::max()) ||
+        stripe.block_to_node.size() != static_cast<size_t>(block_count))
+      throw std::invalid_argument(context + ": placement size mismatch");
+    if (stripe.block_size == 0)
+      throw std::invalid_argument(context + ": block size must be positive");
+    if (stripe.block_size != block_size)
+      throw std::invalid_argument(context + ": block sizes must match");
+
+    int failed_block_id = -1;
+    int failed_block_count = 0;
+    for (size_t block_id = 0; block_id < stripe.block_to_node.size();
+         ++block_id) {
+      const int node_id = stripe.block_to_node[block_id];
+      if (node_id < 0)
+        throw std::invalid_argument(context + ": node id must be non-negative");
+      if (node_id == failed_node_id) {
+        failed_block_id = static_cast<int>(block_id);
+        ++failed_block_count;
+      }
+    }
+    if (failed_block_count != 1)
+      throw std::invalid_argument(context +
+                                  ": failed node must own exactly one block");
+
+    SingleBlockRecoveryPlan recovery;
+    if (!get_min_single_block_recovery_plan(stripe.k, stripe.r, stripe.z,
+                                            code_type, failed_block_id,
+                                            {failed_block_id}, recovery))
+      throw std::runtime_error(context +
+                               ": recovery planning failed for block " +
+                               std::to_string(failed_block_id));
+
+    std::vector<int> source_nodes;
+    source_nodes.reserve(recovery.source_block_ids.size());
+    for (int source_block_id : recovery.source_block_ids) {
+      if (source_block_id < 0 || source_block_id >= block_count)
+        throw std::runtime_error(context +
+                                 ": recovery source block is invalid");
+      const int source_node_id =
+          stripe.block_to_node[static_cast<size_t>(source_block_id)];
+      if (source_node_id == failed_node_id)
+        throw std::runtime_error(context +
+                                 ": recovery source maps to failed node");
+      source_nodes.push_back(source_node_id);
+    }
+
+    const uint64_t task_id = static_cast<uint64_t>(index);
+    scheduler_tasks.push_back(
+        {task_id, stripe.stripe_id, failed_block_id, source_nodes});
+    result.tasks.push_back(
+        {task_id, stripe.stripe_id, failed_block_id, failed_node_id, -1,
+         recovery.selected_parity_block_id,
+         std::move(recovery.source_block_ids), std::move(source_nodes)});
+  }
+
+  const SchedulingResult scheduling = assign_repair_workers(
+      scheduler_tasks, failed_node_id, healthy_node_ids, block_size);
+  if (scheduling.assignments.size() != result.tasks.size())
+    throw std::runtime_error("scheduler assignment count mismatch");
+  std::vector<bool> assigned(result.tasks.size(), false);
+  for (const RepairAssignment &assignment : scheduling.assignments) {
+    if (assignment.task_id >= result.tasks.size() ||
+        assigned[static_cast<size_t>(assignment.task_id)])
+      throw std::runtime_error("scheduler assignment task id mismatch");
+    NodeRepairPlanTask &task =
+        result.tasks[static_cast<size_t>(assignment.task_id)];
+    if (assignment.stripe_id != task.stripe_id ||
+        assignment.failed_block_id != task.failed_block_id)
+      throw std::runtime_error("scheduler assignment identity mismatch");
+    task.worker_node_id = assignment.worker_node_id;
+    assigned[static_cast<size_t>(assignment.task_id)] = true;
+  }
+  result.node_loads = scheduling.node_loads;
+  return result;
+}
+
+} // namespace RepairBoost
+} // namespace ECProject

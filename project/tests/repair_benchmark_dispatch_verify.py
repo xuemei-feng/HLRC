@@ -925,6 +925,35 @@ class DispatchVerification(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("unsupported failure type", result.stderr)
 
+    def test_node_only_options_are_rejected_before_network(self):
+        missing = subprocess.run(
+            [BINARY, "96", "node"], capture_output=True, text=True,
+            timeout=5, check=False,
+        )
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("node mode requires --failed-node", missing.stderr)
+
+        for extra, message in (
+            (("--failed-node", "2", "--stripe-id", "3"),
+             "node mode forbids --stripe-id"),
+            (("--failed-node", "2", "--check-plan"),
+             "node mode forbids --check-plan"),
+        ):
+            with self.subTest(extra=extra):
+                result = subprocess.run(
+                    [BINARY, "96", "node", *extra], capture_output=True,
+                    text=True, timeout=5, check=False,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
+
+        for extra in (("--failed-node", "2"), ("--expected-blocks", "4"),
+                      ("--output", "samples.csv")):
+            with self.subTest(extra=extra):
+                result = self.run_plan("NLRC", 96, "single", extra=extra)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("only valid in node mode", result.stderr)
+
     def test_repeat_options_are_checked_without_network(self):
         result = self.run_plan("NLRC", 96, "single", extra=(
             "--repeat", "30", "--warmup", "2", "--stripe-id", "34"))

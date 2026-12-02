@@ -1,0 +1,57 @@
+"""Verify the full-node repair benchmark source contract."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+benchmark = (ROOT / "run_cpp" / "repair_benchmark.cpp").read_text()
+header = (ROOT / "include" / "client.h").read_text()
+client = (ROOT / "src" / "client.cpp").read_text()
+
+assert 'failure_type == "node"' in benchmark
+assert "std::chrono::steady_clock::now()" in benchmark
+assert "client.repair_boost_node(options.failed_node, block_num, &rpc_error)" in benchmark
+assert "mode=logical-overwrite" in benchmark
+assert "--failed-node" in benchmark and "--expected-blocks" in benchmark
+assert "node mode forbids --stripe-id" in benchmark
+assert "node mode forbids --check-plan" in benchmark
+assert "only valid in node mode" in benchmark
+assert "block_num != options.expected_blocks" in benchmark
+assert "block_num != measured_block_count" in benchmark
+assert "mean=" in benchmark and "median=" in benchmark and "p95=" in benchmark
+assert (
+    "round,failed_node,block_count,repair_concurrency,block_size_bytes,"
+    in benchmark
+)
+
+node_body = re.search(
+    r"int run_node_benchmark\(.*?\n\}\n\n\} // namespace", benchmark, re.S
+)
+assert node_body, "node benchmark function missing"
+body = node_body.group(0)
+assert re.search(r"config_path,\s*false\)", body)
+assert ".list_stripes(" not in body
+assert ".set(" not in body
+assert "make_repair_plan(" not in body
+
+assert re.search(
+    r"bool\s+repair_boost_node\(int node_id, int &block_num,\s*"
+    r"std::string \*error = nullptr\)",
+    header,
+)
+assert re.search(r"bool Client::repair_boost_node\(", client)
+assert "block_num = reply.block_num();" in client
+assert re.search(
+    r"if \(!status\.ok\(\)\).*?return false;.*?block_num = reply\.block_num\(\);"
+    r".*?return true;",
+    client,
+    re.S,
+)
+assert re.search(
+    r"int Client::recovery_full_node\(int node_id\).*?"
+    r"repair_boost_node\(node_id, block_num\) \? block_num : 0;",
+    client,
+    re.S,
+)
+
+print("Full-node repair benchmark source verification passed")

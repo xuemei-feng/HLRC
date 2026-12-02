@@ -5,8 +5,10 @@
 
 #include <algorithm>
 #include <chrono>
-#include <exception>
 #include <cmath>
+#include <exception>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <map>
@@ -19,14 +21,13 @@
 namespace {
 
 using ECProject::RepairBenchmark::DoubleRepairCase;
-using ECProject::RepairBenchmark::TripleRepairCase;
 using ECProject::RepairBenchmark::QuadrupleRepairCase;
 using ECProject::RepairBenchmark::RepairCase;
 using ECProject::RepairBenchmark::RepairGroupCase;
 using ECProject::RepairBenchmark::RepairTask;
+using ECProject::RepairBenchmark::TripleRepairCase;
 
-struct RepairPlan
-{
+struct RepairPlan {
   std::string code_type;
   int k = 0;
   int required_r = 0;
@@ -38,14 +39,12 @@ struct RepairPlan
   std::vector<RepairGroupCase> muti_cases;
 };
 
-void append_range(std::vector<int> &ids, int first, int last)
-{
+void append_range(std::vector<int> &ids, int first, int last) {
   for (int id = first; id <= last; ++id)
     ids.push_back(id);
 }
 
-std::vector<DoubleRepairCase> make_uniform_k72_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_uniform_k72_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{72, 73}, {}};
@@ -55,8 +54,7 @@ std::vector<DoubleRepairCase> make_uniform_k72_double_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_uniform_k72_single_block_cases(int r)
-{
+std::vector<RepairCase> make_uniform_k72_single_block_cases(int r) {
   const int first_local_parity_id = 72 + r;
   std::vector<RepairCase> cases;
 
@@ -67,8 +65,7 @@ std::vector<RepairCase> make_uniform_k72_single_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_uniform_k48_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_uniform_k48_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{48, 49}, {}};
@@ -78,8 +75,7 @@ std::vector<DoubleRepairCase> make_uniform_k48_double_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_uniform_k48_single_block_cases(int r)
-{
+std::vector<RepairCase> make_uniform_k48_single_block_cases(int r) {
   const int first_local_parity_id = 48 + r;
   std::vector<RepairCase> cases;
 
@@ -94,8 +90,7 @@ std::vector<RepairCase> make_uniform_k48_single_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_uniform_k24_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_uniform_k24_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{24, 25}, {}};
@@ -105,8 +100,7 @@ std::vector<DoubleRepairCase> make_uniform_k24_double_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_uniform_k24_single_block_cases(int r)
-{
+std::vector<RepairCase> make_uniform_k24_single_block_cases(int r) {
   const int first_local_parity_id = 24 + r;
   std::vector<RepairCase> cases;
 
@@ -117,8 +111,7 @@ std::vector<RepairCase> make_uniform_k24_single_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_optimal_k48_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_optimal_k48_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask recover_g0{{48}, {}};
@@ -138,8 +131,7 @@ std::vector<DoubleRepairCase> make_optimal_k48_double_block_cases()
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_optimal_k24_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_optimal_k24_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{24, 25}, {}};
@@ -158,8 +150,7 @@ std::vector<DoubleRepairCase> make_optimal_k24_double_block_cases()
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_optimal_k72_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_optimal_k72_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask recover_g0{{72}, {}};
@@ -180,8 +171,7 @@ std::vector<DoubleRepairCase> make_optimal_k72_double_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_optimal_k72_single_block_cases(int r)
-{
+std::vector<RepairCase> make_optimal_k72_single_block_cases(int r) {
   const int first_local_parity_id = 72 + r;
   std::vector<RepairCase> cases;
 
@@ -194,8 +184,7 @@ std::vector<RepairCase> make_optimal_k72_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_optimal_k48_single_block_cases(int r)
-{
+std::vector<RepairCase> make_optimal_k48_single_block_cases(int r) {
   const int first_local_parity_id = 48 + r;
   std::vector<RepairCase> cases;
 
@@ -209,8 +198,7 @@ std::vector<RepairCase> make_optimal_k48_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_optimal_k24_single_block_cases(int r)
-{
+std::vector<RepairCase> make_optimal_k24_single_block_cases(int r) {
   const int first_local_parity_id = 24 + r;
   std::vector<RepairCase> cases;
 
@@ -223,8 +211,7 @@ std::vector<RepairCase> make_optimal_k24_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_azure_k24_single_block_cases(int r)
-{
+std::vector<RepairCase> make_azure_k24_single_block_cases(int r) {
   const int first_local_parity_id = 24 + r;
   std::vector<RepairCase> cases;
 
@@ -239,8 +226,7 @@ std::vector<RepairCase> make_azure_k24_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_azure_k48_single_block_cases(int r)
-{
+std::vector<RepairCase> make_azure_k48_single_block_cases(int r) {
   const int first_local_parity_id = 48 + r;
   std::vector<RepairCase> cases;
 
@@ -255,8 +241,7 @@ std::vector<RepairCase> make_azure_k48_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_azure_k72_single_block_cases(int r)
-{
+std::vector<RepairCase> make_azure_k72_single_block_cases(int r) {
   const int first_local_parity_id = 72 + r;
   std::vector<RepairCase> cases;
 
@@ -271,8 +256,7 @@ std::vector<RepairCase> make_azure_k72_single_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_azure_k72_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_azure_k72_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{72, 73}, {}};
@@ -282,8 +266,7 @@ std::vector<DoubleRepairCase> make_azure_k72_double_block_cases()
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_azure_k48_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_azure_k48_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{48, 49}, {}};
@@ -293,8 +276,7 @@ std::vector<DoubleRepairCase> make_azure_k48_double_block_cases()
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_azure_k24_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_azure_k24_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask g0_g1{{24, 25}, {}};
@@ -304,8 +286,7 @@ std::vector<DoubleRepairCase> make_azure_k24_double_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_lotus_k24_single_block_cases(int r)
-{
+std::vector<RepairCase> make_lotus_k24_single_block_cases(int r) {
   const int first_local_parity_id = 24 + r;
   std::vector<RepairCase> cases;
 
@@ -321,8 +302,7 @@ std::vector<RepairCase> make_lotus_k24_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_lotus_k48_single_block_cases()
-{
+std::vector<RepairCase> make_lotus_k48_single_block_cases() {
   std::vector<RepairCase> cases;
 
   RepairCase d0{"D0", 0, {1, 2, 3, 4, 5, 50}};
@@ -351,8 +331,7 @@ std::vector<RepairCase> make_lotus_k48_single_block_cases()
   return cases;
 }
 
-std::vector<RepairCase> make_lotus_k72_single_block_cases(int r)
-{
+std::vector<RepairCase> make_lotus_k72_single_block_cases(int r) {
   const int first_local_parity_id = 72 + r;
   std::vector<RepairCase> cases;
 
@@ -381,8 +360,7 @@ std::vector<RepairCase> make_lotus_k72_single_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_lotus_k96_single_block_cases(int r)
-{
+std::vector<RepairCase> make_lotus_k96_single_block_cases(int r) {
   const int first_local_parity_id = 96 + r;
   std::vector<RepairCase> cases;
 
@@ -412,8 +390,7 @@ std::vector<RepairCase> make_lotus_k96_single_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_lotus_k24_double_block_cases(int r)
-{
+std::vector<DoubleRepairCase> make_lotus_k24_double_block_cases(int r) {
   const int first_local_parity_id = 24 + r;
   std::vector<DoubleRepairCase> cases;
 
@@ -425,8 +402,7 @@ std::vector<DoubleRepairCase> make_lotus_k24_double_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_lotus_k48_double_block_cases()
-{
+std::vector<DoubleRepairCase> make_lotus_k48_double_block_cases() {
   std::vector<DoubleRepairCase> cases;
 
   RepairTask l0{{50}, {}};
@@ -451,8 +427,7 @@ std::vector<DoubleRepairCase> make_lotus_k48_double_block_cases()
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_lotus_k72_double_block_cases(int r)
-{
+std::vector<DoubleRepairCase> make_lotus_k72_double_block_cases(int r) {
   const int first_local_parity_id = 72 + r;
   std::vector<DoubleRepairCase> cases;
 
@@ -472,8 +447,7 @@ std::vector<DoubleRepairCase> make_lotus_k72_double_block_cases(int r)
   return cases;
 }
 
-std::vector<DoubleRepairCase> make_lotus_k96_double_block_cases(int r)
-{
+std::vector<DoubleRepairCase> make_lotus_k96_double_block_cases(int r) {
   const int first_local_parity_id = 96 + r;
   std::vector<DoubleRepairCase> cases;
 
@@ -493,8 +467,7 @@ std::vector<DoubleRepairCase> make_lotus_k96_double_block_cases(int r)
   return cases;
 }
 
-std::vector<RepairCase> make_alrc_k64_single_block_cases()
-{
+std::vector<RepairCase> make_alrc_k64_single_block_cases() {
   std::vector<RepairCase> cases;
   RepairCase l0{"L0", 67, {}};
   append_range(l0.source_block_ids, 0, 20);
@@ -510,97 +483,107 @@ std::vector<RepairCase> make_alrc_k64_single_block_cases()
 
 bool make_repair_plan(const std::string &code_type, int k,
                       const std::string &failure_type, int configured_r,
-                      RepairPlan &plan, std::string &error)
-{
+                      RepairPlan &plan, std::string &error) {
   plan = RepairPlan{};
   plan.code_type = code_type;
   plan.k = k;
 
   // These shared branches own only the three standard LRC registries.
   // NLRC/HLRC use their own parameter validation and registries below.
-  const bool standard_lrc = code_type == "AzureLRC" || code_type == "OptimalLRC" ||
+  const bool standard_lrc = code_type == "AzureLRC" ||
+                            code_type == "OptimalLRC" ||
                             code_type == "UniformLRC";
-  if (standard_lrc && failure_type == "triple")
-  {
+  if (standard_lrc && failure_type == "triple") {
     const bool azure_large = code_type == "AzureLRC" && (k == 96 || k == 128);
-    const bool optimal_large = code_type == "OptimalLRC" && (k == 96 || k == 128);
-    const bool uniform_large = code_type == "UniformLRC" && (k == 96 || k == 128);
+    const bool optimal_large =
+        code_type == "OptimalLRC" && (k == 96 || k == 128);
+    const bool uniform_large =
+        code_type == "UniformLRC" && (k == 96 || k == 128);
     const bool supported_k64 =
         (code_type == "AzureLRC" || code_type == "OptimalLRC" ||
-         code_type == "UniformLRC") && k == 64;
-    if (!azure_large && !optimal_large && !uniform_large && !supported_k64)
-    {
+         code_type == "UniformLRC") &&
+        k == 64;
+    if (!azure_large && !optimal_large && !uniform_large && !supported_k64) {
       error = "no repair plan is registered for CodeType=" + code_type +
               ", k=" + std::to_string(k) + ", failure=triple";
       return false;
     }
     plan.required_r = 3;
-    plan.required_z = (azure_large || optimal_large || uniform_large) ? (k == 96 ? 4 : 5) : 3;
-    if (configured_r != plan.required_r)
-    {
+    plan.required_z =
+        (azure_large || optimal_large || uniform_large) ? (k == 96 ? 4 : 5) : 3;
+    if (configured_r != plan.required_r) {
       error = code_type + " k=" + std::to_string(k) + " triple requires r=3";
       return false;
     }
     if (code_type == "AzureLRC")
-      plan.triple_cases = ECProject::RepairBenchmark::make_azure_triple_block_cases(k);
+      plan.triple_cases =
+          ECProject::RepairBenchmark::make_azure_triple_block_cases(k);
     else if (code_type == "OptimalLRC")
-      plan.triple_cases = ECProject::RepairBenchmark::make_optimal_triple_block_cases(k);
+      plan.triple_cases =
+          ECProject::RepairBenchmark::make_optimal_triple_block_cases(k);
     else if (k == 96)
-      plan.triple_cases = ECProject::RepairBenchmark::make_uniform_k96_triple_block_cases();
+      plan.triple_cases =
+          ECProject::RepairBenchmark::make_uniform_k96_triple_block_cases();
     else if (k == 128)
-      plan.triple_cases = ECProject::RepairBenchmark::make_uniform_k128_triple_block_cases();
+      plan.triple_cases =
+          ECProject::RepairBenchmark::make_uniform_k128_triple_block_cases();
     else
-      plan.triple_cases = ECProject::RepairBenchmark::make_uniform_k64_triple_block_cases();
+      plan.triple_cases =
+          ECProject::RepairBenchmark::make_uniform_k64_triple_block_cases();
     return true;
   }
 
-  if (standard_lrc && failure_type == "quadruple")
-  {
+  if (standard_lrc && failure_type == "quadruple") {
     const bool azure_large = code_type == "AzureLRC" && (k == 96 || k == 128);
-    const bool optimal_large = code_type == "OptimalLRC" && (k == 96 || k == 128);
-    const bool uniform_large = code_type == "UniformLRC" && (k == 96 || k == 128);
+    const bool optimal_large =
+        code_type == "OptimalLRC" && (k == 96 || k == 128);
+    const bool uniform_large =
+        code_type == "UniformLRC" && (k == 96 || k == 128);
     const bool supported_k64 =
-        (code_type == "AzureLRC" || code_type == "OptimalLRC" || code_type == "UniformLRC") && k == 64;
-    if (!azure_large && !optimal_large && !uniform_large && !supported_k64)
-    {
+        (code_type == "AzureLRC" || code_type == "OptimalLRC" ||
+         code_type == "UniformLRC") &&
+        k == 64;
+    if (!azure_large && !optimal_large && !uniform_large && !supported_k64) {
       error = "no repair plan is registered for CodeType=" + code_type +
               ", k=" + std::to_string(k) + ", failure=quadruple";
       return false;
     }
     plan.required_r = 3;
-    plan.required_z = (azure_large || optimal_large || uniform_large) ? (k == 96 ? 4 : 5) : 3;
-    if (configured_r != plan.required_r)
-    {
+    plan.required_z =
+        (azure_large || optimal_large || uniform_large) ? (k == 96 ? 4 : 5) : 3;
+    if (configured_r != plan.required_r) {
       error = code_type + " k=" + std::to_string(k) + " quadruple requires r=3";
       return false;
     }
     if (code_type == "AzureLRC")
-      plan.quadruple_cases = ECProject::RepairBenchmark::make_azure_quadruple_block_cases(k);
+      plan.quadruple_cases =
+          ECProject::RepairBenchmark::make_azure_quadruple_block_cases(k);
     else if (code_type == "OptimalLRC")
-      plan.quadruple_cases = ECProject::RepairBenchmark::make_optimal_quadruple_block_cases(k);
+      plan.quadruple_cases =
+          ECProject::RepairBenchmark::make_optimal_quadruple_block_cases(k);
     else if (k == 96)
-      plan.quadruple_cases = ECProject::RepairBenchmark::make_uniform_k96_quadruple_block_cases();
+      plan.quadruple_cases =
+          ECProject::RepairBenchmark::make_uniform_k96_quadruple_block_cases();
     else if (k == 128)
-      plan.quadruple_cases = ECProject::RepairBenchmark::make_uniform_k128_quadruple_block_cases();
+      plan.quadruple_cases =
+          ECProject::RepairBenchmark::make_uniform_k128_quadruple_block_cases();
     else
-      plan.quadruple_cases = ECProject::RepairBenchmark::make_uniform_k64_quadruple_block_cases();
+      plan.quadruple_cases =
+          ECProject::RepairBenchmark::make_uniform_k64_quadruple_block_cases();
     return true;
   }
 
-  if (code_type == "AzureLRC")
-  {
-    if (k == 24)
-    {
-      if (failure_type != "single" && failure_type != "double")
-      {
-        error = "no repair plan is registered for CodeType=AzureLRC, k=24, failure=" +
+  if (code_type == "AzureLRC") {
+    if (k == 24) {
+      if (failure_type != "single" && failure_type != "double") {
+        error = "no repair plan is registered for CodeType=AzureLRC, k=24, "
+                "failure=" +
                 failure_type;
         return false;
       }
       plan.required_r = 2;
       plan.required_z = 2;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "AzureLRC k=24 requires r=2";
         return false;
       }
@@ -611,29 +594,28 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if ((k == 64 || k == 128) && (failure_type == "single" || failure_type == "double"))
-    {
+    if ((k == 64 || k == 128) &&
+        (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = (k == 64 ? 3 : 5);
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "AzureLRC k=" + std::to_string(k) + " requires r=3";
         return false;
       }
       if (failure_type == "single")
-        plan.single_cases = ECProject::RepairBenchmark::make_azure_uneven_single_block_cases(
-            k, configured_r, plan.required_z);
+        plan.single_cases =
+            ECProject::RepairBenchmark::make_azure_uneven_single_block_cases(
+                k, configured_r, plan.required_z);
       else
-        plan.double_cases = ECProject::RepairBenchmark::make_azure_double_block_cases(k);
+        plan.double_cases =
+            ECProject::RepairBenchmark::make_azure_double_block_cases(k);
       return true;
     }
 
-    if (k == 48 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 48 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "AzureLRC k=48 requires r=3";
         return false;
       }
@@ -644,12 +626,10 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 72 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 72 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 4;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "AzureLRC k=72 requires r=4";
         return false;
       }
@@ -660,20 +640,20 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 96 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 96 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "AzureLRC k=96 requires r=3";
         return false;
       }
       if (failure_type == "single")
-        plan.single_cases = ECProject::RepairBenchmark::make_azure_uneven_single_block_cases(
-            k, configured_r, plan.required_z);
+        plan.single_cases =
+            ECProject::RepairBenchmark::make_azure_uneven_single_block_cases(
+                k, configured_r, plan.required_z);
       else
-        plan.double_cases = ECProject::RepairBenchmark::make_azure_double_block_cases(k);
+        plan.double_cases =
+            ECProject::RepairBenchmark::make_azure_double_block_cases(k);
       return true;
     }
 
@@ -682,38 +662,38 @@ bool make_repair_plan(const std::string &code_type, int k,
     return false;
   }
 
-  if (code_type == "OptimalLRC")
-  {
-    if ((k == 64 || k == 128) && (failure_type == "single" || failure_type == "double"))
-    {
+  if (code_type == "OptimalLRC") {
+    if ((k == 64 || k == 128) &&
+        (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = k == 64 ? 3 : 5;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "OptimalLRC k=" + std::to_string(k) + " requires r=3";
         return false;
       }
       if (failure_type == "single") {
         if (k == 64)
-          plan.single_cases = ECProject::RepairBenchmark::make_optimal_k64_single_block_cases();
+          plan.single_cases =
+              ECProject::RepairBenchmark::make_optimal_k64_single_block_cases();
         else
-          plan.single_cases = ECProject::RepairBenchmark::make_optimal_uneven_single_block_cases(
-              k, configured_r, plan.required_z);
+          plan.single_cases = ECProject::RepairBenchmark::
+              make_optimal_uneven_single_block_cases(k, configured_r,
+                                                     plan.required_z);
       } else {
         if (k == 64)
-          plan.double_cases = ECProject::RepairBenchmark::make_optimal_k64_double_block_cases();
+          plan.double_cases =
+              ECProject::RepairBenchmark::make_optimal_k64_double_block_cases();
         else
-          plan.double_cases = ECProject::RepairBenchmark::make_optimal_uneven_double_block_cases(k);
+          plan.double_cases = ECProject::RepairBenchmark::
+              make_optimal_uneven_double_block_cases(k);
       }
       return true;
     }
 
-    if (k == 24 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 24 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 2;
       plan.required_z = 2;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "OptimalLRC k=24 requires r=2";
         return false;
       }
@@ -724,12 +704,10 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 48 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 48 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "OptimalLRC k=48 requires r=3";
         return false;
       }
@@ -740,12 +718,10 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 72 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 72 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 4;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "OptimalLRC k=72 requires r=4";
         return false;
       }
@@ -756,20 +732,21 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 96 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 96 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "OptimalLRC k=96 requires r=3";
         return false;
       }
       if (failure_type == "single")
-        plan.single_cases = ECProject::RepairBenchmark::make_optimal_uneven_single_block_cases(
-            k, configured_r, plan.required_z);
+        plan.single_cases =
+            ECProject::RepairBenchmark::make_optimal_uneven_single_block_cases(
+                k, configured_r, plan.required_z);
       else
-        plan.double_cases = ECProject::RepairBenchmark::make_optimal_uneven_double_block_cases(k);
+        plan.double_cases =
+            ECProject::RepairBenchmark::make_optimal_uneven_double_block_cases(
+                k);
       return true;
     }
 
@@ -778,46 +755,50 @@ bool make_repair_plan(const std::string &code_type, int k,
     return false;
   }
 
-  if (code_type == "UniformLRC")
-  {
-    if ((k == 64 || k == 96 || k == 128) && (failure_type == "single" || failure_type == "double"))
-    {
+  if (code_type == "UniformLRC") {
+    if ((k == 64 || k == 96 || k == 128) &&
+        (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = (k == 64) ? 3 : (k == 96 ? 4 : 5);
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "UniformLRC k=" + std::to_string(k) + " requires r=3";
         return false;
       }
       if (failure_type == "single") {
         if (k == 64)
-          plan.single_cases = ECProject::RepairBenchmark::make_uniform_k64_single_block_cases();
+          plan.single_cases =
+              ECProject::RepairBenchmark::make_uniform_k64_single_block_cases();
         else if (k == 96)
-          plan.single_cases = ECProject::RepairBenchmark::make_uniform_k96_single_block_cases();
+          plan.single_cases =
+              ECProject::RepairBenchmark::make_uniform_k96_single_block_cases();
         else if (k == 128)
-          plan.single_cases = ECProject::RepairBenchmark::make_uniform_k128_single_block_cases();
+          plan.single_cases = ECProject::RepairBenchmark::
+              make_uniform_k128_single_block_cases();
         else
-          plan.single_cases = ECProject::RepairBenchmark::make_uniform_uneven_single_block_cases(
-              k, configured_r, plan.required_z);
+          plan.single_cases = ECProject::RepairBenchmark::
+              make_uniform_uneven_single_block_cases(k, configured_r,
+                                                     plan.required_z);
       } else {
         if (k == 64)
-          plan.double_cases = ECProject::RepairBenchmark::make_uniform_k64_double_block_cases();
+          plan.double_cases =
+              ECProject::RepairBenchmark::make_uniform_k64_double_block_cases();
         else if (k == 96)
-          plan.double_cases = ECProject::RepairBenchmark::make_uniform_k96_double_block_cases();
+          plan.double_cases =
+              ECProject::RepairBenchmark::make_uniform_k96_double_block_cases();
         else if (k == 128)
-          plan.double_cases = ECProject::RepairBenchmark::make_uniform_k128_double_block_cases();
+          plan.double_cases = ECProject::RepairBenchmark::
+              make_uniform_k128_double_block_cases();
         else
-          plan.double_cases = ECProject::RepairBenchmark::make_uniform_uneven_double_block_cases(k);
+          plan.double_cases = ECProject::RepairBenchmark::
+              make_uniform_uneven_double_block_cases(k);
       }
       return true;
     }
 
-    if (k == 24 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 24 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 2;
       plan.required_z = 2;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "UniformLRC k=24 requires r=2";
         return false;
       }
@@ -828,12 +809,10 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 48 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 48 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 3;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "UniformLRC k=48 requires r=3";
         return false;
       }
@@ -844,12 +823,10 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-    if (k == 72 && (failure_type == "single" || failure_type == "double"))
-    {
+    if (k == 72 && (failure_type == "single" || failure_type == "double")) {
       plan.required_r = 4;
       plan.required_z = 4;
-      if (configured_r != plan.required_r)
-      {
+      if (configured_r != plan.required_r) {
         error = "UniformLRC k=72 requires r=4";
         return false;
       }
@@ -860,244 +837,262 @@ bool make_repair_plan(const std::string &code_type, int k,
       return true;
     }
 
-
     error = "no repair plan is registered for CodeType=UniformLRC, k=" +
             std::to_string(k) + ", failure=" + failure_type;
     return false;
   }
 
-  if (failure_type == "muti")
-  {
-    if (code_type != "NLRC" || k != 128 || configured_r != 3)
-    {
+  if (failure_type == "muti") {
+    if (code_type != "NLRC" || k != 128 || configured_r != 3) {
       error = "muti requires CodeType=NLRC, k=128, r=3, z=9";
       return false;
     }
     plan.required_r = 3;
     plan.required_z = 9;
-    plan.muti_cases = ECProject::RepairBenchmark::make_nlrc_k128_muti_block_cases();
+    plan.muti_cases =
+        ECProject::RepairBenchmark::make_nlrc_k128_muti_block_cases();
     return true;
   }
 
-  if (code_type == "OLRC")
-  {
-    const bool k64_supported = k == 64 &&
-        (failure_type == "single" || failure_type == "double" ||
-         failure_type == "triple" || failure_type == "quadruple");
-    const bool k96_supported = k == 96 &&
-        (failure_type == "single" || failure_type == "double" || failure_type == "triple" ||
-         failure_type == "quadruple");
-    const bool k128_supported = k == 128 &&
-        (failure_type == "single" || failure_type == "double" || failure_type == "triple" ||
-         failure_type == "quadruple");
-    if (!k64_supported && !k96_supported && !k128_supported)
-    {
+  if (code_type == "OLRC") {
+    const bool k64_supported =
+        k == 64 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k96_supported =
+        k == 96 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k128_supported =
+        k == 128 && (failure_type == "single" || failure_type == "double" ||
+                     failure_type == "triple" || failure_type == "quadruple");
+    if (!k64_supported && !k96_supported && !k128_supported) {
       error = "no repair plan is registered for CodeType=OLRC, k=" +
               std::to_string(k) + ", failure=" + failure_type;
       return false;
     }
     plan.required_r = 3;
     plan.required_z = k == 128 ? 9 : (k == 96 ? 7 : 5);
-    if (configured_r != plan.required_r)
-    {
-      error = "OLRC k=" + std::to_string(k) + " " + failure_type + " requires r=3";
+    if (configured_r != plan.required_r) {
+      error =
+          "OLRC k=" + std::to_string(k) + " " + failure_type + " requires r=3";
       return false;
     }
     if (failure_type == "single")
-      plan.single_cases = k == 128
-          ? ECProject::RepairBenchmark::make_olrc_k128_single_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_olrc_k96_single_block_cases()
-              : ECProject::RepairBenchmark::make_olrc_k64_single_block_cases());
+      plan.single_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_olrc_k128_single_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_olrc_k96_single_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_olrc_k64_single_block_cases());
     else if (failure_type == "double")
-      plan.double_cases = k == 128
-          ? ECProject::RepairBenchmark::make_olrc_k128_double_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_olrc_k96_double_block_cases()
-              : ECProject::RepairBenchmark::make_olrc_k64_double_block_cases());
+      plan.double_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_olrc_k128_double_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_olrc_k96_double_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_olrc_k64_double_block_cases());
     else if (failure_type == "triple")
-      plan.triple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_olrc_k128_triple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_olrc_k96_triple_block_cases()
-              : ECProject::RepairBenchmark::make_olrc_k64_triple_block_cases());
+      plan.triple_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_olrc_k128_triple_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_olrc_k96_triple_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_olrc_k64_triple_block_cases());
     else
-      plan.quadruple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_olrc_k128_quadruple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_olrc_k96_quadruple_block_cases()
-              : ECProject::RepairBenchmark::make_olrc_k64_quadruple_block_cases());
+      plan.quadruple_cases =
+          k == 128 ? ECProject::RepairBenchmark::
+                         make_olrc_k128_quadruple_block_cases()
+                   : (k == 96 ? ECProject::RepairBenchmark::
+                                    make_olrc_k96_quadruple_block_cases()
+                              : ECProject::RepairBenchmark::
+                                    make_olrc_k64_quadruple_block_cases());
     return true;
   }
 
-  if (code_type == "ALRC")
-  {
-    const bool supported_k64 = k == 64 &&
-        (failure_type == "single" || failure_type == "double" || failure_type == "triple" || failure_type == "quadruple");
-    const bool supported_k96 = k == 96 &&
-        (failure_type == "single" || failure_type == "double" || failure_type == "triple" ||
-         failure_type == "quadruple");
-    const bool supported_k128 = k == 128 &&
-        (failure_type == "single" || failure_type == "double" || failure_type == "triple" ||
-         failure_type == "quadruple");
-    if (!supported_k64 && !supported_k96 && !supported_k128)
-    {
+  if (code_type == "ALRC") {
+    const bool supported_k64 =
+        k == 64 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool supported_k96 =
+        k == 96 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool supported_k128 =
+        k == 128 && (failure_type == "single" || failure_type == "double" ||
+                     failure_type == "triple" || failure_type == "quadruple");
+    if (!supported_k64 && !supported_k96 && !supported_k128) {
       error = "no repair plan is registered for CodeType=ALRC, k=" +
               std::to_string(k) + ", failure=" + failure_type;
       return false;
     }
     plan.required_r = 3;
     plan.required_z = k == 128 ? 9 : (k == 96 ? 7 : 5);
-    if (configured_r != plan.required_r)
-    {
-      error = "ALRC k=" + std::to_string(k) + " " + failure_type + " requires r=3";
+    if (configured_r != plan.required_r) {
+      error =
+          "ALRC k=" + std::to_string(k) + " " + failure_type + " requires r=3";
       return false;
     }
     if (failure_type == "single")
-      plan.single_cases = k == 128
-          ? ECProject::RepairBenchmark::make_alrc_k128_single_block_cases()
-          : (k == 96 ? ECProject::RepairBenchmark::make_alrc_k96_single_block_cases()
-                     : make_alrc_k64_single_block_cases());
+      plan.single_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_alrc_k128_single_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_alrc_k96_single_block_cases()
+                         : make_alrc_k64_single_block_cases());
     else if (failure_type == "double")
-      plan.double_cases = k == 128
-          ? ECProject::RepairBenchmark::make_alrc_k128_double_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_alrc_k96_double_block_cases()
-              : ECProject::RepairBenchmark::make_alrc_k64_double_block_cases());
+      plan.double_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_alrc_k128_double_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_alrc_k96_double_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_alrc_k64_double_block_cases());
     else if (failure_type == "triple")
-      plan.triple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_alrc_k128_triple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_alrc_k96_triple_block_cases()
-              : ECProject::RepairBenchmark::make_alrc_k64_triple_block_cases());
+      plan.triple_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_alrc_k128_triple_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_alrc_k96_triple_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_alrc_k64_triple_block_cases());
     else
-      plan.quadruple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_alrc_k128_quadruple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_alrc_k96_quadruple_block_cases()
-              : ECProject::RepairBenchmark::make_alrc_k64_quadruple_block_cases());
+      plan.quadruple_cases =
+          k == 128 ? ECProject::RepairBenchmark::
+                         make_alrc_k128_quadruple_block_cases()
+                   : (k == 96 ? ECProject::RepairBenchmark::
+                                    make_alrc_k96_quadruple_block_cases()
+                              : ECProject::RepairBenchmark::
+                                    make_alrc_k64_quadruple_block_cases());
     return true;
   }
 
-  if (code_type == "NLRC")
-  {
-    const bool k64_supported = k == 64 && (failure_type == "single" ||
-        failure_type == "double" || failure_type == "triple" ||
-        failure_type == "quadruple");
-    const bool k96_supported = k == 96 &&
-        (failure_type == "single" || failure_type == "double" ||
-         failure_type == "triple" || failure_type == "quadruple");
-    const bool k128_supported = k == 128 &&
-        (failure_type == "single" || failure_type == "double" ||
-         failure_type == "triple" || failure_type == "quadruple");
-    if (!k64_supported && !k96_supported && !k128_supported)
-    {
+  if (code_type == "NLRC") {
+    const bool k64_supported =
+        k == 64 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k96_supported =
+        k == 96 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k128_supported =
+        k == 128 && (failure_type == "single" || failure_type == "double" ||
+                     failure_type == "triple" || failure_type == "quadruple");
+    if (!k64_supported && !k96_supported && !k128_supported) {
       error = "no repair plan is registered for CodeType=NLRC, k=" +
               std::to_string(k) + ", failure=" + failure_type;
       return false;
     }
     plan.required_r = 3;
     plan.required_z = k == 128 ? 9 : (k == 96 ? 7 : 5);
-    if (configured_r != plan.required_r)
-    {
+    if (configured_r != plan.required_r) {
       error = "NLRC k=" + std::to_string(k) + " requires r=3";
       return false;
     }
     if (failure_type == "single")
-      plan.single_cases = k == 128
-          ? ECProject::RepairBenchmark::make_nlrc_k128_single_block_cases()
-          : (k == 96
-                 ? ECProject::RepairBenchmark::make_nlrc_k96_single_block_cases()
-                 : ECProject::RepairBenchmark::make_nlrc_k64_single_block_cases());
+      plan.single_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_nlrc_k128_single_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_nlrc_k96_single_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_nlrc_k64_single_block_cases());
     else if (failure_type == "double")
-      plan.double_cases = k == 128
-          ? ECProject::RepairBenchmark::make_nlrc_k128_double_block_cases()
-          : (k == 96
-                 ? ECProject::RepairBenchmark::make_nlrc_k96_double_block_cases()
-                 : ECProject::RepairBenchmark::make_nlrc_k64_double_block_cases());
+      plan.double_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_nlrc_k128_double_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_nlrc_k96_double_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_nlrc_k64_double_block_cases());
     else if (failure_type == "triple")
-      plan.triple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_nlrc_k128_triple_block_cases()
-          : (k == 96
-                 ? ECProject::RepairBenchmark::make_nlrc_k96_triple_block_cases()
-                 : ECProject::RepairBenchmark::make_nlrc_k64_triple_block_cases());
+      plan.triple_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_nlrc_k128_triple_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_nlrc_k96_triple_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_nlrc_k64_triple_block_cases());
     else
-      plan.quadruple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_nlrc_k128_quadruple_block_cases()
-          : (k == 96
-                 ? ECProject::RepairBenchmark::make_nlrc_k96_quadruple_block_cases()
-                 : ECProject::RepairBenchmark::make_nlrc_k64_quadruple_block_cases());
+      plan.quadruple_cases =
+          k == 128 ? ECProject::RepairBenchmark::
+                         make_nlrc_k128_quadruple_block_cases()
+                   : (k == 96 ? ECProject::RepairBenchmark::
+                                    make_nlrc_k96_quadruple_block_cases()
+                              : ECProject::RepairBenchmark::
+                                    make_nlrc_k64_quadruple_block_cases());
     return true;
   }
 
-  if (code_type == "HLRC")
-  {
-    const bool k64_supported = k == 64 && (failure_type == "single" ||
-        failure_type == "double" || failure_type == "triple" ||
-        failure_type == "quadruple");
-    const bool k96_supported = k == 96 &&
-        (failure_type == "single" || failure_type == "double" ||
-         failure_type == "triple" || failure_type == "quadruple");
-    const bool k128_supported = k == 128 &&
-        (failure_type == "single" || failure_type == "double" ||
-         failure_type == "triple" || failure_type == "quadruple");
-    if (!k64_supported && !k96_supported && !k128_supported)
-    {
+  if (code_type == "HLRC") {
+    const bool k64_supported =
+        k == 64 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k96_supported =
+        k == 96 && (failure_type == "single" || failure_type == "double" ||
+                    failure_type == "triple" || failure_type == "quadruple");
+    const bool k128_supported =
+        k == 128 && (failure_type == "single" || failure_type == "double" ||
+                     failure_type == "triple" || failure_type == "quadruple");
+    if (!k64_supported && !k96_supported && !k128_supported) {
       error = "no repair plan is registered for CodeType=HLRC, k=" +
               std::to_string(k) + ", failure=" + failure_type;
       return false;
     }
     plan.required_r = 2;
     plan.required_z = k == 128 ? 10 : (k == 96 ? 8 : 6);
-    if (configured_r != plan.required_r)
-    {
+    if (configured_r != plan.required_r) {
       error = "HLRC k=" + std::to_string(k) + " requires r=2";
       return false;
     }
     if (failure_type == "single")
-      plan.single_cases = k == 128
-          ? ECProject::RepairBenchmark::make_hlrc_k128_single_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_hlrc_k96_single_block_cases()
-              : ECProject::RepairBenchmark::make_hlrc_k64_single_block_cases());
+      plan.single_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_hlrc_k128_single_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_hlrc_k96_single_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_hlrc_k64_single_block_cases());
     else if (failure_type == "double")
-      plan.double_cases = k == 128
-          ? ECProject::RepairBenchmark::make_hlrc_k128_double_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_hlrc_k96_double_block_cases()
-              : ECProject::RepairBenchmark::make_hlrc_k64_double_block_cases());
+      plan.double_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_hlrc_k128_double_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_hlrc_k96_double_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_hlrc_k64_double_block_cases());
     else if (failure_type == "triple")
-      plan.triple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_hlrc_k128_triple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_hlrc_k96_triple_block_cases()
-              : ECProject::RepairBenchmark::make_hlrc_k64_triple_block_cases());
+      plan.triple_cases =
+          k == 128
+              ? ECProject::RepairBenchmark::make_hlrc_k128_triple_block_cases()
+              : (k == 96 ? ECProject::RepairBenchmark::
+                               make_hlrc_k96_triple_block_cases()
+                         : ECProject::RepairBenchmark::
+                               make_hlrc_k64_triple_block_cases());
     else
-      plan.quadruple_cases = k == 128
-          ? ECProject::RepairBenchmark::make_hlrc_k128_quadruple_block_cases()
-          : (k == 96
-              ? ECProject::RepairBenchmark::make_hlrc_k96_quadruple_block_cases()
-              : ECProject::RepairBenchmark::make_hlrc_k64_quadruple_block_cases());
+      plan.quadruple_cases =
+          k == 128 ? ECProject::RepairBenchmark::
+                         make_hlrc_k128_quadruple_block_cases()
+                   : (k == 96 ? ECProject::RepairBenchmark::
+                                    make_hlrc_k96_quadruple_block_cases()
+                              : ECProject::RepairBenchmark::
+                                    make_hlrc_k64_quadruple_block_cases());
     return true;
   }
 
-  if (code_type != "LotusLRC")
-  {
+  if (code_type != "LotusLRC") {
     error = "unsupported CodeType=" + code_type;
     return false;
   }
 
   plan.required_r = k / 24;
   plan.required_z = (k == 24) ? 4 : 8;
-  if (configured_r != plan.required_r)
-  {
-    error = "LotusLRC k=" + std::to_string(k) + " requires r=" +
-            std::to_string(plan.required_r);
+  if (configured_r != plan.required_r) {
+    error = "LotusLRC k=" + std::to_string(k) +
+            " requires r=" + std::to_string(plan.required_r);
     return false;
   }
 
-  if (failure_type == "single")
-  {
+  if (failure_type == "single") {
     if (k == 24)
       plan.single_cases = make_lotus_k24_single_block_cases(configured_r);
     else if (k == 48)
@@ -1106,9 +1101,7 @@ bool make_repair_plan(const std::string &code_type, int k,
       plan.single_cases = make_lotus_k72_single_block_cases(configured_r);
     else if (k == 96)
       plan.single_cases = make_lotus_k96_single_block_cases(configured_r);
-  }
-  else if (failure_type == "double")
-  {
+  } else if (failure_type == "double") {
     if (k == 24)
       plan.double_cases = make_lotus_k24_double_block_cases(configured_r);
     else if (k == 48)
@@ -1119,8 +1112,7 @@ bool make_repair_plan(const std::string &code_type, int k,
       plan.double_cases = make_lotus_k96_double_block_cases(configured_r);
   }
 
-  if (plan.single_cases.empty() && plan.double_cases.empty())
-  {
+  if (plan.single_cases.empty() && plan.double_cases.empty()) {
     error = "no repair plan is registered for CodeType=" + code_type +
             ", k=" + std::to_string(k) + ", failure=" + failure_type;
     return false;
@@ -1128,13 +1120,11 @@ bool make_repair_plan(const std::string &code_type, int k,
   return true;
 }
 
-bool is_supported_k(int k)
-{
+bool is_supported_k(int k) {
   return k == 24 || k == 48 || k == 64 || k == 72 || k == 96 || k == 128;
 }
 
-std::string config_path_from_executable(const char *argv0)
-{
+std::string config_path_from_executable(const char *argv0) {
   char cwd[4096];
   if (getcwd(cwd, sizeof(cwd)) == nullptr)
     throw std::runtime_error("cannot determine current working directory");
@@ -1147,29 +1137,29 @@ std::string config_path_from_executable(const char *argv0)
   std::string directory = executable.substr(0, slash);
   if (directory.empty() || directory.front() != '/')
     directory = std::string(cwd) + "/" + directory;
-  const std::string direct_build_path = directory + "/../config/parameterConfiguration.xml";
+  const std::string direct_build_path =
+      directory + "/../config/parameterConfiguration.xml";
   if (access(direct_build_path.c_str(), R_OK) == 0)
     return direct_build_path;
   return directory + "/../../config/parameterConfiguration.xml";
 }
 
-void print_ids(const std::vector<int> &ids)
-{
+void print_ids(const std::vector<int> &ids) {
   for (size_t i = 0; i < ids.size(); ++i)
     std::cout << (i == 0 ? "" : ",") << ids[i];
 }
 
 std::string repair_task_name(const RepairTask &task, int k, int r, int z,
-                             const std::string &code_type)
-{
+                             const std::string &code_type) {
   std::string name;
-  for (int id : task.failed_block_ids)
-  {
-    if (!name.empty()) name += "+";
-    if (id < k) name += "D" + std::to_string(id);
-    else if (id < k + r) name += "G" + std::to_string(id - k);
-    else
-    {
+  for (int id : task.failed_block_ids) {
+    if (!name.empty())
+      name += "+";
+    if (id < k)
+      name += "D" + std::to_string(id);
+    else if (id < k + r)
+      name += "G" + std::to_string(id - k);
+    else {
       const int local_id = id - k - r;
       if (code_type == "HLRC" && local_id >= z - 2)
         name += "U" + std::to_string(local_id - (z - 2));
@@ -1180,181 +1170,349 @@ std::string repair_task_name(const RepairTask &task, int k, int r, int z,
   return name;
 }
 
-void print_repair_plan(const RepairPlan &plan, const std::string &failure_type)
-{
+void print_repair_plan(const RepairPlan &plan,
+                       const std::string &failure_type) {
   std::cout << "Repair plan: code=" << plan.code_type << ", k=" << plan.k
             << ", r=" << plan.required_r << ", z=" << plan.required_z
             << ", failure=" << failure_type << std::endl;
   auto print_task = [](const RepairTask &task) {
-    std::cout << "  task owner=" << task.failed_block_ids.front() << " failed=[";
+    std::cout << "  task owner=" << task.failed_block_ids.front()
+              << " failed=[";
     print_ids(task.failed_block_ids);
     std::cout << "], sources=[";
     print_ids(task.source_block_ids);
     std::cout << "]" << std::endl;
   };
-  for (const auto &test_case : plan.single_cases)
-  {
+  for (const auto &test_case : plan.single_cases) {
     std::cout << "Case " << test_case.failed_name << std::endl;
     print_task({{test_case.failed_block_id}, test_case.source_block_ids});
   }
-  for (const auto *cases : {&plan.double_cases, &plan.triple_cases, &plan.quadruple_cases, &plan.muti_cases})
-    for (const auto &test_case : *cases)
-    {
+  for (const auto *cases : {&plan.double_cases, &plan.triple_cases,
+                            &plan.quadruple_cases, &plan.muti_cases})
+    for (const auto &test_case : *cases) {
       std::cout << "Case " << test_case.failed_name << std::endl;
       for (const auto &task : test_case.tasks)
         print_task(task);
     }
 }
 
-struct BenchmarkOptions
-{
+struct BenchmarkOptions {
   int repeat = 1;
   int warmup = 0;
   int stripe_id = -1;
+  int failed_node = -1;
+  int expected_blocks = -1;
   bool check_plan = false;
   std::string config_path;
+  std::string output_path;
 };
 
-BenchmarkOptions parse_options(int argc, char **argv)
-{
+BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
   BenchmarkOptions options;
   std::vector<std::string> seen;
-  for (int i = 3; i < argc; ++i)
-  {
+  for (int i = 3; i < argc; ++i) {
     const std::string flag = argv[i];
     if (std::find(seen.begin(), seen.end(), flag) != seen.end())
       throw std::invalid_argument("duplicate option " + flag);
     seen.push_back(flag);
-    if (flag == "--check-plan")
-    {
+    if (flag == "--check-plan") {
       options.check_plan = true;
-      if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0)
-      {
-        if (!options.config_path.empty()) throw std::invalid_argument("duplicate config path");
+      if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) {
+        if (!options.config_path.empty())
+          throw std::invalid_argument("duplicate config path");
         options.config_path = argv[++i];
       }
       continue;
     }
-    if (flag != "--repeat" && flag != "--warmup" && flag != "--stripe-id" && flag != "--config")
+    const bool string_option = flag == "--config" || flag == "--output";
+    const bool numeric_option =
+        flag == "--repeat" || flag == "--warmup" || flag == "--stripe-id" ||
+        flag == "--failed-node" || flag == "--expected-blocks";
+    if (!string_option && !numeric_option)
       throw std::invalid_argument("unknown option " + flag);
-    if (++i == argc) throw std::invalid_argument("missing value for " + flag);
+    if (++i == argc)
+      throw std::invalid_argument("missing value for " + flag);
     const std::string value = argv[i];
-    if (flag == "--config")
-    {
-      if (!options.config_path.empty()) throw std::invalid_argument("duplicate config path");
-      if (value.empty() || value.rfind("--", 0) == 0) throw std::invalid_argument("missing config path");
-      options.config_path = value;
+    if (string_option) {
+      if (value.empty() || value.rfind("--", 0) == 0)
+        throw std::invalid_argument("missing value for " + flag);
+      std::string &destination =
+          flag == "--config" ? options.config_path : options.output_path;
+      if (!destination.empty())
+        throw std::invalid_argument("duplicate option " + flag);
+      destination = value;
       continue;
     }
-    if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos)
+    if (value.empty() ||
+        value.find_first_not_of("0123456789") != std::string::npos)
       throw std::invalid_argument("invalid value for " + flag);
     size_t parsed = 0;
     const long long number = std::stoll(value, &parsed);
-    const long long maximum = flag == "--stripe-id" ? std::numeric_limits<int>::max() : 1000000;
-    const int minimum = flag == "--repeat" ? 1 : 0;
+    const long long maximum =
+        (flag == "--stripe-id" || flag == "--failed-node" ||
+         flag == "--expected-blocks")
+            ? std::numeric_limits<int>::max()
+            : 1000000;
+    const int minimum =
+        flag == "--repeat" || flag == "--expected-blocks" ? 1 : 0;
     if (parsed != value.size() || number < minimum || number > maximum)
       throw std::invalid_argument("value out of range for " + flag);
-    if (flag == "--repeat") options.repeat = static_cast<int>(number);
-    else if (flag == "--warmup") options.warmup = static_cast<int>(number);
-    else options.stripe_id = static_cast<int>(number);
+    if (flag == "--repeat")
+      options.repeat = static_cast<int>(number);
+    else if (flag == "--warmup")
+      options.warmup = static_cast<int>(number);
+    else if (flag == "--stripe-id")
+      options.stripe_id = static_cast<int>(number);
+    else if (flag == "--failed-node")
+      options.failed_node = static_cast<int>(number);
+    else
+      options.expected_blocks = static_cast<int>(number);
+  }
+
+  if (node_mode) {
+    if (options.failed_node < 0)
+      throw std::invalid_argument("node mode requires --failed-node N");
+    if (options.stripe_id >= 0)
+      throw std::invalid_argument("node mode forbids --stripe-id");
+    if (options.check_plan)
+      throw std::invalid_argument("node mode forbids --check-plan");
+  } else if (options.failed_node >= 0 || options.expected_blocks >= 0 ||
+             !options.output_path.empty()) {
+    throw std::invalid_argument("--failed-node, --expected-blocks, and "
+                                "--output are only valid in node mode");
   }
   return options;
 }
 
+int run_node_benchmark(const BenchmarkOptions &options,
+                       const ECProject::Config *config,
+                       const std::string &config_path) {
+  std::ofstream output;
+  if (!options.output_path.empty()) {
+    output.open(options.output_path, std::ios::out | std::ios::trunc);
+    if (!output.is_open()) {
+      std::cerr << "Error: cannot open CSV output '" << options.output_path
+                << "'." << std::endl;
+      return 1;
+    }
+    output
+        << "round,failed_node,block_count,repair_concurrency,block_size_bytes,"
+           "total_latency_seconds,blocks_per_second,recovered_mib_per_second,"
+           "success\n";
+    output.flush();
+    if (!output) {
+      std::cerr << "Error: failed to write CSV header to '"
+                << options.output_path << "'." << std::endl;
+      return 1;
+    }
+  }
+
+  const std::string client_ip = config->ClientIP;
+  const int client_port = 44444;
+  ECProject::Client client(client_ip, client_port,
+                           config->CoordinatorIP + ":" +
+                               std::to_string(config->CoordinatorPort),
+                           config_path, false);
+  std::cout << client.sayHelloToCoordinatorByGrpc(
+                   "Node repair benchmark (" + config->CodeType +
+                   "): " + client_ip + ":" + std::to_string(client_port))
+            << std::endl;
+  std::cout
+      << "Repair benchmark: mode=logical-overwrite, failure=node, failed_node="
+      << options.failed_node << ", repeat=" << options.repeat
+      << ", warmup=" << options.warmup
+      << ", concurrency=" << config->RepairConcurrency << std::endl;
+
+  std::vector<double> samples;
+  int measured_block_count = -1;
+  for (int iteration = 0; iteration < options.warmup + options.repeat;
+       ++iteration) {
+    const bool warming_up = iteration < options.warmup;
+    const int round =
+        warming_up ? iteration + 1 : iteration - options.warmup + 1;
+    int block_num = 0;
+    std::string rpc_error;
+    const auto start = std::chrono::steady_clock::now();
+    const bool succeeded =
+        client.repair_boost_node(options.failed_node, block_num, &rpc_error);
+    const auto end = std::chrono::steady_clock::now();
+    const double latency = std::chrono::duration<double>(end - start).count();
+    if (!succeeded) {
+      std::cerr << "Error: " << (warming_up ? "warmup" : "measured")
+                << " round " << round << " failed: " << rpc_error << std::endl;
+      return 1;
+    }
+    if (block_num < 0) {
+      std::cerr << "Error: " << (warming_up ? "warmup" : "measured")
+                << " round " << round
+                << " returned invalid negative block count " << block_num << "."
+                << std::endl;
+      return 1;
+    }
+    if (options.expected_blocks >= 0 && block_num != options.expected_blocks) {
+      std::cerr << "Error: " << (warming_up ? "warmup" : "measured")
+                << " round " << round << " returned " << block_num
+                << " blocks; expected " << options.expected_blocks << "."
+                << std::endl;
+      return 1;
+    }
+    if (!warming_up && options.expected_blocks < 0) {
+      if (measured_block_count < 0)
+        measured_block_count = block_num;
+      else if (block_num != measured_block_count) {
+        std::cerr << "Error: measured round " << round << " returned "
+                  << block_num << " blocks; first measured round returned "
+                  << measured_block_count << "." << std::endl;
+        return 1;
+      }
+    }
+
+    const double blocks_per_second = latency > 0.0 ? block_num / latency : 0.0;
+    const double recovered_mib_per_second =
+        latency > 0.0 ? static_cast<double>(block_num) *
+                            static_cast<double>(config->BlockSize) /
+                            (1024.0 * 1024.0 * latency)
+                      : 0.0;
+    std::cout << (warming_up ? "Warmup" : "Measured") << " round=" << round
+              << " failed_node=" << options.failed_node
+              << " blocks=" << block_num
+              << " concurrency=" << config->RepairConcurrency
+              << " latency=" << latency << " s blocks/s=" << blocks_per_second
+              << " recovered_MiB/s=" << recovered_mib_per_second << std::endl;
+    if (!warming_up) {
+      samples.push_back(latency);
+      if (output.is_open()) {
+        output << std::setprecision(17) << round << ',' << options.failed_node
+               << ',' << block_num << ',' << config->RepairConcurrency << ','
+               << config->BlockSize << ',' << latency << ','
+               << blocks_per_second << ',' << recovered_mib_per_second
+               << ",1\n";
+        output.flush();
+        if (!output) {
+          std::cerr << "Error: failed to write CSV round " << round << " to '"
+                    << options.output_path << "'." << std::endl;
+          return 1;
+        }
+      }
+    }
+  }
+
+  std::sort(samples.begin(), samples.end());
+  double total = 0.0;
+  for (double sample : samples)
+    total += sample;
+  const size_t count = samples.size();
+  const double median = (samples[(count - 1) / 2] + samples[count / 2]) / 2.0;
+  const size_t p95_index = static_cast<size_t>(std::ceil(count * 0.95)) - 1;
+  std::cout << "Summary [" << config->CodeType
+            << "] node=" << options.failed_node << ": success=" << count << "/"
+            << options.repeat << " min=" << samples.front()
+            << " mean=" << total / count << " median=" << median
+            << " p95=" << samples[p95_index] << " max=" << samples.back()
+            << " s" << std::endl;
+  std::cout << "Benchmark completed: code=" << config->CodeType
+            << ", result=SUCCESS" << std::endl;
+  return 0;
+}
+
 } // namespace
 
-int main(int argc, char **argv)
-{
-  if (argc < 3)
-  {
-    std::cerr << "Usage: " << argv[0]
-              << " <24|48|64|72|96|128> <single|double|triple|quadruple|muti>"
-              << " [--repeat N] [--warmup N] [--stripe-id ID]"
-              << " [--config config.xml] [--check-plan [config.xml]]" << std::endl;
+int main(int argc, char **argv) {
+  if (argc < 3) {
+    std::cerr
+        << "Usage: " << argv[0]
+        << " <24|48|64|72|96|128> <single|double|triple|quadruple|muti>"
+        << " [--repeat N] [--warmup N] [--stripe-id ID]"
+        << " [--config config.xml] [--check-plan [config.xml]]\n"
+        << "       " << argv[0]
+        << " <24|48|64|72|96|128> node --failed-node N [--expected-blocks N]"
+        << " [--repeat N] [--warmup N] [--config config.xml] [--output PATH]"
+        << std::endl;
     return 2;
   }
 
+  const std::string failure_type = argv[2];
+  const bool node_mode = failure_type == "node";
   BenchmarkOptions options;
-  try { options = parse_options(argc, argv); }
-  catch (const std::exception &error)
-  {
+  try {
+    options = parse_options(argc, argv, node_mode);
+  } catch (const std::exception &error) {
     std::cerr << "Error: " << error.what() << std::endl;
     return 2;
   }
 
   int requested_k = 0;
-  try
-  {
+  try {
     size_t parsed = 0;
     requested_k = std::stoi(argv[1], &parsed);
     if (parsed != std::string(argv[1]).size())
       throw std::invalid_argument("trailing characters");
-  }
-  catch (const std::exception &)
-  {
-    std::cerr << "Error: encoding parameter must be one of 24, 48, 64, 72, 96, or 128." << std::endl;
+  } catch (const std::exception &) {
+    std::cerr << "Error: encoding parameter must be one of 24, 48, 64, 72, 96, "
+                 "or 128."
+              << std::endl;
     return 2;
   }
 
-  const std::string failure_type = argv[2];
-  if (!is_supported_k(requested_k))
-  {
+  if (!is_supported_k(requested_k)) {
     std::cerr << "Error: unsupported encoding parameter " << requested_k
               << "; expected 24, 48, 64, 72, 96, or 128." << std::endl;
     return 2;
   }
-  if (!ECProject::RepairBenchmark::is_supported_failure_type(failure_type))
-  {
+  if (!node_mode &&
+      !ECProject::RepairBenchmark::is_supported_failure_type(failure_type)) {
     std::cerr << "Error: unsupported failure type '" << failure_type
-              << "'; expected single, double, triple, quadruple, or muti." << std::endl;
+              << "'; expected single, double, triple, quadruple, muti, or node."
+              << std::endl;
     return 2;
   }
 
   const std::string config_path = options.config_path.empty()
-      ? config_path_from_executable(argv[0]) : options.config_path;
+                                      ? config_path_from_executable(argv[0])
+                                      : options.config_path;
   const ECProject::Config *config = nullptr;
-  try
-  {
+  try {
     config = ECProject::Config::getInstance(config_path);
-  }
-  catch (const std::exception &error)
-  {
-    std::cerr << "Error: failed to load " << config_path << ": " << error.what() << std::endl;
+  } catch (const std::exception &error) {
+    std::cerr << "Error: failed to load " << config_path << ": " << error.what()
+              << std::endl;
     return 1;
   }
 
-  if (requested_k != config->k)
-  {
+  if (requested_k != config->k) {
     std::cerr << "Error: terminal parameter k=" << requested_k
-              << " does not match XML parameter k=" << config->k << "." << std::endl;
+              << " does not match XML parameter k=" << config->k << "."
+              << std::endl;
     return 1;
   }
 
   std::cout << "Current code type: " << config->CodeType << std::endl;
 
+  if (node_mode)
+    return run_node_benchmark(options, config, config_path);
+
   RepairPlan repair_plan;
   std::string plan_error;
-  if (!make_repair_plan(config->CodeType, requested_k, failure_type,
-                        config->r, repair_plan, plan_error))
-  {
+  if (!make_repair_plan(config->CodeType, requested_k, failure_type, config->r,
+                        repair_plan, plan_error)) {
     std::cerr << "Error: " << plan_error << "." << std::endl;
     return 3;
   }
-  if (config->z != repair_plan.required_z)
-  {
+  if (config->z != repair_plan.required_z) {
     std::cerr << "Error: repair plan for " << repair_plan.code_type
-              << " with k=" << requested_k << " requires r="
-              << repair_plan.required_r << ", z=" << repair_plan.required_z
-              << "; XML has r=" << config->r << ", z=" << config->z << "."
-              << std::endl;
+              << " with k=" << requested_k
+              << " requires r=" << repair_plan.required_r
+              << ", z=" << repair_plan.required_z << "; XML has r=" << config->r
+              << ", z=" << config->z << "." << std::endl;
     return 1;
   }
 
-  if (options.check_plan)
-  {
+  if (options.check_plan) {
     print_repair_plan(repair_plan, failure_type);
-    std::cout << "Benchmark options: repeat=" << options.repeat << ", warmup=" << options.warmup
-              << ", stripe=" << (options.stripe_id < 0 ? "new" : std::to_string(options.stripe_id))
+    std::cout << "Benchmark options: repeat=" << options.repeat
+              << ", warmup=" << options.warmup << ", stripe="
+              << (options.stripe_id < 0 ? "new"
+                                        : std::to_string(options.stripe_id))
               << std::endl;
     std::cout << "Repair plan check passed." << std::endl;
     return 0;
@@ -1363,38 +1521,38 @@ int main(int argc, char **argv)
   const std::string client_ip = config->ClientIP;
   const int client_port = 44444;
   ECProject::Client client(client_ip, client_port,
-      config->CoordinatorIP + ":" + std::to_string(config->CoordinatorPort), config_path,
-      options.stripe_id < 0);
+                           config->CoordinatorIP + ":" +
+                               std::to_string(config->CoordinatorPort),
+                           config_path, options.stripe_id < 0);
 
   std::cout << client.sayHelloToCoordinatorByGrpc(
-      "Repair benchmark (" + config->CodeType + "): " + client_ip + ":" +
-      std::to_string(client_port)) << std::endl;
+                   "Repair benchmark (" + config->CodeType + "): " + client_ip +
+                   ":" + std::to_string(client_port))
+            << std::endl;
   int stripe_id = options.stripe_id;
   const std::vector<int> previous_stripes = client.list_stripes();
-  if (stripe_id >= 0)
-  {
-    if (std::find(previous_stripes.begin(), previous_stripes.end(), stripe_id) == previous_stripes.end())
-    {
-      std::cerr << "Error: requested stripe " << stripe_id << " does not exist; no stripe was created."
-                << std::endl;
+  if (stripe_id >= 0) {
+    if (std::find(previous_stripes.begin(), previous_stripes.end(),
+                  stripe_id) == previous_stripes.end()) {
+      std::cerr << "Error: requested stripe " << stripe_id
+                << " does not exist; no stripe was created." << std::endl;
       return 1;
     }
-    std::cout << "Reusing existing stripe " << stripe_id << "; skipping set." << std::endl;
-  }
-  else
-  {
-    if (!client.set())
-    {
+    std::cout << "Reusing existing stripe " << stripe_id << "; skipping set."
+              << std::endl;
+  } else {
+    if (!client.set()) {
       std::cerr << "Error: failed to create the benchmark stripe." << std::endl;
       return 1;
     }
     std::vector<int> created;
     for (int id : client.list_stripes())
-      if (std::find(previous_stripes.begin(), previous_stripes.end(), id) == previous_stripes.end())
+      if (std::find(previous_stripes.begin(), previous_stripes.end(), id) ==
+          previous_stripes.end())
         created.push_back(id);
-    if (created.size() != 1)
-    {
-      std::cerr << "Error: cannot uniquely identify the newly created stripe; stop concurrent stripe creation."
+    if (created.size() != 1) {
+      std::cerr << "Error: cannot uniquely identify the newly created stripe; "
+                   "stop concurrent stripe creation."
                 << std::endl;
       return 1;
     }
@@ -1402,43 +1560,49 @@ int main(int argc, char **argv)
   }
 
   std::cout << "Repair benchmark: code=" << repair_plan.code_type
-            << ", k=" << config->k << ", r=" << config->r
-            << ", z=" << config->z << ", failure=" << failure_type
-            << ", stripe=" << stripe_id << ", repeat=" << options.repeat
-            << ", warmup=" << options.warmup << std::endl;
+            << ", k=" << config->k << ", r=" << config->r << ", z=" << config->z
+            << ", failure=" << failure_type << ", stripe=" << stripe_id
+            << ", repeat=" << options.repeat << ", warmup=" << options.warmup
+            << std::endl;
   std::vector<ECProject::RepairBenchmark::RepairGroupCase> cases;
   if (failure_type == "single")
     for (const auto &test : repair_plan.single_cases)
-      cases.push_back({test.failed_name, {{{test.failed_block_id}, test.source_block_ids}}, false});
-  else if (failure_type == "double") cases = repair_plan.double_cases;
-  else if (failure_type == "triple") cases = repair_plan.triple_cases;
-  else if (failure_type == "quadruple") cases = repair_plan.quadruple_cases;
-  else cases = repair_plan.muti_cases;
+      cases.push_back({test.failed_name,
+                       {{{test.failed_block_id}, test.source_block_ids}},
+                       false});
+  else if (failure_type == "double")
+    cases = repair_plan.double_cases;
+  else if (failure_type == "triple")
+    cases = repair_plan.triple_cases;
+  else if (failure_type == "quadruple")
+    cases = repair_plan.quadruple_cases;
+  else
+    cases = repair_plan.muti_cases;
 
   bool all_succeeded = true;
   std::map<std::string, std::vector<double>> samples;
   std::vector<std::string> summary_names;
-  for (const auto &test_case : cases)
-  {
+  for (const auto &test_case : cases) {
     if (test_case.sum_task_times)
       for (const auto &task : test_case.tasks)
         summary_names.push_back(test_case.failed_name + "/" +
-                                repair_task_name(task, config->k, config->r, config->z, repair_plan.code_type));
+                                repair_task_name(task, config->k, config->r,
+                                                 config->z,
+                                                 repair_plan.code_type));
     summary_names.push_back(test_case.failed_name);
   }
-  for (int iteration = 0; iteration < options.warmup + options.repeat; ++iteration)
-  {
+  for (int iteration = 0; iteration < options.warmup + options.repeat;
+       ++iteration) {
     const bool warming_up = iteration < options.warmup;
-    const int round = warming_up ? iteration + 1 : iteration - options.warmup + 1;
+    const int round =
+        warming_up ? iteration + 1 : iteration - options.warmup + 1;
     std::cout << (warming_up ? "Warmup round " : "Measured round ") << round
               << "/" << (warming_up ? options.warmup : options.repeat)
               << ", stripe=" << stripe_id << std::endl;
-    for (const auto &test_case : cases)
-    {
+    for (const auto &test_case : cases) {
       std::cout << "Case " << test_case.failed_name << std::endl;
       std::vector<std::vector<int>> failed_ids, source_ids;
-      for (const auto &task : test_case.tasks)
-      {
+      for (const auto &task : test_case.tasks) {
         std::cout << "  task failed=[";
         print_ids(task.failed_block_ids);
         std::cout << "], sources=[";
@@ -1450,98 +1614,105 @@ int main(int argc, char **argv)
       double recovery_time = 0.0;
       std::vector<double> task_times;
       ECProject::MultiRecoveryBreakdown breakdown;
-      bool succeeded = failure_type == "single"
-          ? client.recovery_with_sources(stripe_id, failed_ids[0][0], source_ids[0], recovery_time)
-          : client.multi_recovery_with_sources(stripe_id, failed_ids, source_ids, recovery_time,
-                                               test_case.optimal_g0_d0_chain,
-                                               test_case.sum_task_times ? &task_times : nullptr,
-                                               failure_type == "muti" ? &breakdown : nullptr);
+      bool succeeded =
+          failure_type == "single"
+              ? client.recovery_with_sources(stripe_id, failed_ids[0][0],
+                                             source_ids[0], recovery_time)
+              : client.multi_recovery_with_sources(
+                    stripe_id, failed_ids, source_ids, recovery_time,
+                    test_case.optimal_g0_d0_chain,
+                    test_case.sum_task_times ? &task_times : nullptr,
+                    failure_type == "muti" ? &breakdown : nullptr);
       const double wall_time = recovery_time;
-      if (succeeded && failure_type == "muti")
-      {
-        if (breakdown.per_output_write_back_times.size() != failed_ids[0].size())
-        {
-          std::cerr << "Missing per-output write-back breakdown; rebuild and restart proxies and coordinator."
+      if (succeeded && failure_type == "muti") {
+        if (breakdown.per_output_write_back_times.size() !=
+            failed_ids[0].size()) {
+          std::cerr << "Missing per-output write-back breakdown; rebuild and "
+                       "restart proxies and coordinator."
                     << std::endl;
           succeeded = false;
-        }
-        else
-        {
-          std::cout << "  source read: " << breakdown.source_read_time << " s" << std::endl;
-          std::cout << "  coefficient solve: " << breakdown.coefficient_solve_time << " s" << std::endl;
-          std::cout << "  AVX2 encode: " << breakdown.avx2_encode_time << " s" << std::endl;
-          for (size_t i = 0; i < breakdown.per_output_write_back_times.size(); ++i)
-            std::cout << "  per-output write-back G" << (failed_ids[0][i] - config->k)
-                      << ": " << breakdown.per_output_write_back_times[i] << " s" << std::endl;
+        } else {
+          std::cout << "  source read: " << breakdown.source_read_time << " s"
+                    << std::endl;
+          std::cout << "  coefficient solve: "
+                    << breakdown.coefficient_solve_time << " s" << std::endl;
+          std::cout << "  AVX2 encode: " << breakdown.avx2_encode_time << " s"
+                    << std::endl;
+          for (size_t i = 0; i < breakdown.per_output_write_back_times.size();
+               ++i)
+            std::cout << "  per-output write-back G"
+                      << (failed_ids[0][i] - config->k) << ": "
+                      << breakdown.per_output_write_back_times[i] << " s"
+                      << std::endl;
         }
       }
-      if (succeeded && test_case.sum_task_times)
-      {
+      if (succeeded && test_case.sum_task_times) {
         if (task_times.size() != test_case.tasks.size() ||
-            std::any_of(task_times.begin(), task_times.end(),
-                        [](double value) { return !std::isfinite(value) || value < 0.0; }))
-        {
-          std::cerr << "Missing or invalid per-task recovery times; rebuild and restart the coordinator."
+            std::any_of(task_times.begin(), task_times.end(), [](double value) {
+              return !std::isfinite(value) || value < 0.0;
+            })) {
+          std::cerr << "Missing or invalid per-task recovery times; rebuild "
+                       "and restart the coordinator."
                     << std::endl;
           succeeded = false;
-        }
-        else
-        {
+        } else {
           recovery_time = 0.0;
-          for (size_t i = 0; i < task_times.size(); ++i)
-          {
-            const std::string name = test_case.failed_name + "/" +
-                repair_task_name(test_case.tasks[i], config->k, config->r, config->z,
-                                 repair_plan.code_type);
-            std::cout << (warming_up ? "Warmup task" : "Task result")
-                      << " [" << repair_plan.code_type << "] " << name << ": "
+          for (size_t i = 0; i < task_times.size(); ++i) {
+            const std::string name =
+                test_case.failed_name + "/" +
+                repair_task_name(test_case.tasks[i], config->k, config->r,
+                                 config->z, repair_plan.code_type);
+            std::cout << (warming_up ? "Warmup task" : "Task result") << " ["
+                      << repair_plan.code_type << "] " << name << ": "
                       << task_times[i] << " s" << std::endl;
             recovery_time += task_times[i];
-            if (!warming_up) samples[name].push_back(task_times[i]);
+            if (!warming_up)
+              samples[name].push_back(task_times[i]);
           }
         }
       }
-      std::cout << (warming_up ? "Warmup" : "Result") << " [" << repair_plan.code_type
-                << "] " << test_case.failed_name << ": ";
-      if (succeeded)
-      {
+      std::cout << (warming_up ? "Warmup" : "Result") << " ["
+                << repair_plan.code_type << "] " << test_case.failed_name
+                << ": ";
+      if (succeeded) {
         std::cout << recovery_time << " s";
         if (test_case.sum_task_times)
           std::cout << " (sum; wall=" << wall_time << " s)";
         std::cout << std::endl;
-        if (!warming_up) samples[test_case.failed_name].push_back(recovery_time);
-      }
-      else
-      {
+        if (!warming_up)
+          samples[test_case.failed_name].push_back(recovery_time);
+      } else {
         std::cout << "FAILED after " << recovery_time << " s" << std::endl;
         all_succeeded = false;
-        if (warming_up)
-        {
-          std::cerr << "Warmup failed; measured rounds were not started." << std::endl;
+        if (warming_up) {
+          std::cerr << "Warmup failed; measured rounds were not started."
+                    << std::endl;
           return 1;
         }
       }
     }
   }
   if (options.repeat > 1 || options.warmup > 0)
-    for (const auto &name : summary_names)
-    {
+    for (const auto &name : summary_names) {
       auto values = samples[name];
       std::sort(values.begin(), values.end());
       std::cout << "Summary [" << repair_plan.code_type << "] " << name
                 << ": success=" << values.size() << "/" << options.repeat;
-      if (!values.empty())
-      {
+      if (!values.empty()) {
         const size_t count = values.size();
-        const double median = (values[(count - 1) / 2] + values[count / 2]) / 2.0;
-        const size_t p95_index = static_cast<size_t>(std::ceil(count * 0.95)) - 1;
+        const double median =
+            (values[(count - 1) / 2] + values[count / 2]) / 2.0;
+        const size_t p95_index =
+            static_cast<size_t>(std::ceil(count * 0.95)) - 1;
         std::cout << " min=" << values.front() << " median=" << median
-                  << " p95=" << values[p95_index] << " max=" << values.back() << " s";
+                  << " p95=" << values[p95_index] << " max=" << values.back()
+                  << " s";
       }
       std::cout << std::endl;
     }
 
   std::cout << "Benchmark completed: code=" << repair_plan.code_type
-            << ", result=" << (all_succeeded ? "SUCCESS" : "FAILED") << std::endl;
+            << ", result=" << (all_succeeded ? "SUCCESS" : "FAILED")
+            << std::endl;
   return all_succeeded ? 0 : 1;
 }
