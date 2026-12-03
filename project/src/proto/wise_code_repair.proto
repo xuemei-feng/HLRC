@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package wise_code_repair_proto;
+
+service WiseCodeRepairService {
+  rpc ReadRanges(ReadRangesRequest) returns (ReadRangesReply);
+  rpc WriteReplacement(WriteReplacementRequest) returns (WriteReplacementReply);
+}
+
+message Range {
+  uint64 offset = 1;
+  uint64 length = 2;
+}
+
+message ReadRangesRequest {
+  uint64 stripe_id = 1;
+  uint32 logical_node_id = 2;
+  uint32 chunk_index = 3;
+  repeated Range ranges = 4;
+}
+
+message ReadRangesReply {
+  repeated bytes payloads = 1;
+  uint64 storage_read_bytes = 2;
+  uint64 read_operations = 3;
+  double storage_read_seconds = 4;
+  uint32 logical_node_id = 5;
+  uint32 chunk_index = 6;
+}
+
+message WriteReplacementRequest {
+  uint64 stripe_id = 1;
+  uint32 logical_node_id = 2;
+  uint32 chunk_index = 3;
+  bytes data = 4;
+  bool sync_write = 5;
+  uint32 replacement_node_id = 6;
+  string attempt_id = 7;
+}
+
+message WriteReplacementReply {
+  uint64 storage_write_bytes = 1;
+  uint64 write_operations = 2;
+  double write_seconds = 3;
+  double sync_seconds = 4;
+  string path = 5;
+  bool ok = 6;
+  string attempt_id = 7;
+}
