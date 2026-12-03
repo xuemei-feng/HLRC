@@ -74,11 +74,12 @@ bool same(const NodeRepairPlan &left, const NodeRepairPlan &right) {
   return true;
 }
 
-void verify_task_recovery(const StripePlacement &stripe,
+void verify_task_recovery(const std::string &code_type,
+                          const StripePlacement &stripe,
                           const NodeRepairPlanTask &task, int failed_node) {
   SingleBlockRecoveryPlan expected;
-  check(get_min_single_block_recovery_plan(stripe.k, stripe.r, stripe.z, "OLRC",
-                                           task.failed_block_id,
+  check(get_min_single_block_recovery_plan(stripe.k, stripe.r, stripe.z,
+                                           code_type, task.failed_block_id,
                                            {task.failed_block_id}, expected),
         "single-block planning failed in test");
   check(task.source_block_ids == expected.source_block_ids,
@@ -122,11 +123,283 @@ void baseline() {
     check(task.failed_node_id == FailedNode, "failed node mismatch");
     check(task.worker_node_id != FailedNode, "failed node selected as worker");
     workers.insert(task.worker_node_id);
-    verify_task_recovery(stripes[i], task, FailedNode);
+    verify_task_recovery("OLRC", stripes[i], task, FailedNode);
   }
   check(first.node_loads.at(FailedNode).download_bytes == 30 * BlockSize,
         "failed-node download total mismatch");
   check(workers.size() >= 2, "global scheduling used fewer than two workers");
+}
+
+void alrc_baseline() {
+  constexpr int NodeCount = 106;
+  constexpr int FailedNode = 105;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 3, 7, BlockSize, NodeCount));
+
+  const auto first =
+      build_node_repair_plan("ALRC", stripes, FailedNode, nodes(NodeCount));
+  const auto second =
+      build_node_repair_plan("ALRC", stripes, FailedNode, nodes(NodeCount));
+  check(first.tasks.size() == 30, "ALRC task count mismatch");
+  check(same(first, second), "ALRC node repair plan is not deterministic");
+  std::set<int> workers;
+  for (size_t i = 0; i < first.tasks.size(); ++i) {
+    const auto &task = first.tasks[i];
+    check(task.failed_block_id ==
+              (FailedNode - static_cast<int>(i) + NodeCount) % NodeCount,
+          "ALRC failed block formula mismatch");
+    check(task.worker_node_id != FailedNode,
+          "ALRC failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("ALRC", stripes[i], task, FailedNode);
+  }
+  check(first.node_loads.at(FailedNode).download_bytes == 480ULL * 1024 * 1024,
+        "ALRC failed-node download total mismatch");
+  check(workers.size() >= 2, "ALRC scheduling used fewer than two workers");
+}
+
+void nlrc_baseline() {
+  constexpr int NodeCount = 106;
+  constexpr int FailedNode = 105;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 3, 7, BlockSize, NodeCount));
+
+  const auto first =
+      build_node_repair_plan("NLRC", stripes, FailedNode, nodes(NodeCount));
+  const auto second =
+      build_node_repair_plan("NLRC", stripes, FailedNode, nodes(NodeCount));
+  check(first.tasks.size() == 30, "NLRC task count mismatch");
+  check(same(first, second), "NLRC node repair plan is not deterministic");
+  std::set<int> workers;
+  for (size_t i = 0; i < first.tasks.size(); ++i) {
+    const auto &task = first.tasks[i];
+    check(task.failed_block_id ==
+              (FailedNode - static_cast<int>(i) + NodeCount) % NodeCount,
+          "NLRC failed block formula mismatch");
+    check(task.worker_node_id != FailedNode,
+          "NLRC failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("NLRC", stripes[i], task, FailedNode);
+  }
+  check(first.tasks.front().failed_block_id == 105,
+        "NLRC first stripe does not fail tail local block");
+  check(first.node_loads.at(FailedNode).download_bytes == 480ULL * 1024 * 1024,
+        "NLRC failed-node download total mismatch");
+  check(workers.size() >= 2, "NLRC scheduling used fewer than two workers");
+}
+
+void azure_baseline() {
+  constexpr int NodeCount = 103;
+  constexpr int FailedNode = 102;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 3, 4, BlockSize, NodeCount));
+
+  const auto first =
+      build_node_repair_plan("AzureLRC", stripes, FailedNode, nodes(NodeCount));
+  const auto second =
+      build_node_repair_plan("AzureLRC", stripes, FailedNode, nodes(NodeCount));
+  check(first.tasks.size() == 30, "Azure task count mismatch");
+  check(same(first, second), "Azure node repair plan is not deterministic");
+  std::set<int> workers;
+  for (size_t i = 0; i < first.tasks.size(); ++i) {
+    const auto &task = first.tasks[i];
+    check(task.failed_block_id ==
+              (FailedNode - static_cast<int>(i) + NodeCount) % NodeCount,
+          "Azure failed block formula mismatch");
+    check(task.worker_node_id != FailedNode,
+          "Azure failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("AzureLRC", stripes[i], task, FailedNode);
+  }
+  check(first.tasks[0].failed_block_id == 102 &&
+            first.tasks[1].failed_block_id == 101 &&
+            first.tasks[2].failed_block_id == 100 &&
+            first.tasks[3].failed_block_id == 99 &&
+            first.tasks[4].failed_block_id == 98 &&
+            first.tasks[6].failed_block_id == 96 &&
+            first.tasks[29].failed_block_id == 73,
+        "Azure failed block coverage mismatch");
+  check(first.node_loads.at(FailedNode).download_bytes == 480ULL * 1024 * 1024,
+        "Azure failed-node download total mismatch");
+  check(workers.size() >= 2, "Azure scheduling used fewer than two workers");
+}
+
+void azure_other_parameters() {
+  for (const auto parameters :
+       {std::tuple{64, 3, 3, 70}, std::tuple{128, 3, 5, 136}}) {
+    const auto [k, r, z, node_count] = parameters;
+    std::vector<StripePlacement> stripes;
+    for (int stripe_id = 0; stripe_id < 3; ++stripe_id)
+      stripes.push_back(placement(stripe_id, k, r, z, 4096, node_count));
+    const auto plan = build_node_repair_plan("AzureLRC", stripes,
+                                             node_count - 1, nodes(node_count));
+    check(plan.tasks.size() == stripes.size(),
+          "Azure alternate parameter task count mismatch");
+  }
+}
+
+void optimal_baseline() {
+  constexpr int NodeCount = 103;
+  constexpr int FailedNode = 102;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 3, 4, BlockSize, NodeCount));
+
+  const auto first = build_node_repair_plan("OptimalLRC", stripes, FailedNode,
+                                             nodes(NodeCount));
+  const auto second = build_node_repair_plan("OptimalLRC", stripes, FailedNode,
+                                              nodes(NodeCount));
+  check(first.tasks.size() == 30, "OptimalLRC task count mismatch");
+  check(same(first, second), "OptimalLRC node plan is not deterministic");
+  std::set<int> workers;
+  for (size_t index = 0; index < first.tasks.size(); ++index) {
+    const auto &task = first.tasks[index];
+    check(task.failed_block_id == FailedNode - static_cast<int>(index),
+          "OptimalLRC failed block sequence mismatch");
+    check(task.worker_node_id != FailedNode,
+          "OptimalLRC failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("OptimalLRC", stripes[index], task, FailedNode);
+  }
+  check(first.tasks.front().failed_block_id == 102 &&
+            first.tasks.back().failed_block_id == 73,
+        "OptimalLRC failed block range mismatch");
+  check(first.node_loads.at(FailedNode).download_bytes ==
+            480ULL * 1024 * 1024,
+        "OptimalLRC failed-node download total mismatch");
+  check(workers.size() >= 2,
+        "OptimalLRC scheduling used fewer than two workers");
+}
+
+void optimal_other_parameters() {
+  for (const auto &parameters :
+       {std::tuple{64, 3, 3, 70}, std::tuple{128, 3, 5, 136}}) {
+    const auto [k, r, z, node_count] = parameters;
+    std::vector<StripePlacement> stripes;
+    for (int stripe_id = 0; stripe_id < 3; ++stripe_id)
+      stripes.push_back(placement(stripe_id, k, r, z, 4096, node_count));
+    const auto plan = build_node_repair_plan(
+        "OptimalLRC", stripes, node_count - 1, nodes(node_count));
+    check(plan.tasks.size() == stripes.size(),
+          "OptimalLRC alternate parameter task count mismatch");
+    for (size_t index = 0; index < plan.tasks.size(); ++index)
+      verify_task_recovery("OptimalLRC", stripes[index], plan.tasks[index],
+                           node_count - 1);
+  }
+}
+
+void uniform_baseline() {
+  constexpr int NodeCount = 103;
+  constexpr int FailedNode = 102;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 3, 4, BlockSize, NodeCount));
+
+  const auto first = build_node_repair_plan("UniformLRC", stripes, FailedNode,
+                                             nodes(NodeCount));
+  const auto second = build_node_repair_plan("UniformLRC", stripes, FailedNode,
+                                              nodes(NodeCount));
+  check(first.tasks.size() == 30, "UniformLRC task count mismatch");
+  check(same(first, second), "UniformLRC node plan is not deterministic");
+  std::set<int> workers;
+  for (size_t index = 0; index < first.tasks.size(); ++index) {
+    const auto &task = first.tasks[index];
+    check(task.task_id == index &&
+              task.stripe_id == static_cast<int>(index),
+          "UniformLRC task identity mismatch");
+    check(task.failed_block_id == FailedNode - static_cast<int>(index),
+          "UniformLRC failed block sequence mismatch");
+    check(task.worker_node_id != FailedNode,
+          "UniformLRC failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("UniformLRC", stripes[index], task, FailedNode);
+  }
+  check(first.tasks.front().failed_block_id == 102 &&
+            first.tasks.back().failed_block_id == 73,
+        "UniformLRC failed block range mismatch");
+  check(first.node_loads.at(FailedNode).download_bytes ==
+            480ULL * 1024 * 1024,
+        "UniformLRC failed-node download total mismatch");
+  check(workers.size() >= 2,
+        "UniformLRC scheduling used fewer than two workers");
+}
+
+void uniform_other_parameters() {
+  for (const auto &parameters :
+       {std::tuple{64, 3, 3, 70}, std::tuple{128, 3, 5, 136}}) {
+    const auto [k, r, z, node_count] = parameters;
+    std::vector<StripePlacement> stripes;
+    for (int stripe_id = 0; stripe_id < 3; ++stripe_id)
+      stripes.push_back(placement(stripe_id, k, r, z, 4096, node_count));
+    const auto plan = build_node_repair_plan(
+        "UniformLRC", stripes, node_count - 1, nodes(node_count));
+    check(plan.tasks.size() == stripes.size(),
+          "UniformLRC alternate parameter task count mismatch");
+    for (size_t index = 0; index < plan.tasks.size(); ++index)
+      verify_task_recovery("UniformLRC", stripes[index], plan.tasks[index],
+                           node_count - 1);
+  }
+}
+
+void hlrc_baseline() {
+  constexpr int NodeCount = 106;
+  constexpr int FailedNode = 105;
+  constexpr uint64_t BlockSize = 16ULL * 1024 * 1024;
+  std::vector<StripePlacement> stripes;
+  for (int stripe_id = 0; stripe_id < 30; ++stripe_id)
+    stripes.push_back(placement(stripe_id, 96, 2, 8, BlockSize, NodeCount));
+
+  const auto first =
+      build_node_repair_plan("HLRC", stripes, FailedNode, nodes(NodeCount));
+  const auto second =
+      build_node_repair_plan("HLRC", stripes, FailedNode, nodes(NodeCount));
+  check(first.tasks.size() == 30, "HLRC task count mismatch");
+  check(same(first, second), "HLRC node plan is not deterministic");
+  std::set<int> workers;
+  for (size_t index = 0; index < first.tasks.size(); ++index) {
+    const auto &task = first.tasks[index];
+    check(task.task_id == index && task.stripe_id == static_cast<int>(index),
+          "HLRC task identity mismatch");
+    check(task.failed_block_id == 105 - static_cast<int>(index),
+          "HLRC failed block sequence mismatch");
+    check(task.worker_node_id != FailedNode,
+          "HLRC failed node selected as worker");
+    workers.insert(task.worker_node_id);
+    verify_task_recovery("HLRC", stripes[index], task, FailedNode);
+  }
+  check(first.tasks.front().failed_block_id == 105 &&
+            first.tasks.back().failed_block_id == 76,
+        "HLRC failed block range mismatch");
+  check(first.node_loads.at(FailedNode).download_bytes ==
+            480ULL * 1024 * 1024,
+        "HLRC failed-node download total mismatch");
+  check(workers.size() >= 2,
+        "HLRC scheduling used fewer than two workers");
+}
+
+void hlrc_other_parameters() {
+  for (const auto &parameters :
+       {std::tuple{64, 2, 6, 72}, std::tuple{128, 2, 10, 140}}) {
+    const auto [k, r, z, node_count] = parameters;
+    std::vector<StripePlacement> stripes;
+    for (int stripe_id = 0; stripe_id < 3; ++stripe_id)
+      stripes.push_back(placement(stripe_id, k, r, z, 4096, node_count));
+    const auto plan = build_node_repair_plan(
+        "HLRC", stripes, node_count - 1, nodes(node_count));
+    check(plan.tasks.size() == stripes.size(),
+          "HLRC alternate parameter task count mismatch");
+    for (size_t index = 0; index < plan.tasks.size(); ++index)
+      verify_task_recovery("HLRC", stripes[index], plan.tasks[index],
+                           node_count - 1);
+  }
 }
 
 void configurable() {
@@ -145,7 +418,7 @@ void configurable() {
           "non-contiguous stripe order changed");
     check(task.failed_block_id == (FailedNode - stripes[i].stripe_id + 80) % 80,
           "configurable failed block mismatch");
-    verify_task_recovery(stripes[i], task, FailedNode);
+    verify_task_recovery("OLRC", stripes[i], task, FailedNode);
   }
 }
 
@@ -202,7 +475,10 @@ void invalid() {
       [&] { build_node_repair_plan("OLRC", {good}, -1, healthy); },
       "non-negative", "negative failed node accepted");
   expect_throw<std::invalid_argument>(
-      [&] { build_node_repair_plan("AzureLRC", {good}, 105, healthy); },
+      [&] { build_node_repair_plan("HLRC", {good}, 105, healthy); },
+      "invalid repair code parameters", "invalid HLRC parameters accepted");
+  expect_throw<std::invalid_argument>(
+      [&] { build_node_repair_plan("Unknown", {good}, 105, healthy); },
       "unsupported", "unsupported code accepted");
 }
 
@@ -211,6 +487,16 @@ void invalid() {
 int main() {
   try {
     baseline();
+    alrc_baseline();
+    nlrc_baseline();
+    azure_baseline();
+    azure_other_parameters();
+    optimal_baseline();
+    optimal_other_parameters();
+    uniform_baseline();
+    uniform_other_parameters();
+    hlrc_baseline();
+    hlrc_other_parameters();
     configurable();
     invalid();
     std::cout << "repair_node_planner_test passed\n";

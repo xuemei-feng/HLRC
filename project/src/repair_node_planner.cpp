@@ -12,7 +12,15 @@ namespace ECProject {
 namespace RepairBoost {
 namespace {
 
-bool supported_olrc_parameters(int k, int r, int z) {
+bool supported_repair_parameters(const std::string &code_type, int k, int r,
+                                 int z) {
+  if (code_type == "AzureLRC" || code_type == "OptimalLRC" ||
+      code_type == "UniformLRC")
+    return (k == 64 && r == 3 && z == 3) || (k == 96 && r == 3 && z == 4) ||
+           (k == 128 && r == 3 && z == 5);
+  if (code_type == "HLRC")
+    return (k == 64 && r == 2 && z == 6) || (k == 96 && r == 2 && z == 8) ||
+           (k == 128 && r == 2 && z == 10);
   return (k == 64 && r == 3 && z == 5) || (k == 96 && r == 3 && z == 7) ||
          (k == 128 && r == 3 && z == 9);
 }
@@ -30,7 +38,9 @@ NodeRepairPlan build_node_repair_plan(
     throw std::invalid_argument("stripes must not be empty");
   if (failed_node_id < 0)
     throw std::invalid_argument("failed node must be non-negative");
-  if (code_type != "OLRC")
+  if (code_type != "OLRC" && code_type != "ALRC" && code_type != "NLRC" &&
+      code_type != "AzureLRC" && code_type != "OptimalLRC" &&
+      code_type != "UniformLRC" && code_type != "HLRC")
     throw std::invalid_argument("unsupported code type: " + code_type);
 
   std::set<int> stripe_ids;
@@ -45,8 +55,8 @@ NodeRepairPlan build_node_repair_plan(
     const std::string context = stripe_context(stripe.stripe_id);
     if (!stripe_ids.insert(stripe.stripe_id).second)
       throw std::invalid_argument(context + ": duplicate stripe id");
-    if (!supported_olrc_parameters(stripe.k, stripe.r, stripe.z))
-      throw std::invalid_argument(context + ": invalid OLRC parameters");
+    if (!supported_repair_parameters(code_type, stripe.k, stripe.r, stripe.z))
+      throw std::invalid_argument(context + ": invalid repair code parameters");
     const int64_t block_count =
         static_cast<int64_t>(stripe.k) + stripe.r + stripe.z;
     if (block_count <= 0 ||

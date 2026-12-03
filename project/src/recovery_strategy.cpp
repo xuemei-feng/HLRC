@@ -255,6 +255,139 @@ bool verify_single_equation(const std::vector<unsigned char> &gen, int k,
   return true;
 }
 
+struct HlrcOriginalEquation {
+  int logical_id;
+  int check_block_id;
+  std::vector<int> members;
+};
+
+std::vector<HlrcOriginalEquation> get_hlrc_original_equations(
+    int k, int r, int z, const std::vector<unsigned char> &gen) {
+  const int local_group_count = k / 16;
+  std::vector<HlrcOriginalEquation> equations;
+  equations.reserve(static_cast<size_t>(local_group_count + 2));
+  for (int group = 0; group < local_group_count; ++group) {
+    HlrcOriginalEquation equation{group, k + r + group, {}};
+    for (int data = group * 16; data < (group + 1) * 16; ++data)
+      equation.members.push_back(data);
+    if (group == 0)
+      equation.members.push_back(k);
+    else if (group == local_group_count / 2)
+      equation.members.push_back(k + 1);
+    equation.members.push_back(equation.check_block_id);
+    equations.push_back(std::move(equation));
+  }
+  for (int shared = 0; shared < 2; ++shared) {
+    const int check = k + r + local_group_count + shared;
+    HlrcOriginalEquation equation{local_group_count + shared, check, {}};
+    for (int data = 0; data < k; ++data)
+      if (gen[static_cast<size_t>(check) * k + data] != 0)
+        equation.members.push_back(data);
+    equation.members.push_back(check);
+    equations.push_back(std::move(equation));
+  }
+  return equations;
+}
+
+bool get_hlrc_single_block_recovery_plan(
+    int k, int r, int z, int failed_block_id,
+    const std::unordered_set<int> &unavailable,
+    const std::vector<unsigned char> &gen, SingleBlockRecoveryPlan &plan) {
+  const int first_shared = k + r + k / 16;
+  const auto equations = get_hlrc_original_equations(k, r, z, gen);
+  bool found = false;
+  for (const auto &equation : equations) {
+    if (std::find(equation.members.begin(), equation.members.end(),
+                  failed_block_id) == equation.members.end())
+      continue;
+    if (failed_block_id >= first_shared &&
+        equation.check_block_id != failed_block_id)
+      continue;
+    std::vector<int> sources;
+    for (int member : equation.members)
+      if (member != failed_block_id)
+        sources.push_back(member);
+    if (sources.empty() ||
+        std::any_of(sources.begin(), sources.end(),
+                    [&unavailable](int source) {
+                      return unavailable.count(source) != 0;
+                    }))
+      continue;
+    std::vector<unsigned char> coefficients;
+    if (!get_local_fill_plan(k, r, z, "HLRC", {failed_block_id}, sources,
+                             coefficients) ||
+        std::any_of(coefficients.begin(), coefficients.end(),
+                    [](unsigned char coefficient) {
+                      return coefficient == 0;
+                    }) ||
+        !verify_single_equation(gen, k, failed_block_id, sources,
+                                coefficients))
+      continue;
+    if (!found || sources.size() < plan.source_block_ids.size() ||
+        (sources.size() == plan.source_block_ids.size() &&
+         equation.logical_id < plan.logical_group_id)) {
+      found = true;
+      plan.source_block_ids = std::move(sources);
+      plan.coefficients = std::move(coefficients);
+      plan.logical_group_id = equation.logical_id;
+      plan.selected_parity_block_id = equation.check_block_id;
+      plan.exact_within_original_equations = true;
+    }
+  }
+  return found;
+}
+
+bool get_uniform_single_block_recovery_plan(
+    int k, int r, int z, int failed_block_id,
+    const std::unordered_set<int> &unavailable,
+    const std::vector<unsigned char> &gen, SingleBlockRecoveryPlan &plan) {
+  const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z);
+  int group = -1;
+  if (failed_block_id < k + r) {
+    for (int candidate = 0; candidate < z; ++candidate)
+      if (failed_block_id >= bounds[candidate].first &&
+          failed_block_id < bounds[candidate].second) {
+        group = candidate;
+        break;
+      }
+  } else {
+    group = failed_block_id - k - r;
+  }
+  if (group < 0 || group >= z)
+    return false;
+
+  const int local_parity = k + r + group;
+  std::vector<int> sources;
+  for (int block = bounds[group].first; block < bounds[group].second; ++block)
+    if (block != failed_block_id)
+      sources.push_back(block);
+  if (failed_block_id != local_parity)
+    sources.push_back(local_parity);
+  if (sources.empty() ||
+      std::any_of(sources.begin(), sources.end(),
+                  [&unavailable](int source) {
+                    return unavailable.count(source) != 0;
+                  }))
+    return false;
+
+  std::vector<unsigned char> coefficients;
+  if (!get_local_fill_plan(k, r, z, "UniformLRC", {failed_block_id},
+                           sources, coefficients) ||
+      std::any_of(coefficients.begin(), coefficients.end(),
+                  [](unsigned char coefficient) {
+                    return coefficient == 0;
+                  }) ||
+      !verify_single_equation(gen, k, failed_block_id, sources, coefficients))
+    return false;
+
+  plan.source_block_ids = std::move(sources);
+  plan.coefficients = std::move(coefficients);
+  plan.logical_group_id = group;
+  plan.selected_parity_block_id = local_parity;
+  plan.exact_within_original_equations = true;
+  return true;
+}
+
 } // namespace
 
 bool get_min_single_block_recovery_plan(int k, int r, int z,
@@ -263,9 +396,27 @@ bool get_min_single_block_recovery_plan(int k, int r, int z,
                                         const std::vector<int> &unavailable_ids,
                                         SingleBlockRecoveryPlan &plan) {
   plan = SingleBlockRecoveryPlan{};
-  if (code_type != "OLRC" ||
-      !((k == 64 && r == 3 && z == 5) || (k == 96 && r == 3 && z == 7) ||
-        (k == 128 && r == 3 && z == 9)))
+  const bool standard_parameters = (k == 64 && r == 3 && z == 5) ||
+                                   (k == 96 && r == 3 && z == 7) ||
+                                   (k == 128 && r == 3 && z == 9);
+  const bool azure_parameters = (k == 64 && r == 3 && z == 3) ||
+                                (k == 96 && r == 3 && z == 4) ||
+                                (k == 128 && r == 3 && z == 5);
+  const bool optimal_parameters = azure_parameters;
+  const bool uniform_parameters = azure_parameters;
+  const bool hlrc_parameters = (k == 64 && r == 2 && z == 6) ||
+                               (k == 96 && r == 2 && z == 8) ||
+                               (k == 128 && r == 2 && z == 10);
+  if ((code_type == "AzureLRC" && !azure_parameters) ||
+      (code_type == "OptimalLRC" && !optimal_parameters) ||
+      (code_type == "UniformLRC" && !uniform_parameters) ||
+      (code_type == "HLRC" && !hlrc_parameters) ||
+      ((code_type == "OLRC" || code_type == "ALRC" || code_type == "NLRC") &&
+       !standard_parameters) ||
+      (code_type != "AzureLRC" && code_type != "OptimalLRC" &&
+       code_type != "UniformLRC" && code_type != "HLRC" &&
+       code_type != "OLRC" && code_type != "ALRC" &&
+       code_type != "NLRC"))
     return false;
   const int block_count = k + r + z;
   if (failed_block_id < 0 || failed_block_id >= block_count ||
@@ -281,7 +432,158 @@ bool get_min_single_block_recovery_plan(int k, int r, int z,
   std::vector<unsigned char> gen;
   if (!build_generator_matrix(code_type, k, r, z, gen))
     return false;
-  const auto groups = get_olrc_local_group_block_ids(k, r, z);
+
+  if (code_type == "UniformLRC")
+    return get_uniform_single_block_recovery_plan(
+        k, r, z, failed_block_id, unavailable, gen, plan);
+  if (code_type == "HLRC")
+    return get_hlrc_single_block_recovery_plan(
+        k, r, z, failed_block_id, unavailable, gen, plan);
+
+  if (code_type == "OptimalLRC") {
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
+    std::vector<int> candidate_groups;
+    if (failed_block_id < k) {
+      for (int group = 0; group < z; ++group)
+        if (failed_block_id >= bounds[group].first &&
+            failed_block_id < bounds[group].second) {
+          candidate_groups.push_back(group);
+          break;
+        }
+    } else if (failed_block_id >= k + r) {
+      candidate_groups.push_back(failed_block_id - k - r);
+    } else {
+      candidate_groups.resize(z);
+      std::iota(candidate_groups.begin(), candidate_groups.end(), 0);
+    }
+    if (candidate_groups.empty())
+      return false;
+
+    bool found = false;
+    for (int group : candidate_groups) {
+      const int local_parity = k + r + group;
+      std::vector<int> sources;
+      for (int data = bounds[group].first; data < bounds[group].second; ++data)
+        if (data != failed_block_id)
+          sources.push_back(data);
+      for (int global = k; global < k + r; ++global)
+        if (global != failed_block_id)
+          sources.push_back(global);
+      if (local_parity != failed_block_id)
+        sources.push_back(local_parity);
+      if (std::any_of(sources.begin(), sources.end(),
+                      [&unavailable](int source) {
+                        return unavailable.count(source) != 0;
+                      }))
+        continue;
+
+      std::vector<unsigned char> coefficients;
+      if (!get_local_fill_plan(k, r, z, code_type, {failed_block_id}, sources,
+                               coefficients) ||
+          std::any_of(coefficients.begin(), coefficients.end(),
+                      [](unsigned char coefficient) {
+                        return coefficient == 0;
+                      }) ||
+          !verify_single_equation(gen, k, failed_block_id, sources,
+                                  coefficients))
+        continue;
+      if (!found || sources.size() < plan.source_block_ids.size() ||
+          (sources.size() == plan.source_block_ids.size() &&
+           group < plan.logical_group_id)) {
+        found = true;
+        plan.source_block_ids = std::move(sources);
+        plan.coefficients = std::move(coefficients);
+        plan.logical_group_id = group;
+        plan.selected_parity_block_id = local_parity;
+        plan.exact_within_original_equations = true;
+      }
+    }
+    return found;
+  }
+
+  if (code_type == "AzureLRC") {
+    std::vector<int> sources;
+    int logical_group_id = -1;
+    int parity_block_id = failed_block_id;
+    if (failed_block_id < k) {
+      const auto bounds = get_azure_lrc_local_group_bounds(k, z);
+      for (int group = 0; group < z; ++group) {
+        if (failed_block_id >= bounds[group].first &&
+            failed_block_id < bounds[group].second) {
+          logical_group_id = group;
+          parity_block_id = k + r + group;
+          break;
+        }
+      }
+      if (logical_group_id < 0)
+        return false;
+      const size_t row = static_cast<size_t>(parity_block_id) * k;
+      for (int data = 0; data < k; ++data)
+        if (data != failed_block_id && gen[row + data] != 0)
+          sources.push_back(data);
+      sources.push_back(parity_block_id);
+    } else {
+      if (failed_block_id >= k + r)
+        logical_group_id = failed_block_id - k - r;
+      const size_t row = static_cast<size_t>(failed_block_id) * k;
+      for (int data = 0; data < k; ++data)
+        if (gen[row + data] != 0)
+          sources.push_back(data);
+    }
+    if (sources.empty() ||
+        std::any_of(sources.begin(), sources.end(), [&unavailable](int source) {
+          return unavailable.count(source) != 0;
+        }))
+      return false;
+    std::vector<unsigned char> coefficients;
+    if (!get_local_fill_plan(k, r, z, code_type, {failed_block_id}, sources,
+                             coefficients) ||
+        std::any_of(
+            coefficients.begin(), coefficients.end(),
+            [](unsigned char coefficient) { return coefficient == 0; }) ||
+        !verify_single_equation(gen, k, failed_block_id, sources, coefficients))
+      return false;
+    plan.source_block_ids = std::move(sources);
+    plan.coefficients = std::move(coefficients);
+    plan.logical_group_id = logical_group_id;
+    plan.selected_parity_block_id = parity_block_id;
+    plan.exact_within_original_equations = true;
+    return true;
+  }
+
+  if (code_type == "ALRC" && failed_block_id >= k && failed_block_id < k + r) {
+    std::vector<int> sources;
+    std::vector<unsigned char> coefficients;
+    for (int data = 0; data < k; ++data) {
+      const unsigned char coefficient =
+          gen[static_cast<size_t>(failed_block_id) * k + data];
+      if (coefficient != 0) {
+        sources.push_back(data);
+        coefficients.push_back(coefficient);
+      }
+    }
+    if (sources.empty() ||
+        std::any_of(sources.begin(), sources.end(),
+                    [&unavailable](int source) {
+                      return unavailable.count(source) != 0;
+                    }) ||
+        !verify_single_equation(gen, k, failed_block_id, sources, coefficients))
+      return false;
+    plan.source_block_ids = std::move(sources);
+    plan.coefficients = std::move(coefficients);
+    plan.logical_group_id = -1;
+    plan.selected_parity_block_id = failed_block_id;
+    plan.exact_within_original_equations = true;
+    return true;
+  }
+
+  std::vector<std::vector<int>> groups;
+  if (code_type == "OLRC")
+    groups = get_olrc_local_group_block_ids(k, r, z);
+  else if (code_type == "ALRC")
+    groups = get_alrc_local_group_block_ids(k, r, z);
+  else
+    groups = get_nlrc_local_group_block_ids(k, r, z);
   bool found = false;
   for (size_t group_id = 0; group_id < groups.size(); ++group_id) {
     const auto &group = groups[group_id];
@@ -292,12 +594,25 @@ bool get_min_single_block_recovery_plan(int k, int r, int z,
       if (block_id >= k + r)
         parity_block_ids.push_back(block_id);
     for (int parity_block_id : parity_block_ids) {
+      if (code_type == "ALRC" && failed_block_id >= k + r &&
+          parity_block_id != failed_block_id)
+        continue;
       std::vector<int> candidate_sources;
-      for (int block_id : group) {
-        const bool data_or_global = block_id < k + r;
-        if (block_id != failed_block_id &&
-            (data_or_global || block_id == parity_block_id))
-          candidate_sources.push_back(block_id);
+      if (code_type == "ALRC") {
+        for (int data = 0; data < k; ++data) {
+          if (gen[static_cast<size_t>(parity_block_id) * k + data] != 0 &&
+              data != failed_block_id)
+            candidate_sources.push_back(data);
+        }
+        if (failed_block_id < k)
+          candidate_sources.push_back(parity_block_id);
+      } else {
+        for (int block_id : group) {
+          const bool data_or_global = block_id < k + r;
+          if (block_id != failed_block_id &&
+              (data_or_global || block_id == parity_block_id))
+            candidate_sources.push_back(block_id);
+        }
       }
       std::vector<unsigned char> candidate_coefficients;
       if (!get_local_fill_plan(k, r, z, code_type, {failed_block_id},
