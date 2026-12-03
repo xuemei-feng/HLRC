@@ -29,6 +29,18 @@ std::string stripe_context(int stripe_id) {
   return "stripe " + std::to_string(stripe_id);
 }
 
+void add_bytes(uint64_t &value, uint64_t amount) {
+  if (amount > std::numeric_limits<uint64_t>::max() - value)
+    throw std::overflow_error("node repair byte load overflow");
+  value += amount;
+}
+
+void add_task(uint64_t &value) {
+  if (value == std::numeric_limits<uint64_t>::max())
+    throw std::overflow_error("node repair task load overflow");
+  ++value;
+}
+
 } // namespace
 
 NodeRepairPlan build_node_repair_plan(
@@ -45,10 +57,18 @@ NodeRepairPlan build_node_repair_plan(
 
   std::set<int> stripe_ids;
   const uint64_t block_size = stripes.front().block_size;
-  std::vector<RepairTask> scheduler_tasks;
   NodeRepairPlan result;
-  scheduler_tasks.reserve(stripes.size());
   result.tasks.reserve(stripes.size());
+
+  std::set<int> healthy_nodes;
+  for (int node_id : healthy_node_ids) {
+    if (node_id < 0)
+      throw std::invalid_argument("healthy node must be non-negative");
+    if (!healthy_nodes.insert(node_id).second)
+      throw std::invalid_argument("healthy nodes must be unique");
+    result.node_loads.emplace(node_id, NodeLoad{});
+  }
+  result.node_loads.emplace(failed_node_id, NodeLoad{});
 
   for (size_t index = 0; index < stripes.size(); ++index) {
     const StripePlacement &stripe = stripes[index];
@@ -107,32 +127,22 @@ NodeRepairPlan build_node_repair_plan(
     }
 
     const uint64_t task_id = static_cast<uint64_t>(index);
-    scheduler_tasks.push_back(
-        {task_id, stripe.stripe_id, failed_block_id, source_nodes});
+    if (source_nodes.empty())
+      throw std::runtime_error(context +
+                               ": recovery plan has no source blocks");
+    for (int source_node_id : source_nodes) {
+      result.node_loads.emplace(source_node_id, NodeLoad{});
+      add_bytes(result.node_loads.at(source_node_id).upload_bytes, block_size);
+      add_bytes(result.node_loads.at(failed_node_id).download_bytes,
+                block_size);
+    }
+    add_task(result.node_loads.at(failed_node_id).assigned_tasks);
+
     result.tasks.push_back(
-        {task_id, stripe.stripe_id, failed_block_id, failed_node_id, -1,
-         recovery.selected_parity_block_id,
+        {task_id, stripe.stripe_id, failed_block_id, failed_node_id,
+         failed_node_id, recovery.selected_parity_block_id,
          std::move(recovery.source_block_ids), std::move(source_nodes)});
   }
-
-  const SchedulingResult scheduling = assign_repair_workers(
-      scheduler_tasks, failed_node_id, healthy_node_ids, block_size);
-  if (scheduling.assignments.size() != result.tasks.size())
-    throw std::runtime_error("scheduler assignment count mismatch");
-  std::vector<bool> assigned(result.tasks.size(), false);
-  for (const RepairAssignment &assignment : scheduling.assignments) {
-    if (assignment.task_id >= result.tasks.size() ||
-        assigned[static_cast<size_t>(assignment.task_id)])
-      throw std::runtime_error("scheduler assignment task id mismatch");
-    NodeRepairPlanTask &task =
-        result.tasks[static_cast<size_t>(assignment.task_id)];
-    if (assignment.stripe_id != task.stripe_id ||
-        assignment.failed_block_id != task.failed_block_id)
-      throw std::runtime_error("scheduler assignment identity mismatch");
-    task.worker_node_id = assignment.worker_node_id;
-    assigned[static_cast<size_t>(assignment.task_id)] = true;
-  }
-  result.node_loads = scheduling.node_loads;
   return result;
 }
 

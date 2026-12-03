@@ -3590,12 +3590,12 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
   auto execute_task = [&](size_t task_index) -> grpc::Status {
     const RepairBoost::NodeRepairPlanTask &task = plan.tasks[task_index];
     const auto execution_error = [&task](const std::string &detail) {
-      return grpc::Status(grpc::StatusCode::INTERNAL,
-                          "RepairBoost execution failed: stripe " +
-                              std::to_string(task.stripe_id) + " block " +
-                              std::to_string(task.failed_block_id) +
-                              " worker " + std::to_string(task.worker_node_id) +
-                              ": " + detail);
+      return grpc::Status(
+          grpc::StatusCode::INTERNAL,
+          "RepairBoost execution failed: stripe " +
+              std::to_string(task.stripe_id) + " block " +
+              std::to_string(task.failed_block_id) + " destination " +
+              std::to_string(task.worker_node_id) + ": " + detail);
     };
 
     auto stripe_it = m_stripe_table.find(task.stripe_id);
@@ -3615,9 +3615,11 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
       return execution_error("invalid failed block metadata");
 
     auto target_it = m_node_table.find(task.failed_node_id);
-    auto worker_it = m_node_table.find(task.worker_node_id);
-    if (target_it == m_node_table.end() || worker_it == m_node_table.end())
-      return execution_error("target or worker node does not exist");
+    auto destination_it = m_node_table.find(task.worker_node_id);
+    if (task.worker_node_id != task.failed_node_id)
+      return execution_error("destination is not the failed node");
+    if (target_it == m_node_table.end() || destination_it == m_node_table.end())
+      return execution_error("target or destination node does not exist");
 
     if (failed_block->map2node != task.failed_node_id ||
         task.source_block_ids.size() != task.source_node_ids.size())
@@ -3649,12 +3651,12 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
       proxy_request.add_source_proxy_ports(source_node_it->second.proxy_port);
     }
 
-    const std::string worker_endpoint =
-        worker_it->second.proxy_ip + ":" +
-        std::to_string(worker_it->second.proxy_port);
-    auto proxy_it = m_proxy_ptrs.find(worker_endpoint);
+    const std::string destination_endpoint =
+        destination_it->second.proxy_ip + ":" +
+        std::to_string(destination_it->second.proxy_port);
+    auto proxy_it = m_proxy_ptrs.find(destination_endpoint);
     if (proxy_it == m_proxy_ptrs.end())
-      return execution_error("worker proxy is not registered");
+      return execution_error("destination proxy is not registered");
 
     grpc::ClientContext proxy_context;
     proxy_proto::RecoveryReply proxy_reply;
@@ -3690,7 +3692,8 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
         std::lock_guard<std::mutex> lock(log_mutex);
         std::cout << "[Coordinator] RepairBoost task " << task_index + 1 << "/"
                   << plan.tasks.size() << ": stripe " << task.stripe_id
-                  << " block " << task.failed_block_id << " worker "
+                  << " block " << task.failed_block_id
+                  << " direct-to-failed-node destination "
                   << task.worker_node_id << std::endl;
       }
       grpc::Status status = execute_task(task_index);

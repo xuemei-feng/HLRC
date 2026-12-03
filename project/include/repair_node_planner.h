@@ -25,6 +25,8 @@ struct NodeRepairPlanTask {
   int stripe_id;
   int failed_block_id;
   int failed_node_id;
+  // Execution and destination proxy; full-node repair sets this to
+  // failed_node_id.
   int worker_node_id;
   int selected_parity_block_id;
   std::vector<int> source_block_ids;

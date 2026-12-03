@@ -41,8 +41,11 @@ def main() -> None:
     assert re.search(r"\.join\s*\(\s*\)", body)
     assert "plan.tasks.size()" in body and "response->set_block_num" in body
 
-    assert "task.worker_node_id" in body
+    assert "task.worker_node_id != task.failed_node_id" in body
     assert "m_node_table.find(task.failed_node_id)" in body
+    assert "m_node_table.find(task.worker_node_id)" in body
+    assert "destination_endpoint" in body
+    assert "m_proxy_ptrs.find(destination_endpoint)" in body
     assert "set_replaced_node_ip(target_it->second.proxy_ip)" in body
     assert "set_replaced_node_port(target_it->second.proxy_port)" in body
     assert "proxy_it->second->recovery" in body
