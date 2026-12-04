@@ -4134,8 +4134,18 @@ class RepBlockNum final :
   // accessors -------------------------------------------------------
 
   enum : int {
+    kCustomRecoveryTimeFieldNumber = 2,
     kBlockNumFieldNumber = 1,
   };
+  // double custom_recovery_time = 2;
+  void clear_custom_recovery_time();
+  double custom_recovery_time() const;
+  void set_custom_recovery_time(double value);
+  private:
+  double _internal_custom_recovery_time() const;
+  void _internal_set_custom_recovery_time(double value);
+  public:
+
   // int32 block_num = 1;
   void clear_block_num();
   int32_t block_num() const;
@@ -4153,6 +4163,7 @@ class RepBlockNum final :
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
   struct Impl_ {
+    double custom_recovery_time_;
     int32_t block_num_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
@@ -6635,6 +6646,26 @@ inline void RepBlockNum::_internal_set_block_num(int32_t value) {
 inline void RepBlockNum::set_block_num(int32_t value) {
   _internal_set_block_num(value);
   // @@protoc_insertion_point(field_set:coordinator_proto.RepBlockNum.block_num)
+}
+
+// double custom_recovery_time = 2;
+inline void RepBlockNum::clear_custom_recovery_time() {
+  _impl_.custom_recovery_time_ = 0;
+}
+inline double RepBlockNum::_internal_custom_recovery_time() const {
+  return _impl_.custom_recovery_time_;
+}
+inline double RepBlockNum::custom_recovery_time() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.RepBlockNum.custom_recovery_time)
+  return _internal_custom_recovery_time();
+}
+inline void RepBlockNum::_internal_set_custom_recovery_time(double value) {
+
+  _impl_.custom_recovery_time_ = value;
+}
+inline void RepBlockNum::set_custom_recovery_time(double value) {
+  _internal_set_custom_recovery_time(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.RepBlockNum.custom_recovery_time)
 }
 
 // -------------------------------------------------------------------

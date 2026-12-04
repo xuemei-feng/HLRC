@@ -352,7 +352,8 @@ struct RepStripeIdsDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RepStripeIdsDefaultTypeInternal _RepStripeIds_default_instance_;
 PROTOBUF_CONSTEXPR RepBlockNum::RepBlockNum(
     ::_pbi::ConstantInitialized): _impl_{
-    /*decltype(_impl_.block_num_)*/0
+    /*decltype(_impl_.custom_recovery_time_)*/0
+  , /*decltype(_impl_.block_num_)*/0
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct RepBlockNumDefaultTypeInternal {
   PROTOBUF_CONSTEXPR RepBlockNumDefaultTypeInternal()
@@ -603,6 +604,7 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   ~0u,  // no _weak_field_map_
   ~0u,  // no _inlined_string_donated_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.block_num_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.custom_recovery_time_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::DegradedReadReply, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -657,8 +659,8 @@ static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protode
   { 172, -1, -1, sizeof(::coordinator_proto::RepIfDeling)},
   { 179, -1, -1, sizeof(::coordinator_proto::RepStripeIds)},
   { 186, -1, -1, sizeof(::coordinator_proto::RepBlockNum)},
-  { 193, -1, -1, sizeof(::coordinator_proto::DegradedReadReply)},
-  { 203, -1, -1, sizeof(::coordinator_proto::RecoveryReply)},
+  { 194, -1, -1, sizeof(::coordinator_proto::DegradedReadReply)},
+  { 204, -1, -1, sizeof(::coordinator_proto::RecoveryReply)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
@@ -731,90 +733,91 @@ const char descriptor_table_protodef_coordinator_2eproto[] PROTOBUF_SECTION_VARI
   "IdsFromClient\022\021\n\tnode_id_0\030\001 \001(\005\022\021\n\tnode"
   "_id_1\030\002 \001(\005\"\037\n\013RepIfDeling\022\020\n\010ifdeling\030\001"
   " \001(\010\"\"\n\014RepStripeIds\022\022\n\nstripe_ids\030\001 \003(\005"
-  "\" \n\013RepBlockNum\022\021\n\tblock_num\030\001 \001(\005\"m\n\021De"
-  "gradedReadReply\022\024\n\014disk_io_time\030\001 \001(\001\022\024\n"
-  "\014network_time\030\002 \001(\001\022\023\n\013decode_time\030\003 \001(\001"
-  "\022\027\n\017grpc_start_time\030\004 \001(\001\"\370\002\n\rRecoveryRe"
-  "ply\022\026\n\016disk_read_time\030\001 \001(\001\022\024\n\014network_t"
-  "ime\030\002 \001(\001\022\023\n\013decode_time\030\003 \001(\001\022\027\n\017disk_w"
-  "rite_time\030\004 \001(\001\022\027\n\017grpc_start_time\030\005 \001(\001"
-  "\022\035\n\025maintenance_fell_back\030\006 \001(\010\022\030\n\020maint"
-  "enance_note\030\007 \001(\t\022\034\n\024custom_recovery_tim"
-  "e\030\010 \001(\001\022\"\n\032custom_task_recovery_times\030\t "
-  "\003(\001\022\030\n\020source_read_time\030\n \001(\001\022\036\n\026coeffic"
-  "ient_solve_time\030\013 \001(\001\022\030\n\020avx2_encode_tim"
-  "e\030\014 \001(\001\022#\n\033per_output_write_back_times\030\r"
-  " \003(\0012\314\024\n\022coordinatorService\022k\n\025sayHelloT"
-  "oCoordinator\022\'.coordinator_proto.Request"
-  "ToCoordinator\032\'.coordinator_proto.ReplyF"
-  "romCoordinator\"\000\022`\n\ncheckalive\022\'.coordin"
-  "ator_proto.RequestToCoordinator\032\'.coordi"
-  "nator_proto.ReplyFromCoordinator\"\000\022d\n\024up"
-  "loadOriginKeyValue\022%.coordinator_proto.R"
-  "equestProxyIPPort\032#.coordinator_proto.Re"
-  "plyProxyIPPort\"\000\022a\n\021reportCommitAbort\022!."
-  "coordinator_proto.CommitAbortKey\032\'.coord"
-  "inator_proto.ReplyFromCoordinator\"\000\022V\n\020c"
-  "heckCommitAbort\022\037.coordinator_proto.AskI"
-  "fSuccess\032\037.coordinator_proto.RepIfSucces"
-  "s\"\000\022`\n\016uploadSetValue\022%.coordinator_prot"
-  "o.RequestProxyIPPort\032%.coordinator_proto"
-  ".ReplyProxyIPsPorts\"\000\022c\n\021uploadSubsetVal"
-  "ue\022%.coordinator_proto.RequestProxyIPPor"
-  "t\032%.coordinator_proto.ReplyProxyIPsPorts"
-  "\"\000\022c\n\021uploadAppendValue\022%.coordinator_pr"
-  "oto.RequestProxyIPPort\032%.coordinator_pro"
-  "to.ReplyProxyIPsPorts\"\000\022S\n\010getValue\022!.co"
-  "ordinator_proto.KeyAndClientIP\032\".coordin"
-  "ator_proto.RepIfGetSuccess\"\000\022W\n\tgetStrip"
-  "e\022!.coordinator_proto.KeyAndClientIP\032%.c"
-  "oordinator_proto.ReplyProxyIPsPorts\"\000\022\\\n"
-  "\tgetBlocks\022&.coordinator_proto.BlockIDsA"
-  "ndClientIP\032%.coordinator_proto.ReplyProx"
-  "yIPsPorts\"\000\022h\n\025getDegradedReadBlocks\022&.c"
-  "oordinator_proto.BlockIDsAndClientIP\032%.c"
-  "oordinator_proto.ReplyProxyIPsPorts\"\000\022a\n"
-  "\024getDegradedReadBlock\022!.coordinator_prot"
-  "o.KeyAndClientIP\032$.coordinator_proto.Deg"
-  "radedReadReply\"\000\022j\n\035getDegradedReadBlock"
-  "Breakdown\022!.coordinator_proto.KeyAndClie"
-  "ntIP\032$.coordinator_proto.DegradedReadRep"
-  "ly\"\000\022T\n\013getRecovery\022!.coordinator_proto."
-  "KeyAndClientIP\032 .coordinator_proto.Recov"
-  "eryReply\"\000\022]\n\024getRecoveryBreakdown\022!.coo"
-  "rdinator_proto.KeyAndClientIP\032 .coordina"
-  "tor_proto.RecoveryReply\"\000\022^\n\016customRecov"
-  "ery\022(.coordinator_proto.CustomRecoveryRe"
-  "quest\032 .coordinator_proto.RecoveryReply\""
-  "\000\022j\n\024customDoubleRecovery\022..coordinator_"
-  "proto.CustomDoubleRecoveryRequest\032 .coor"
-  "dinator_proto.RecoveryReply\"\000\022Y\n\020fullNod"
-  "eRecovery\022#.coordinator_proto.NodeIdFrom"
-  "Client\032\036.coordinator_proto.RepBlockNum\"\000"
-  "\022\\\n\017twoNodeRecovery\022\'.coordinator_proto."
-  "TwoNodeIdsFromClient\032\036.coordinator_proto"
-  ".RepBlockNum\"\000\022f\n\016globalRecovery\0220.coord"
-  "inator_proto.StripeIdAndBlockIDsFromClie"
-  "nt\032 .coordinator_proto.RecoveryReply\"\000\022o"
-  "\n\027globalRecoveryBreakdown\0220.coordinator_"
-  "proto.StripeIdAndBlockIDsFromClient\032 .co"
-  "ordinator_proto.RecoveryReply\"\000\022f\n\025maint"
-  "enanceReadStripe\022).coordinator_proto.Mai"
-  "ntenanceReadRequest\032 .coordinator_proto."
-  "RecoveryReply\"\000\022N\n\010delByKey\022 .coordinato"
-  "r_proto.KeyFromClient\032\036.coordinator_prot"
-  "o.RepIfDeling\"\000\022V\n\013delByStripe\022%.coordin"
-  "ator_proto.StripeIdFromClient\032\036.coordina"
-  "tor_proto.RepIfDeling\"\000\022Y\n\013listStripes\022\'"
-  ".coordinator_proto.RequestToCoordinator\032"
-  "\037.coordinator_proto.RepStripeIds\"\000\022W\n\nde"
-  "codeTest\022!.coordinator_proto.KeyAndClien"
-  "tIP\032$.coordinator_proto.DegradedReadRepl"
-  "y\"\000b\006proto3"
+  "\">\n\013RepBlockNum\022\021\n\tblock_num\030\001 \001(\005\022\034\n\024cu"
+  "stom_recovery_time\030\002 \001(\001\"m\n\021DegradedRead"
+  "Reply\022\024\n\014disk_io_time\030\001 \001(\001\022\024\n\014network_t"
+  "ime\030\002 \001(\001\022\023\n\013decode_time\030\003 \001(\001\022\027\n\017grpc_s"
+  "tart_time\030\004 \001(\001\"\370\002\n\rRecoveryReply\022\026\n\016dis"
+  "k_read_time\030\001 \001(\001\022\024\n\014network_time\030\002 \001(\001\022"
+  "\023\n\013decode_time\030\003 \001(\001\022\027\n\017disk_write_time\030"
+  "\004 \001(\001\022\027\n\017grpc_start_time\030\005 \001(\001\022\035\n\025mainte"
+  "nance_fell_back\030\006 \001(\010\022\030\n\020maintenance_not"
+  "e\030\007 \001(\t\022\034\n\024custom_recovery_time\030\010 \001(\001\022\"\n"
+  "\032custom_task_recovery_times\030\t \003(\001\022\030\n\020sou"
+  "rce_read_time\030\n \001(\001\022\036\n\026coefficient_solve"
+  "_time\030\013 \001(\001\022\030\n\020avx2_encode_time\030\014 \001(\001\022#\n"
+  "\033per_output_write_back_times\030\r \003(\0012\314\024\n\022c"
+  "oordinatorService\022k\n\025sayHelloToCoordinat"
+  "or\022\'.coordinator_proto.RequestToCoordina"
+  "tor\032\'.coordinator_proto.ReplyFromCoordin"
+  "ator\"\000\022`\n\ncheckalive\022\'.coordinator_proto"
+  ".RequestToCoordinator\032\'.coordinator_prot"
+  "o.ReplyFromCoordinator\"\000\022d\n\024uploadOrigin"
+  "KeyValue\022%.coordinator_proto.RequestProx"
+  "yIPPort\032#.coordinator_proto.ReplyProxyIP"
+  "Port\"\000\022a\n\021reportCommitAbort\022!.coordinato"
+  "r_proto.CommitAbortKey\032\'.coordinator_pro"
+  "to.ReplyFromCoordinator\"\000\022V\n\020checkCommit"
+  "Abort\022\037.coordinator_proto.AskIfSuccess\032\037"
+  ".coordinator_proto.RepIfSuccess\"\000\022`\n\016upl"
+  "oadSetValue\022%.coordinator_proto.RequestP"
+  "roxyIPPort\032%.coordinator_proto.ReplyProx"
+  "yIPsPorts\"\000\022c\n\021uploadSubsetValue\022%.coord"
+  "inator_proto.RequestProxyIPPort\032%.coordi"
+  "nator_proto.ReplyProxyIPsPorts\"\000\022c\n\021uplo"
+  "adAppendValue\022%.coordinator_proto.Reques"
+  "tProxyIPPort\032%.coordinator_proto.ReplyPr"
+  "oxyIPsPorts\"\000\022S\n\010getValue\022!.coordinator_"
+  "proto.KeyAndClientIP\032\".coordinator_proto"
+  ".RepIfGetSuccess\"\000\022W\n\tgetStripe\022!.coordi"
+  "nator_proto.KeyAndClientIP\032%.coordinator"
+  "_proto.ReplyProxyIPsPorts\"\000\022\\\n\tgetBlocks"
+  "\022&.coordinator_proto.BlockIDsAndClientIP"
+  "\032%.coordinator_proto.ReplyProxyIPsPorts\""
+  "\000\022h\n\025getDegradedReadBlocks\022&.coordinator"
+  "_proto.BlockIDsAndClientIP\032%.coordinator"
+  "_proto.ReplyProxyIPsPorts\"\000\022a\n\024getDegrad"
+  "edReadBlock\022!.coordinator_proto.KeyAndCl"
+  "ientIP\032$.coordinator_proto.DegradedReadR"
+  "eply\"\000\022j\n\035getDegradedReadBlockBreakdown\022"
+  "!.coordinator_proto.KeyAndClientIP\032$.coo"
+  "rdinator_proto.DegradedReadReply\"\000\022T\n\013ge"
+  "tRecovery\022!.coordinator_proto.KeyAndClie"
+  "ntIP\032 .coordinator_proto.RecoveryReply\"\000"
+  "\022]\n\024getRecoveryBreakdown\022!.coordinator_p"
+  "roto.KeyAndClientIP\032 .coordinator_proto."
+  "RecoveryReply\"\000\022^\n\016customRecovery\022(.coor"
+  "dinator_proto.CustomRecoveryRequest\032 .co"
+  "ordinator_proto.RecoveryReply\"\000\022j\n\024custo"
+  "mDoubleRecovery\022..coordinator_proto.Cust"
+  "omDoubleRecoveryRequest\032 .coordinator_pr"
+  "oto.RecoveryReply\"\000\022Y\n\020fullNodeRecovery\022"
+  "#.coordinator_proto.NodeIdFromClient\032\036.c"
+  "oordinator_proto.RepBlockNum\"\000\022\\\n\017twoNod"
+  "eRecovery\022\'.coordinator_proto.TwoNodeIds"
+  "FromClient\032\036.coordinator_proto.RepBlockN"
+  "um\"\000\022f\n\016globalRecovery\0220.coordinator_pro"
+  "to.StripeIdAndBlockIDsFromClient\032 .coord"
+  "inator_proto.RecoveryReply\"\000\022o\n\027globalRe"
+  "coveryBreakdown\0220.coordinator_proto.Stri"
+  "peIdAndBlockIDsFromClient\032 .coordinator_"
+  "proto.RecoveryReply\"\000\022f\n\025maintenanceRead"
+  "Stripe\022).coordinator_proto.MaintenanceRe"
+  "adRequest\032 .coordinator_proto.RecoveryRe"
+  "ply\"\000\022N\n\010delByKey\022 .coordinator_proto.Ke"
+  "yFromClient\032\036.coordinator_proto.RepIfDel"
+  "ing\"\000\022V\n\013delByStripe\022%.coordinator_proto"
+  ".StripeIdFromClient\032\036.coordinator_proto."
+  "RepIfDeling\"\000\022Y\n\013listStripes\022\'.coordinat"
+  "or_proto.RequestToCoordinator\032\037.coordina"
+  "tor_proto.RepStripeIds\"\000\022W\n\ndecodeTest\022!"
+  ".coordinator_proto.KeyAndClientIP\032$.coor"
+  "dinator_proto.DegradedReadReply\"\000b\006proto"
+  "3"
   ;
 static ::_pbi::once_flag descriptor_table_coordinator_2eproto_once;
 const ::_pbi::DescriptorTable descriptor_table_coordinator_2eproto = {
-    false, false, 4811, descriptor_table_protodef_coordinator_2eproto,
+    false, false, 4841, descriptor_table_protodef_coordinator_2eproto,
     "coordinator.proto",
     &descriptor_table_coordinator_2eproto_once, nullptr, 0, 25,
     schemas, file_default_instances, TableStruct_coordinator_2eproto::offsets,
@@ -6156,11 +6159,14 @@ RepBlockNum::RepBlockNum(const RepBlockNum& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   RepBlockNum* const _this = this; (void)_this;
   new (&_impl_) Impl_{
-      decltype(_impl_.block_num_){}
+      decltype(_impl_.custom_recovery_time_){}
+    , decltype(_impl_.block_num_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  _this->_impl_.block_num_ = from._impl_.block_num_;
+  ::memcpy(&_impl_.custom_recovery_time_, &from._impl_.custom_recovery_time_,
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.block_num_) -
+    reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.block_num_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.RepBlockNum)
 }
 
@@ -6169,7 +6175,8 @@ inline void RepBlockNum::SharedCtor(
   (void)arena;
   (void)is_message_owned;
   new (&_impl_) Impl_{
-      decltype(_impl_.block_num_){0}
+      decltype(_impl_.custom_recovery_time_){0}
+    , decltype(_impl_.block_num_){0}
     , /*decltype(_impl_._cached_size_)*/{}
   };
 }
@@ -6197,7 +6204,9 @@ void RepBlockNum::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  _impl_.block_num_ = 0;
+  ::memset(&_impl_.custom_recovery_time_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&_impl_.block_num_) -
+      reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.block_num_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -6212,6 +6221,14 @@ const char* RepBlockNum::_InternalParse(const char* ptr, ::_pbi::ParseContext* c
         if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
           _impl_.block_num_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // double custom_recovery_time = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 17)) {
+          _impl_.custom_recovery_time_ = ::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr);
+          ptr += sizeof(double);
         } else
           goto handle_unusual;
         continue;
@@ -6250,6 +6267,16 @@ uint8_t* RepBlockNum::_InternalSerialize(
     target = ::_pbi::WireFormatLite::WriteInt32ToArray(1, this->_internal_block_num(), target);
   }
 
+  // double custom_recovery_time = 2;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_custom_recovery_time = this->_internal_custom_recovery_time();
+  uint64_t raw_custom_recovery_time;
+  memcpy(&raw_custom_recovery_time, &tmp_custom_recovery_time, sizeof(tmp_custom_recovery_time));
+  if (raw_custom_recovery_time != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteDoubleToArray(2, this->_internal_custom_recovery_time(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -6265,6 +6292,15 @@ size_t RepBlockNum::ByteSizeLong() const {
   uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
+
+  // double custom_recovery_time = 2;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_custom_recovery_time = this->_internal_custom_recovery_time();
+  uint64_t raw_custom_recovery_time;
+  memcpy(&raw_custom_recovery_time, &tmp_custom_recovery_time, sizeof(tmp_custom_recovery_time));
+  if (raw_custom_recovery_time != 0) {
+    total_size += 1 + 8;
+  }
 
   // int32 block_num = 1;
   if (this->_internal_block_num() != 0) {
@@ -6289,6 +6325,13 @@ void RepBlockNum::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PR
   uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_custom_recovery_time = from._internal_custom_recovery_time();
+  uint64_t raw_custom_recovery_time;
+  memcpy(&raw_custom_recovery_time, &tmp_custom_recovery_time, sizeof(tmp_custom_recovery_time));
+  if (raw_custom_recovery_time != 0) {
+    _this->_internal_set_custom_recovery_time(from._internal_custom_recovery_time());
+  }
   if (from._internal_block_num() != 0) {
     _this->_internal_set_block_num(from._internal_block_num());
   }
@@ -6309,7 +6352,12 @@ bool RepBlockNum::IsInitialized() const {
 void RepBlockNum::InternalSwap(RepBlockNum* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_.block_num_, other->_impl_.block_num_);
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RepBlockNum, _impl_.block_num_)
+      + sizeof(RepBlockNum::_impl_.block_num_)
+      - PROTOBUF_FIELD_OFFSET(RepBlockNum, _impl_.custom_recovery_time_)>(
+          reinterpret_cast<char*>(&_impl_.custom_recovery_time_),
+          reinterpret_cast<char*>(&other->_impl_.custom_recovery_time_));
 }
 
 ::PROTOBUF_NAMESPACE_ID::Metadata RepBlockNum::GetMetadata() const {

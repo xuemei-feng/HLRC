@@ -10,7 +10,11 @@ client = (ROOT / "src" / "client.cpp").read_text()
 
 assert 'failure_type == "node"' in benchmark
 assert "std::chrono::steady_clock::now()" in benchmark
-assert "client.repair_boost_node(options.failed_node, block_num, &rpc_error)" in benchmark
+assert re.search(
+    r"client\.repair_boost_node\(\s*options\.failed_node, block_num, "
+    r"recovery_time, &rpc_error\)",
+    benchmark,
+)
 assert "mode=logical-overwrite" in benchmark
 assert "--failed-node" in benchmark and "--expected-blocks" in benchmark
 assert "node mode forbids --stripe-id" in benchmark
@@ -50,20 +54,22 @@ assert re.search(r"for \(int iteration.*?if \(block_num != expected_blocks\)", b
 
 assert re.search(
     r"bool\s+repair_boost_node\(int node_id, int &block_num,\s*"
+    r"double &recovery_time,\s*"
     r"std::string \*error = nullptr\)",
     header,
 )
 assert re.search(r"bool Client::repair_boost_node\(", client)
 assert "block_num = reply.block_num();" in client
+assert "recovery_time = reply.custom_recovery_time();" in client
 assert re.search(
     r"if \(!status\.ok\(\)\).*?return false;.*?block_num = reply\.block_num\(\);"
-    r".*?return true;",
+    r".*?recovery_time = reply\.custom_recovery_time\(\);.*?return true;",
     client,
     re.S,
 )
 assert re.search(
     r"int Client::recovery_full_node\(int node_id\).*?"
-    r"repair_boost_node\(node_id, block_num\) \? block_num : 0;",
+    r"repair_boost_node\(node_id, block_num, recovery_time\) \? block_num : 0;",
     client,
     re.S,
 )

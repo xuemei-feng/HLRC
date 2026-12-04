@@ -1337,12 +1337,14 @@ int run_node_benchmark(const BenchmarkOptions &options,
     const int round =
         warming_up ? iteration + 1 : iteration - options.warmup + 1;
     int block_num = 0;
+    double recovery_time = 0.0;
     std::string rpc_error;
     const auto start = std::chrono::steady_clock::now();
-    const bool succeeded =
-        client.repair_boost_node(options.failed_node, block_num, &rpc_error);
+    const bool succeeded = client.repair_boost_node(
+        options.failed_node, block_num, recovery_time, &rpc_error);
     const auto end = std::chrono::steady_clock::now();
-    const double latency = std::chrono::duration<double>(end - start).count();
+    const double wall_time = std::chrono::duration<double>(end - start).count();
+    const double latency = recovery_time;
     if (!succeeded) {
       std::cerr << "Error: " << (warming_up ? "warmup" : "measured")
                 << " round " << round << " failed: " << rpc_error << std::endl;
@@ -1373,7 +1375,9 @@ int run_node_benchmark(const BenchmarkOptions &options,
               << " failed_node=" << options.failed_node
               << " blocks=" << block_num
               << " concurrency=" << config->RepairConcurrency
-              << " latency=" << latency << " s blocks/s=" << blocks_per_second
+              << " latency=" << latency << " s wall=" << wall_time
+              << " s rpc_overhead=" << wall_time - latency
+              << " s blocks/s=" << blocks_per_second
               << " recovered_MiB/s=" << recovered_mib_per_second << std::endl;
     if (!warming_up) {
       samples.push_back(latency);

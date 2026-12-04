@@ -3495,6 +3495,15 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
     const coordinator_proto::NodeIdFromClient *request,
     coordinator_proto::RepBlockNum *response) {
   (void)context;
+  struct RecoveryTimer {
+    std::chrono::steady_clock::time_point start;
+    coordinator_proto::RepBlockNum *response;
+    ~RecoveryTimer() {
+      response->set_custom_recovery_time(
+          std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+              .count());
+    }
+  } recovery_timer{std::chrono::steady_clock::now(), response};
   const int failed_node_id = request->node_id();
   const auto failed_node_it = m_node_table.find(failed_node_id);
   if (failed_node_it == m_node_table.end())

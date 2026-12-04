@@ -117,7 +117,7 @@ public:
       int stripe_id, std::vector<int> all_failed_block_ids,
       double &disk_read_time, double &network_time, double &decode_time,
       double &disk_write_time, const std::vector<int> &recovery_block_ids = {});
-  bool repair_boost_node(int node_id, int &block_num,
+  bool repair_boost_node(int node_id, int &block_num, double &recovery_time,
                          std::string *error = nullptr);
   int recovery_full_node(int node_id);
   int recovery_two_nodes(int node_id_0, int node_id_1);

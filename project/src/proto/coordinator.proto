@@ -201,6 +201,10 @@ message RepStripeIds {
 
 message RepBlockNum {
   int32 block_num = 1;
+  // Coordinator-side elapsed time for full-node recovery, measured from RPC
+  // handler entry through validation, planning, task execution and write-back.
+  // This has the same timing boundary as RecoveryReply.custom_recovery_time.
+  double custom_recovery_time = 2;
 }
 
 message DegradedReadReply {

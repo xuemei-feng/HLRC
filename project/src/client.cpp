@@ -1031,8 +1031,10 @@ bool Client::recovery_breakdown(int stripe_id, int failed_block_id,
 }
 
 bool Client::repair_boost_node(int node_id, int &block_num,
+                               double &recovery_time,
                                std::string *error) {
   block_num = 0;
+  recovery_time = 0.0;
   grpc::ClientContext context;
   coordinator_proto::NodeIdFromClient request;
   request.set_node_id(node_id);
@@ -1051,12 +1053,14 @@ bool Client::repair_boost_node(int node_id, int &block_num,
     return false;
   }
   block_num = reply.block_num();
+  recovery_time = reply.custom_recovery_time();
   return true;
 }
 
 int Client::recovery_full_node(int node_id) {
   int block_num = 0;
-  return repair_boost_node(node_id, block_num) ? block_num : 0;
+  double recovery_time = 0.0;
+  return repair_boost_node(node_id, block_num, recovery_time) ? block_num : 0;
 }
 
 int Client::recovery_two_nodes(int node_id_0, int node_id_1) {
