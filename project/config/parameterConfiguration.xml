@@ -7,11 +7,11 @@
     <CoordinatorPort>55555</CoordinatorPort>
     <AppendMode>UNILRC_MODE</AppendMode>
     <alpha>2</alpha>
-    <CodeType>HLRC</CodeType>
+    <CodeType>UniformLRC</CodeType>
     <k>96</k>
-    <r>2</r>
-    <z>8</z>
-    <NodeNum>106</NodeNum>
+    <r>3</r>
+    <z>4</z>
+    <NodeNum>103</NodeNum>
     <RepairConcurrency>1</RepairConcurrency>
     <RepairStripeCount>30</RepairStripeCount>
     <ClientIP>172.16.2.54</ClientIP>

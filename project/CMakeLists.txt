@@ -148,7 +148,7 @@ aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src/   PROJECT_SRC)
 # Targets (client|server)
 foreach (_target
        run_coordinator run_proxy run_datanode main_client read_benchmark
-       repair_benchmark prepare_repair_experiment)
+       d0_failure_benchmark repair_benchmark prepare_repair_experiment)
     add_executable(${_target}
             ${cn_proto_srcs}
             ${cn_grpc_srcs}
@@ -326,6 +326,23 @@ add_test(NAME azure_k96_single_repair_verify COMMAND azure_k96_single_repair_ver
 set_tests_properties(azure_k96_single_repair_verify PROPERTIES TIMEOUT 30)
 
 # AzureLRC k=96 exact L0+L1/G0+G1 double-block recovery verification.
+add_executable(centralized_degraded_read_plan_verify
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/centralized_degraded_read_plan_verify.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES}
+)
+target_include_directories(centralized_degraded_read_plan_verify PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(centralized_degraded_read_plan_verify
+    -lpthread -lJerasure -lgf_complete
+)
+add_test(NAME centralized_degraded_read_plan_verify
+         COMMAND centralized_degraded_read_plan_verify)
+set_tests_properties(centralized_degraded_read_plan_verify PROPERTIES TIMEOUT 30)
+
 add_executable(azure_k96_double_repair_verify
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/azure_k96_double_repair_verify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
