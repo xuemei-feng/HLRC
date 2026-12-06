@@ -134,6 +134,13 @@ public:
   maintenance_read(int stripe_id, const std::vector<int> &failed_data_block_ids,
                    const std::vector<int> &global_batch_block_ids,
                    size_t &data_size);
+  // Read a complete stripe while jointly reconstructing the unavailable data
+  // blocks in memory. Reconstructed blocks are returned to the client and are
+  // not written back to their datanodes.
+  std::shared_ptr<char[]>
+  degraded_read_stripe(int stripe_id,
+                       const std::vector<int> &failed_data_block_ids,
+                       size_t &data_size);
   std::shared_ptr<char[]> get_blocks(int start_block_id, int end_block_id);
   std::shared_ptr<char[]> get_degraded_read_blocks(int start_block_id,
                                                    int end_block_id);

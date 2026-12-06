@@ -1200,13 +1200,27 @@ std::shared_ptr<char[]> Client::maintenance_read(
   if (!rpc_ok) {
     return nullptr;
   }
-  if (reply.maintenance_fell_back()) {
+  if (reply.maintenance_fell_back() &&
+      failed_data_block_ids != global_batch_block_ids) {
     std::cout << "[Client] maintenance read FELL BACK to all-global "
                  "single-round decode"
               << " (reason: " << reply.maintenance_note()
               << "); measured numbers are post-fallback." << std::endl;
   }
   return data_ptr_array;
+}
+
+std::shared_ptr<char[]> Client::degraded_read_stripe(
+    int stripe_id, const std::vector<int> &failed_data_block_ids,
+    size_t &data_size) {
+  if (failed_data_block_ids.empty()) {
+    std::cout << "[Client] degraded stripe read requires at least one failed "
+                 "data block"
+              << std::endl;
+    return nullptr;
+  }
+  return maintenance_read(stripe_id, failed_data_block_ids,
+                          failed_data_block_ids, data_size);
 }
 
 // for workload

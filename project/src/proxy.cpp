@@ -4202,53 +4202,76 @@ namespace ECProject
     return grpc::Status::OK;
   }
 
-  grpc::Status ProxyImpl::getBlocks(grpc::ServerContext *context,
-    const proxy_proto::StripeAndBlockIDs *request, proxy_proto::GetReply *response)
+  grpc::Status ProxyImpl::getBlocks(
+      grpc::ServerContext *context,
+      const proxy_proto::StripeAndBlockIDs *request,
+      proxy_proto::GetReply *response)
   {
-    std::cout << "getting blocks" << "[" << request->block_ids(0) << "]" << "to" << "[" << request->block_ids(request->block_ids_size() - 1) << "]" << std::endl;
-    int BlockSize = m_sys_config->BlockSize;
-    size_t total_size = static_cast<size_t> (BlockSize) * request->block_ids_size();
-    char *blocks = new char[total_size];
-    uint32_t group_id = request->group_id();
+    if (request->block_ids_size() == 0)
+      return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                          "no blocks requested");
 
+    std::cout << "getting blocks[" << request->block_ids(0) << "]to["
+              << request->block_ids(request->block_ids_size() - 1) << "]"
+              << std::endl;
+    const int block_size = m_sys_config->BlockSize;
+    std::vector<char> blocks(static_cast<size_t>(block_size) *
+                             request->block_ids_size());
     std::vector<std::thread> get_threads;
-    for(int i = 0; i < request->block_ids_size(); i++)
+    std::vector<char> read_succeeded(request->block_ids_size(), 0);
+    get_threads.reserve(request->block_ids_size());
+
+    for (int i = 0; i < request->block_ids_size(); ++i)
     {
-      get_threads.push_back(std::thread([this, i, &blocks, &request, BlockSize]() {
-        this->GetFromDatanode(
-            request->block_keys(i), 
-            blocks + i * BlockSize,
-            static_cast<size_t>(m_sys_config->BlockSize), 
-            request->datanodeips(i).c_str(), 
-            static_cast<int>(request->datanodeports(i))
-        );    
-      }));
+      get_threads.emplace_back([this, i, &blocks, &read_succeeded, request,
+                                block_size]() {
+        read_succeeded[i] = this->GetFromDatanode(
+            request->block_keys(i),
+            blocks.data() + static_cast<size_t>(i) * block_size,
+            static_cast<size_t>(block_size), request->datanodeips(i).c_str(),
+            static_cast<int>(request->datanodeports(i)));
+      });
+    }
+    for (auto &thread : get_threads)
+      thread.join();
+
+    for (int i = 0; i < request->block_ids_size(); ++i)
+      if (!read_succeeded[i])
+        return grpc::Status(grpc::StatusCode::INTERNAL,
+                            "failed to read requested block from datanode");
+
+    for (int i = 0; i < request->block_ids_size(); ++i)
+    {
       asio::error_code error;
       asio::io_context io_context;
       asio::ip::tcp::socket socket_data(io_context);
       asio::ip::tcp::resolver resolver(io_context);
-      asio::ip::tcp::resolver::results_type endpoints = resolver.resolve(request->clientip(), std::to_string(request->clientport()));;
-      socket_data.connect(*endpoints, error);
+      const auto endpoints = resolver.resolve(
+          request->clientip(), std::to_string(request->clientport()), error);
       if (error)
-      {
-        std::cout << "error in connect" << std::endl;
-      }
-      std::cout << "connected to client" << std::endl;
-      u_int32_t block_id = request->block_ids(i);
-      asio::write(socket_data, asio::buffer(&block_id, sizeof(u_int32_t)));
-      asio::write(socket_data, asio::buffer(blocks + i * static_cast<size_t>(BlockSize), BlockSize));
-      asio::error_code ignore_ec;
-      socket_data.shutdown(asio::ip::tcp::socket::shutdown_send, ignore_ec);
-      socket_data.close(ignore_ec);
-    }
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE,
+                            "failed to resolve read client");
+      asio::connect(socket_data, endpoints, error);
+      if (error)
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE,
+                            "failed to connect to read client");
 
-    for(int i = 0; i < request->block_ids_size(); i++)
-    {
-      get_threads[i].join();
+      const uint32_t block_id = request->block_ids(i);
+      asio::write(socket_data, asio::buffer(&block_id, sizeof(block_id)), error);
+      if (!error)
+        asio::write(socket_data,
+                    asio::buffer(blocks.data() +
+                                     static_cast<size_t>(i) * block_size,
+                                 block_size),
+                    error);
+      asio::error_code ignored;
+      socket_data.shutdown(asio::ip::tcp::socket::shutdown_send, ignored);
+      socket_data.close(ignored);
+      if (error)
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE,
+                            "failed to send block to read client");
     }
-
-    delete blocks;
-    return grpc::Status();
+    return grpc::Status::OK;
   }
 
 } // namespace ECProject

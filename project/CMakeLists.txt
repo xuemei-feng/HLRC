@@ -147,8 +147,8 @@ aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/src/   PROJECT_SRC)
 
 # Targets (client|server)
 foreach (_target
-       run_coordinator run_proxy run_datanode main_client repair_benchmark
-       prepare_repair_experiment)
+       run_coordinator run_proxy run_datanode main_client read_benchmark
+       repair_benchmark prepare_repair_experiment)
     add_executable(${_target}
             ${cn_proto_srcs}
             ${cn_grpc_srcs}
