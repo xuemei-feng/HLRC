@@ -18,6 +18,7 @@ namespace {
 struct Options {
   int repeat = 10;
   int warmup = 2;
+  std::string mode = "all";
   std::string config_path;
 };
 
@@ -48,7 +49,8 @@ Options parse_options(int argc, char **argv) {
   Options options;
   for (int i = 1; i < argc; ++i) {
     const std::string flag = argv[i];
-    if (flag != "--repeat" && flag != "--warmup" && flag != "--config")
+    if (flag != "--repeat" && flag != "--warmup" && flag != "--mode" &&
+        flag != "--config")
       throw std::invalid_argument("unknown option " + flag);
     if (++i == argc)
       throw std::invalid_argument("missing value for " + flag);
@@ -57,10 +59,16 @@ Options parse_options(int argc, char **argv) {
       options.repeat = parse_nonnegative(flag, value, true);
     else if (flag == "--warmup")
       options.warmup = parse_nonnegative(flag, value, false);
-    else if (value.empty())
+    else if (flag == "--mode") {
+      if (value != "block" && value != "stripe" && value != "all")
+        throw std::invalid_argument(
+            "--mode must be block, stripe, or all");
+      options.mode = value;
+    } else if (value.empty()) {
       throw std::invalid_argument("missing value for " + flag);
-    else
+    } else {
       options.config_path = value;
+    }
   }
   return options;
 }
@@ -97,7 +105,8 @@ int main(int argc, char **argv) {
   } catch (const std::exception &error) {
     std::cerr << "Error: " << error.what() << '\n'
               << "Usage: " << argv[0]
-              << " [--repeat N] [--warmup N] [--config config.xml]"
+              << " [--mode block|stripe|all] [--repeat N] [--warmup N]"
+                 " [--config config.xml]"
               << std::endl;
     return 2;
   }
@@ -117,9 +126,12 @@ int main(int argc, char **argv) {
               << config->n << ", NodeNum=" << config->NodeNum << std::endl;
     return 1;
   }
-  if (config->k < 4 || config->NodeNum < 4) {
-    std::cerr << "Error: benchmark requires at least four data blocks and four "
-                 "nodes."
+  const bool run_block = options.mode == "block" || options.mode == "all";
+  const bool run_stripe = options.mode == "stripe" || options.mode == "all";
+  if (config->k < 1 || config->NodeNum < 1 ||
+      (run_stripe && (config->k < 4 || config->NodeNum < 4))) {
+    std::cerr << "Error: block mode requires at least one data block/node; "
+                 "stripe mode requires at least four data blocks/nodes."
               << std::endl;
     return 1;
   }
@@ -130,7 +142,7 @@ int main(int argc, char **argv) {
                                std::to_string(config->CoordinatorPort),
                            config_path);
   std::cout << client.sayHelloToCoordinatorByGrpc(
-                   "Stripe read benchmark: " + config->ClientIP + ":" +
+                   "Read benchmark: " + config->ClientIP + ":" +
                    std::to_string(client_port))
             << std::endl;
 
@@ -162,81 +174,140 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  const size_t block_size = config->BlockSize;
   const size_t stripe_size =
       static_cast<size_t>(config->k) * config->BlockSize;
+  const double block_mib =
+      static_cast<double>(block_size) / (1024.0 * 1024.0);
   const double stripe_mib =
       static_cast<double>(stripe_size) / (1024.0 * 1024.0);
-  std::cout << "Benchmark target: stripe=0, node-prefix failures=[0], [0,1], "
-               "[0,1,2], [0,1,2,3], stripe_size="
-            << stripe_size << " bytes, repeat=" << options.repeat
+  std::cout << "Benchmark target: mode=" << options.mode
+            << ", stripe=0, block target=node_0/block_0"
+            << ", stripe failure prefixes=[0], [0,1], [0,1,2], [0,1,2,3]"
+            << ", repeat=" << options.repeat
             << ", warmup=" << options.warmup << std::endl;
 
-  const std::vector<std::string> case_names = {
+  std::vector<double> block_normal_samples;
+  std::vector<double> block_degraded_samples;
+  const std::vector<std::string> stripe_case_names = {
       "normal", "degraded-1", "degraded-2", "degraded-3", "degraded-4"};
-  std::vector<std::vector<double>> samples(case_names.size());
+  std::vector<std::vector<double>> stripe_samples(stripe_case_names.size());
 
   for (int iteration = 0; iteration < options.warmup + options.repeat;
        ++iteration) {
     const bool warming_up = iteration < options.warmup;
     const int round =
         warming_up ? iteration + 1 : iteration - options.warmup + 1;
+    const char *round_type = warming_up ? "Warmup" : "Measured";
 
-    size_t normal_size = 0;
-    const auto normal_start = std::chrono::steady_clock::now();
-    const auto normal = client.get(std::to_string(stripe_id), normal_size);
-    const auto normal_end = std::chrono::steady_clock::now();
-    if (!normal || normal_size != stripe_size) {
-      std::cerr << "Error: normal stripe read failed in round " << round
-                << std::endl;
-      return 1;
-    }
-    const double normal_time =
-        std::chrono::duration<double>(normal_end - normal_start).count();
-    std::cout << (warming_up ? "Warmup" : "Measured") << " round=" << round
-              << " case=normal latency=" << normal_time
-              << " s MiB/s=" << stripe_mib / normal_time << std::endl;
-    if (!warming_up)
-      samples[0].push_back(normal_time);
-
-    for (int failed_count = 1; failed_count <= 4; ++failed_count) {
-      std::vector<int> failed_block_ids;
-      for (int block_id = 0; block_id < failed_count; ++block_id)
-        failed_block_ids.push_back(block_id);
-
-      size_t degraded_size = 0;
-      const auto degraded_start = std::chrono::steady_clock::now();
-      const auto degraded = client.degraded_read_stripe(
-          stripe_id, failed_block_ids, degraded_size);
-      const auto degraded_end = std::chrono::steady_clock::now();
-      if (!degraded || degraded_size != stripe_size) {
-        std::cerr << "Error: " << failed_count
-                  << "-block degraded stripe read failed in round " << round
-                  << std::endl;
-        return 1;
-      }
-      if (std::memcmp(normal.get(), degraded.get(), stripe_size) != 0) {
-        std::cerr << "Error: " << failed_count
-                  << "-block degraded data differs from normal data in round "
+    if (run_block) {
+      const auto normal_start = std::chrono::steady_clock::now();
+      const auto normal = client.get_blocks(0, 0);
+      const auto normal_end = std::chrono::steady_clock::now();
+      if (!normal) {
+        std::cerr << "Error: single-block normal read failed in round "
                   << round << std::endl;
         return 1;
       }
 
+      const auto degraded_start = std::chrono::steady_clock::now();
+      const auto degraded = client.get_degraded_read_block(0, 0);
+      const auto degraded_end = std::chrono::steady_clock::now();
+      if (!degraded) {
+        std::cerr << "Error: single-block degraded read failed in round "
+                  << round << std::endl;
+        return 1;
+      }
+      if (std::memcmp(normal.get(), degraded.get(), block_size) != 0) {
+        std::cerr << "Error: single-block normal and degraded data differ in "
+                     "round "
+                  << round << std::endl;
+        return 1;
+      }
+
+      const double normal_time =
+          std::chrono::duration<double>(normal_end - normal_start).count();
       const double degraded_time =
           std::chrono::duration<double>(degraded_end - degraded_start).count();
-      std::cout << (warming_up ? "Warmup" : "Measured")
-                << " round=" << round << " case=degraded-" << failed_count
-                << " failed_nodes=0.." << failed_count - 1
-                << " latency=" << degraded_time
-                << " s MiB/s=" << stripe_mib / degraded_time
+      std::cout << round_type << " round=" << round
+                << " scope=block case=normal latency=" << normal_time
+                << " s MiB/s=" << block_mib / normal_time << std::endl;
+      std::cout << round_type << " round=" << round
+                << " scope=block case=degraded-1 failed_nodes=0 latency="
+                << degraded_time << " s MiB/s=" << block_mib / degraded_time
                 << " data_match=true" << std::endl;
+      if (!warming_up) {
+        block_normal_samples.push_back(normal_time);
+        block_degraded_samples.push_back(degraded_time);
+      }
+    }
+
+    if (run_stripe) {
+      size_t normal_size = 0;
+      const auto normal_start = std::chrono::steady_clock::now();
+      const auto normal = client.get(std::to_string(stripe_id), normal_size);
+      const auto normal_end = std::chrono::steady_clock::now();
+      if (!normal || normal_size != stripe_size) {
+        std::cerr << "Error: normal stripe read failed in round " << round
+                  << std::endl;
+        return 1;
+      }
+      const double normal_time =
+          std::chrono::duration<double>(normal_end - normal_start).count();
+      std::cout << round_type << " round=" << round
+                << " scope=stripe case=normal latency=" << normal_time
+                << " s MiB/s=" << stripe_mib / normal_time << std::endl;
       if (!warming_up)
-        samples[failed_count].push_back(degraded_time);
+        stripe_samples[0].push_back(normal_time);
+
+      for (int failed_count = 1; failed_count <= 4; ++failed_count) {
+        std::vector<int> failed_block_ids;
+        for (int block_id = 0; block_id < failed_count; ++block_id)
+          failed_block_ids.push_back(block_id);
+
+        size_t degraded_size = 0;
+        const auto degraded_start = std::chrono::steady_clock::now();
+        const auto degraded = client.degraded_read_stripe(
+            stripe_id, failed_block_ids, degraded_size);
+        const auto degraded_end = std::chrono::steady_clock::now();
+        if (!degraded || degraded_size != stripe_size) {
+          std::cerr << "Error: " << failed_count
+                    << "-block degraded stripe read failed in round " << round
+                    << std::endl;
+          return 1;
+        }
+        if (std::memcmp(normal.get(), degraded.get(), stripe_size) != 0) {
+          std::cerr << "Error: " << failed_count
+                    << "-block degraded data differs from normal data in round "
+                    << round << std::endl;
+          return 1;
+        }
+
+        const double degraded_time =
+            std::chrono::duration<double>(degraded_end - degraded_start)
+                .count();
+        std::cout << round_type << " round=" << round
+                  << " scope=stripe case=degraded-" << failed_count
+                  << " failed_nodes=0.." << failed_count - 1
+                  << " latency=" << degraded_time
+                  << " s MiB/s=" << stripe_mib / degraded_time
+                  << " data_match=true" << std::endl;
+        if (!warming_up)
+          stripe_samples[failed_count].push_back(degraded_time);
+      }
     }
   }
 
-  for (size_t i = 0; i < case_names.size(); ++i)
-    print_summary(case_names[i] + " whole-stripe read", samples[i],
-                  options.repeat, stripe_size);
+  if (run_block) {
+    print_summary("single-block normal read", block_normal_samples,
+                  options.repeat, block_size);
+    print_summary("single-block degraded read", block_degraded_samples,
+                  options.repeat, block_size);
+  }
+  if (run_stripe)
+    for (size_t i = 0; i < stripe_case_names.size(); ++i)
+      print_summary(stripe_case_names[i] + " whole-stripe read",
+                    stripe_samples[i], options.repeat, stripe_size);
   std::cout << "Read benchmark completed: result=SUCCESS" << std::endl;
   return 0;
 }

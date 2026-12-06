@@ -142,7 +142,11 @@ case "$ACTION" in
     echo "Deploy coordinator/client binaries"
     rsync -a -e "$RSYNC_SSH" "$ROOT/project/cmake/build/run_coordinator" "$SSH_USER@$COORD_IP:$REMOTE_ROOT/project/cmake/build/" &
     pid_coord=$!
-    rsync -a -e "$RSYNC_SSH" "$ROOT/project/cmake/build/repair_benchmark" "$ROOT/project/cmake/build/main_client" "$SSH_USER@$CLIENT_IP:$REMOTE_ROOT/project/cmake/build/" &
+    rsync -a -e "$RSYNC_SSH" \
+      "$ROOT/project/cmake/build/repair_benchmark" \
+      "$ROOT/project/cmake/build/main_client" \
+      "$ROOT/project/cmake/build/read_benchmark" \
+      "$SSH_USER@$CLIENT_IP:$REMOTE_ROOT/project/cmake/build/" &
     pid_client=$!
     wait "$pid_coord"
     wait "$pid_client"
