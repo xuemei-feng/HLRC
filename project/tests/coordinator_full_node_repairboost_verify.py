@@ -41,14 +41,12 @@ def main() -> None:
     assert re.search(r"\.join\s*\(\s*\)", body)
     assert "plan.tasks.size()" in body and "response->set_block_num" in body
 
-    assert "task.worker_node_id != task.failed_node_id" in body
-    assert "m_node_table.find(task.failed_node_id)" in body
-    assert "m_node_table.find(task.worker_node_id)" in body
-    assert "destination_endpoint" in body
-    assert "m_proxy_ptrs.find(destination_endpoint)" in body
-    assert "set_replaced_node_ip(target_it->second.proxy_ip)" in body
-    assert "set_replaced_node_port(target_it->second.proxy_port)" in body
-    assert "proxy_it->second->recovery" in body
+    assert "execute_ppr_single_block_task" in body
+    assert "HLRC_REPAIR_TRANSPORT" in body
+    assert '"ppr"' in body and '"centralized"' in body
+    assert "m_ppr_session_counter" in body
+    assert "compare_exchange_weak" in body
+    assert "execute_legacy_single_block_task" in body
     assert "recovery_one_block(" not in body
     assert re.search(r"if\s*\(has_failure\).*?return first_failure", body, re.S)
     assert body.find("return first_failure") < body.find("full node recovery succeeded")

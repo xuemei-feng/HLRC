@@ -6,6 +6,8 @@
 #include "devcommon.h"
 #include "meta_definition.h"
 #include "lrc.h"
+#include "ppr_transport.h"
+#include "ppr_executor.h"
 #include <asio.hpp>
 #include <grpc++/health_check_service_interface.h>
 #include <grpcpp/ext/proto_server_reflection_plugin.h>
@@ -17,6 +19,9 @@
 #include <queue>
 #include <atomic>
 #include <functional>
+#include <condition_variable>
+#include <map>
+#include <set>
 // #define IF_DEBUG true
 #define IF_DEBUG false
 namespace ECProject
@@ -37,10 +42,30 @@ namespace ECProject
     }
     ~ProxyImpl()
     {
+      {
+        std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+        m_ppr_shutdown = true;
+        m_ppr_inbox.clear();
+      }
+      {
+        std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+        m_ppr_working.clear();
+        m_ppr_busy.clear();
+        m_ppr_generated.clear();
+      }
+      m_ppr_inbox_cv.notify_all();
       if (m_recovery_pool) m_recovery_pool->join();
-      if (m_peer_acceptor) { asio::error_code ec; m_peer_acceptor->close(ec); }
+      if (m_peer_acceptor) {
+        asio::error_code ec;
+        asio::io_context wake_context;
+        asio::ip::tcp::socket wake_socket(wake_context);
+        wake_socket.connect({asio::ip::address::from_string(m_ip),
+                             static_cast<unsigned short>(m_port + PROXY_PEER_PORT_SHIFT)}, ec);
+        m_peer_acceptor->close(ec);
+      }
+      io_context.stop();
+      if (m_peer_thread.joinable()) m_peer_thread.join();
       if (m_peer_pool) m_peer_pool->join();
-      if (m_peer_thread.joinable()) m_peer_thread.detach();
     };
     grpc::Status checkalive(
         grpc::ServerContext *context,
@@ -110,6 +135,9 @@ namespace ECProject
         grpc::ServerContext *context,
         const proxy_proto::StripeAndBlockIDs *request,
         proxy_proto::GetReply *response) override;
+    grpc::Status pprControl(grpc::ServerContext *context,
+        const proxy_proto::PprControlRequest *request,
+        proxy_proto::PprControlReply *response) override;
 
     bool SetToDatanode(const char *key, size_t key_length, const char *value, size_t value_length, const char *ip, int port, int offset);
     bool GetFromDatanode(const char *key, size_t key_length, char *value, size_t value_length, const char *ip, int port, int offset);
@@ -149,6 +177,21 @@ namespace ECProject
     size_t RecoveryWorkerCountForTest() const { return m_recovery_worker_count.load(); }
     size_t RecoveryPoolStartsForTest() const { return m_recovery_pool_starts.load(); }
 
+    bool SendPprPartial(const std::string &proxy_ip, int proxy_port,
+                        const PprPartialMetadata &metadata,
+                        const std::vector<uint8_t> &payload);
+    bool TakePprPartial(const PprPartialKey &key, PprPartial &partial);
+    PprWaitResult WaitPprPartial(const PprPartialKey &key,
+                                 std::chrono::milliseconds timeout,
+                                 PprPartial &partial);
+    void AbortPprTask(uint64_t session_id, uint64_t task_id);
+    void ClearPprTask(uint64_t session_id, uint64_t task_id);
+    bool PreparePprLeaf(const PprLeafRequest &request);
+    bool ForwardPprPartial(const PprForwardRequest &request);
+    PprWaitResult ReducePprPartial(const PprReduceRequest &request);
+    bool FinalizePprPartial(const PprFinalizeRequest &request);
+    bool HasPprWorkingPartialForTest(const PprPartialKey &key);
+
   private:
     std::mutex m_mutex;
     std::condition_variable cv;
@@ -177,6 +220,17 @@ namespace ECProject
     std::unique_ptr<asio::thread_pool> m_peer_pool;
     std::thread m_peer_thread;
     std::mutex m_datanode_io_mutex;
+    using PprTaskKey = std::pair<uint64_t, uint64_t>;
+    std::mutex m_ppr_inbox_mutex;
+    std::condition_variable m_ppr_inbox_cv;
+    std::map<PprPartialKey, PprPartial> m_ppr_inbox;
+    std::set<PprTaskKey> m_aborted_ppr_tasks;
+    bool m_ppr_shutdown = false;
+    std::mutex m_ppr_working_mutex;
+    std::map<PprPartialKey, std::vector<uint8_t>> m_ppr_working;
+    std::set<PprPartialKey> m_ppr_generated;
+    std::set<PprPartialKey> m_ppr_busy;
+    std::set<PprTaskKey> m_ppr_working_aborted;
     asio::io_context io_context;
     asio::ip::tcp::acceptor acceptor;
     sem_t sem;

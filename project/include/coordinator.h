@@ -14,6 +14,8 @@
 #include <toolbox.h>
 #include "encoder.h"
 #include "repair_node_planner.h"
+#include "ppr_coordinator_executor.h"
+#include <atomic>
 // #define IF_DEBUG true
 #define IF_DEBUG false
 namespace ECProject
@@ -180,6 +182,8 @@ namespace ECProject
     void add_block_list_to_degraded_read_request(Stripe &stripe, const std::vector<int> &block_ids, proxy_proto::DegradedReadRequest *request);
     void getStripeFromProxy(std::string client_ip, int client_port, std::string proxy_ip, int proxy_port, int stripe_id, int group_id, std::vector<int> block_ids);
     bool recovery_one_block(int stripe_id, int failed_block_id);
+    grpc::Status execute_ppr_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id);
+    grpc::Status execute_legacy_single_block_task(const RepairBoost::NodeRepairPlanTask &task);
     bool recovery_one_block_with_plan(int stripe_id, int failed_block_id,
         const std::vector<std::pair<int, std::vector<int>>> &plan,
         const std::vector<int> *custom_source_block_ids = nullptr);
@@ -253,6 +257,7 @@ namespace ECProject
     std::vector<std::vector<int>> m_merge_groups;
     std::vector<int> m_free_nodes;
     int m_agg_start_cid = 0;
+    std::atomic<uint64_t> m_ppr_session_counter{1};
   };
 
   class Coordinator

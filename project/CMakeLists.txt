@@ -160,6 +160,8 @@ foreach (_target
             ${CMAKE_CURRENT_SOURCE_DIR}/src/client.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/coordinator.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/run_cpp/${_target}.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
@@ -171,6 +173,8 @@ foreach (_target
             ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_planner.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_coordinator_executor.cpp
             #${_target}.cpp
             )
     target_link_libraries(${_target}
@@ -208,6 +212,18 @@ target_include_directories(repair_node_planner_test PRIVATE ${CMAKE_CURRENT_SOUR
 target_link_libraries(repair_node_planner_test -lpthread -lJerasure -lgf_complete)
 add_test(NAME repair_node_planner_test COMMAND repair_node_planner_test)
 set_tests_properties(repair_node_planner_test PROPERTIES TIMEOUT 60)
+
+add_executable(ppr_planner_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_planner_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_planner.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES})
+target_include_directories(ppr_planner_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ppr_planner_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_planner_test COMMAND ppr_planner_test)
+set_tests_properties(ppr_planner_test PROPERTIES TIMEOUT 60)
 
 add_test(NAME coordinator_full_node_repairboost_verify
     COMMAND ${Python3_EXECUTABLE}
@@ -802,6 +818,8 @@ add_executable(proxy_gateway_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/proxy_gateway_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -821,6 +839,8 @@ add_executable(optimal_k64_quadruple_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k64_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -846,6 +866,8 @@ add_executable(optimal_k128_double_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_double_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -865,6 +887,8 @@ add_executable(olrc_k64_double_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/olrc_k64_double_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -884,6 +908,8 @@ add_executable(optimal_k128_triple_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_triple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -904,6 +930,8 @@ add_executable(optimal_k128_quadruple_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -1286,6 +1314,8 @@ add_executable(nlrc_k64_quadruple_proxy_integration
     ${ASM_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/nlrc_k64_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
@@ -1693,3 +1723,48 @@ add_executable(olrc_layout_verify
 target_include_directories(olrc_layout_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_test(NAME olrc_layout_verify COMMAND olrc_layout_verify)
 set_tests_properties(olrc_layout_verify PROPERTIES TIMEOUT 30)
+
+add_executable(ppr_transport_integration
+    ${cn_proto_srcs} ${cn_grpc_srcs} ${pn_proto_srcs} ${pn_grpc_srcs} ${dn_proto_srcs} ${dn_grpc_srcs}
+    ${ASM_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_transport_integration.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp)
+target_link_libraries(ppr_transport_integration ${_REFLECTION} ${_GRPC_GRPCPP} ${_PROTOBUF_LIBPROTOBUF} -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_transport_integration COMMAND ppr_transport_integration)
+set_tests_properties(ppr_transport_integration PROPERTIES TIMEOUT 20)
+
+
+add_executable(ppr_executor_integration
+    ${cn_proto_srcs} ${cn_grpc_srcs} ${pn_proto_srcs} ${pn_grpc_srcs} ${dn_proto_srcs} ${dn_grpc_srcs}
+    ${ASM_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_executor_integration.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_planner.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp)
+target_link_libraries(ppr_executor_integration ${_REFLECTION} ${_GRPC_GRPCPP} ${_PROTOBUF_LIBPROTOBUF} -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_executor_integration COMMAND ppr_executor_integration)
+set_tests_properties(ppr_executor_integration PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+add_executable(ppr_coordinator_executor_test tests/ppr_coordinator_executor_test.cpp src/ppr_coordinator_executor.cpp src/ppr_planner.cpp)
+target_include_directories(ppr_coordinator_executor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ppr_coordinator_executor_test -lpthread)
+add_test(NAME ppr_coordinator_executor_test COMMAND ppr_coordinator_executor_test)

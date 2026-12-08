@@ -4,6 +4,8 @@
 #include "tinyxml2.h"
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
+#include <limits>
 #include <mutex>
 #include <random>
 #include <sys/time.h>
@@ -3490,6 +3492,163 @@ grpc::Status CoordinatorImpl::twoNodeRecovery(
   return grpc::Status::OK;
 }
 
+grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
+    const RepairBoost::NodeRepairPlanTask &task, uint64_t session) {
+  auto si = m_stripe_table.find(task.stripe_id);
+  if (si == m_stripe_table.end())
+    return {grpc::StatusCode::NOT_FOUND, "stripe missing"};
+  std::map<int, RepairBoost::PprNodeEndpoint> nodes;
+  for (auto &e : m_node_table)
+    nodes.emplace(e.first, RepairBoost::PprNodeEndpoint{e.second.proxy_ip,
+                                                        e.second.proxy_port});
+  std::map<int, RepairBoost::PprBlockMetadata> blocks;
+  for (auto *b : si->second.blocks)
+    if (b)
+      blocks.emplace(b->block_id,
+                     RepairBoost::PprBlockMetadata{
+                         b->block_key, static_cast<uint64_t>(b->block_size)});
+  auto invoke = [&](int id, const RepairBoost::PprControlCommand &c) {
+    auto n = nodes.find(id);
+    if (n == nodes.end())
+      return RepairBoost::PprControlResult{false, "node missing"};
+    auto st =
+        m_proxy_ptrs.find(n->second.ip + ":" + std::to_string(n->second.port));
+    if (st == m_proxy_ptrs.end())
+      return RepairBoost::PprControlResult{false, "stub missing"};
+    proxy_proto::PprControlRequest q;
+    q.set_session_id(c.session_id);
+    q.set_task_id(c.task_id);
+    q.set_input_partial_id(c.input_partial_id);
+    q.set_has_local_partial(c.local_partial_id.has_value());
+    if (c.local_partial_id)
+      q.set_local_partial_id(*c.local_partial_id);
+    q.set_output_partial_id(c.output_partial_id);
+    q.set_stripe_id(c.stripe_id);
+    q.set_round(c.round);
+    q.set_block_size(c.block_size);
+    q.set_source_node_id(c.source_node_id);
+    q.set_source_block_id(c.source_block_id);
+    q.set_source_key(c.source_key);
+    q.set_coefficient(c.coefficient);
+    q.set_sender_node_id(c.sender_node_id);
+    q.set_receiver_node_id(c.receiver_node_id);
+    q.set_receiver_ip(c.receiver_ip);
+    q.set_receiver_port(c.receiver_port);
+    if (c.timeout.count() < 0)
+      return RepairBoost::PprControlResult{false, "negative timeout"};
+    q.set_timeout_ms(static_cast<uint64_t>(c.timeout.count()));
+    q.set_failed_block_id(c.failed_block_id);
+    q.set_failed_block_key(c.failed_block_key);
+    q.set_destination_node_id(c.destination_node_id);
+    q.set_owner_ip(c.owner_ip);
+    q.set_owner_port(c.owner_port);
+    switch (c.operation) {
+    case RepairBoost::PprControlOperation::PrepareLeaf:
+      q.set_operation(proxy_proto::PREPARE_LEAF);
+      break;
+    case RepairBoost::PprControlOperation::Forward:
+      q.set_operation(proxy_proto::FORWARD);
+      break;
+    case RepairBoost::PprControlOperation::Reduce:
+      q.set_operation(proxy_proto::REDUCE);
+      break;
+    case RepairBoost::PprControlOperation::Finalize:
+      q.set_operation(proxy_proto::FINALIZE);
+      break;
+    case RepairBoost::PprControlOperation::Abort:
+      q.set_operation(proxy_proto::ABORT);
+      break;
+    case RepairBoost::PprControlOperation::Clear:
+      q.set_operation(proxy_proto::CLEAR);
+      break;
+    }
+    const auto rpc_timeout =
+        c.operation == RepairBoost::PprControlOperation::Reduce
+            ? c.timeout + std::chrono::seconds(5)
+            : std::chrono::seconds(30);
+    grpc::ClientContext x;
+    x.set_deadline(std::chrono::system_clock::now() + rpc_timeout);
+    proxy_proto::PprControlReply r;
+    auto status = st->second->pprControl(&x, q, &r);
+    return RepairBoost::PprControlResult{status.ok() && r.success(),
+                                         status.ok() ? r.error()
+                                                     : status.error_message()};
+  };
+  auto r = RepairBoost::execute_ppr_single_block_task(task, session, nodes,
+                                                      blocks, invoke);
+  return r.success ? grpc::Status::OK
+                   : grpc::Status(grpc::StatusCode::INTERNAL, r.error);
+}
+
+grpc::Status CoordinatorImpl::execute_legacy_single_block_task(
+    const RepairBoost::NodeRepairPlanTask &task) {
+  const auto error = [&task](const std::string &detail) {
+    return grpc::Status(
+        grpc::StatusCode::INTERNAL,
+        "centralized execution failed: stripe " +
+            std::to_string(task.stripe_id) + " block " +
+            std::to_string(task.failed_block_id) + " destination " +
+            std::to_string(task.worker_node_id) + ": " + detail);
+  };
+  const auto stripe_it = m_stripe_table.find(task.stripe_id);
+  if (stripe_it == m_stripe_table.end())
+    return error("stripe does not exist");
+  const Stripe &stripe = stripe_it->second;
+  const int block_count = stripe.k + stripe.r + stripe.z;
+  const auto block_by_id = [&stripe](int block_id) -> const Block * {
+    for (const Block *block : stripe.blocks)
+      if (block != nullptr && block->block_id == block_id)
+        return block;
+    return nullptr;
+  };
+  const Block *failed_block = block_by_id(task.failed_block_id);
+  if (task.failed_block_id < 0 || task.failed_block_id >= block_count ||
+      failed_block == nullptr || failed_block->map2node != task.failed_node_id)
+    return error("invalid failed block metadata");
+  if (task.worker_node_id != task.failed_node_id)
+    return error("destination is not the failed node");
+  if (task.source_block_ids.size() != task.source_node_ids.size() ||
+      task.source_block_ids.size() != task.coefficients.size())
+    return error("plan vectors do not align");
+  const auto destination = m_node_table.find(task.worker_node_id);
+  if (destination == m_node_table.end())
+    return error("destination node does not exist");
+
+  proxy_proto::RecoveryRequest request;
+  request.set_failed_block_id(task.failed_block_id);
+  request.set_failed_block_key(failed_block->block_key);
+  request.set_replaced_node_ip(destination->second.proxy_ip);
+  request.set_replaced_node_port(destination->second.proxy_port);
+  request.set_cross_rack_num(0);
+  for (size_t i = 0; i < task.source_block_ids.size(); ++i) {
+    const int block_id = task.source_block_ids[i];
+    const int node_id = task.source_node_ids[i];
+    const Block *source_block = block_by_id(block_id);
+    const auto source_node = m_node_table.find(node_id);
+    if (block_id < 0 || block_id >= block_count || source_block == nullptr)
+      return error("invalid source block " + std::to_string(block_id));
+    if (source_node == m_node_table.end() || source_block->map2node != node_id)
+      return error("source node metadata mismatch");
+    request.add_custom_source_block_ids(block_id);
+    request.add_blockids(block_id);
+    request.add_blockkeys(source_block->block_key);
+    request.add_source_node_ids(node_id);
+    request.add_source_proxy_ips(source_node->second.proxy_ip);
+    request.add_source_proxy_ports(source_node->second.proxy_port);
+  }
+  const std::string endpoint = destination->second.proxy_ip + ":" +
+                               std::to_string(destination->second.proxy_port);
+  const auto stub = m_proxy_ptrs.find(endpoint);
+  if (stub == m_proxy_ptrs.end())
+    return error("destination proxy is not registered");
+  grpc::ClientContext context;
+  context.set_deadline(std::chrono::system_clock::now() +
+                       std::chrono::seconds(30));
+  proxy_proto::RecoveryReply reply;
+  const grpc::Status status = stub->second->recovery(&context, request, &reply);
+  return status.ok() ? grpc::Status::OK : error(status.error_message());
+}
+
 grpc::Status CoordinatorImpl::fullNodeRecovery(
     grpc::ServerContext *context,
     const coordinator_proto::NodeIdFromClient *request,
@@ -3500,7 +3659,8 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
     coordinator_proto::RepBlockNum *response;
     ~RecoveryTimer() {
       response->set_custom_recovery_time(
-          std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+          std::chrono::duration<double>(std::chrono::steady_clock::now() -
+                                        start)
               .count());
     }
   } recovery_timer{std::chrono::steady_clock::now(), response};
@@ -3595,85 +3755,26 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
             << ": " << plan.tasks.size() << " tasks, concurrency "
             << thread_count << std::endl;
 
-  // These tables remain immutable until all workers have joined.
-  auto execute_task = [&](size_t task_index) -> grpc::Status {
-    const RepairBoost::NodeRepairPlanTask &task = plan.tasks[task_index];
-    const auto execution_error = [&task](const std::string &detail) {
-      return grpc::Status(
-          grpc::StatusCode::INTERNAL,
-          "RepairBoost execution failed: stripe " +
-              std::to_string(task.stripe_id) + " block " +
-              std::to_string(task.failed_block_id) + " destination " +
-              std::to_string(task.worker_node_id) + ": " + detail);
-    };
-
-    auto stripe_it = m_stripe_table.find(task.stripe_id);
-    if (stripe_it == m_stripe_table.end())
-      return execution_error("stripe does not exist");
-    const Stripe &stripe = stripe_it->second;
-    const int block_count = stripe.k + stripe.r + stripe.z;
-    const auto block_by_id = [&stripe](int block_id) -> const Block * {
-      for (const Block *block : stripe.blocks)
-        if (block != nullptr && block->block_id == block_id)
-          return block;
-      return nullptr;
-    };
-    const Block *failed_block = block_by_id(task.failed_block_id);
-    if (task.failed_node_id != failed_node_id || task.failed_block_id < 0 ||
-        task.failed_block_id >= block_count || failed_block == nullptr)
-      return execution_error("invalid failed block metadata");
-
-    auto target_it = m_node_table.find(task.failed_node_id);
-    auto destination_it = m_node_table.find(task.worker_node_id);
-    if (task.worker_node_id != task.failed_node_id)
-      return execution_error("destination is not the failed node");
-    if (target_it == m_node_table.end() || destination_it == m_node_table.end())
-      return execution_error("target or destination node does not exist");
-
-    if (failed_block->map2node != task.failed_node_id ||
-        task.source_block_ids.size() != task.source_node_ids.size())
-      return execution_error("plan does not match metadata");
-
-    proxy_proto::RecoveryRequest proxy_request;
-    proxy_request.set_failed_block_id(task.failed_block_id);
-    proxy_request.set_failed_block_key(failed_block->block_key);
-    proxy_request.set_replaced_node_ip(target_it->second.proxy_ip);
-    proxy_request.set_replaced_node_port(target_it->second.proxy_port);
-    proxy_request.set_cross_rack_num(0);
-    for (size_t source_index = 0; source_index < task.source_block_ids.size();
-         ++source_index) {
-      const int source_block_id = task.source_block_ids[source_index];
-      const int source_node_id = task.source_node_ids[source_index];
-      const Block *source_block = block_by_id(source_block_id);
-      if (source_block_id < 0 || source_block_id >= block_count ||
-          source_block == nullptr)
-        return execution_error("invalid source block " +
-                               std::to_string(source_block_id));
-      auto source_node_it = m_node_table.find(source_node_id);
-      if (source_node_it == m_node_table.end() ||
-          source_block->map2node != source_node_id)
-        return execution_error("source node metadata mismatch");
-      proxy_request.add_custom_source_block_ids(source_block_id);
-      proxy_request.add_blockids(source_block_id);
-      proxy_request.add_blockkeys(source_block->block_key);
-      proxy_request.add_source_proxy_ips(source_node_it->second.proxy_ip);
-      proxy_request.add_source_proxy_ports(source_node_it->second.proxy_port);
+  const char *transport_env = std::getenv("HLRC_REPAIR_TRANSPORT");
+  const std::string transport = transport_env ? transport_env : "ppr";
+  if (transport != "ppr" && transport != "centralized") {
+    return {grpc::StatusCode::INVALID_ARGUMENT,
+            "HLRC_REPAIR_TRANSPORT must be ppr or centralized"};
+  }
+  std::cout << "[Coordinator] full-node repair transport: " << transport
+            << std::endl;
+  auto execute_task = [&](size_t index) -> grpc::Status {
+    const auto &task = plan.tasks[index];
+    if (transport == "centralized")
+      return execute_legacy_single_block_task(task);
+    uint64_t session = m_ppr_session_counter.load(std::memory_order_relaxed);
+    while (session != std::numeric_limits<uint64_t>::max() &&
+           !m_ppr_session_counter.compare_exchange_weak(
+               session, session + 1, std::memory_order_relaxed)) {
     }
-
-    const std::string destination_endpoint =
-        destination_it->second.proxy_ip + ":" +
-        std::to_string(destination_it->second.proxy_port);
-    auto proxy_it = m_proxy_ptrs.find(destination_endpoint);
-    if (proxy_it == m_proxy_ptrs.end())
-      return execution_error("destination proxy is not registered");
-
-    grpc::ClientContext proxy_context;
-    proxy_proto::RecoveryReply proxy_reply;
-    const grpc::Status status =
-        proxy_it->second->recovery(&proxy_context, proxy_request, &proxy_reply);
-    if (!status.ok())
-      return execution_error(status.error_message());
-    return grpc::Status::OK;
+    if (session == std::numeric_limits<uint64_t>::max())
+      return {grpc::StatusCode::RESOURCE_EXHAUSTED, "PPR session exhausted"};
+    return execute_ppr_single_block_task(task, session);
   };
 
   std::atomic<size_t> next{0};

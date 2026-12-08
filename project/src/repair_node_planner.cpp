@@ -112,6 +112,14 @@ NodeRepairPlan build_node_repair_plan(
                                ": recovery planning failed for block " +
                                std::to_string(failed_block_id));
 
+    if (recovery.source_block_ids.size() != recovery.coefficients.size())
+      throw std::runtime_error(context +
+                               ": recovery source/coefficient size mismatch");
+    for (unsigned char coefficient : recovery.coefficients) {
+      if (coefficient == 0)
+        throw std::runtime_error(context + ": recovery coefficient is zero");
+    }
+
     std::vector<int> source_nodes;
     source_nodes.reserve(recovery.source_block_ids.size());
     for (int source_block_id : recovery.source_block_ids) {
@@ -141,7 +149,8 @@ NodeRepairPlan build_node_repair_plan(
     result.tasks.push_back(
         {task_id, stripe.stripe_id, failed_block_id, failed_node_id,
          failed_node_id, recovery.selected_parity_block_id,
-         std::move(recovery.source_block_ids), std::move(source_nodes)});
+         std::move(recovery.source_block_ids), std::move(source_nodes),
+         std::move(recovery.coefficients)});
   }
   return result;
 }

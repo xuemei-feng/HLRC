@@ -6660,7 +6660,7 @@ inline double RepBlockNum::custom_recovery_time() const {
   return _internal_custom_recovery_time();
 }
 inline void RepBlockNum::_internal_set_custom_recovery_time(double value) {
-
+  
   _impl_.custom_recovery_time_ = value;
 }
 inline void RepBlockNum::set_custom_recovery_time(double value) {

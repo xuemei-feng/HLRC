@@ -1,4 +1,5 @@
 #include "proxy.h"
+#include <limits>
 #include "jerasure.h"
 #include "reed_sol.h"
 #include "tinyxml2.h"
@@ -119,7 +120,7 @@ namespace ECProject
   {
     constexpr uint32_t kPeerMagic = 0x484c5243;
     constexpr uint16_t kPeerVersion = 1;
-    enum class PeerOperation : uint16_t { Put = 1, Get = 2, Delete = 3, RecoveryPut = 4, Append = 5 };
+    enum class PeerOperation : uint16_t { Put = 1, Get = 2, Delete = 3, RecoveryPut = 4, Append = 5, PprPartial = 6 };
 
     struct PeerFrameHeader
     {
@@ -212,10 +213,49 @@ namespace ECProject
         throw std::runtime_error("invalid peer frame header");
       std::string key(header.key_size, '\0');
       read_all(socket, key.data(), key.size());
+      const auto operation = static_cast<PeerOperation>(header.operation);
+      if (operation == PeerOperation::PprPartial)
+      {
+        if (key != "ppr-partial" || header.payload_size != 0)
+          throw std::runtime_error("invalid PPR dispatch frame");
+        std::array<uint8_t, kPprFrameHeaderSize> encoded{};
+        read_all(socket, encoded.data(), encoded.size());
+        PprPartial partial;
+        uint32_t payload_length = 0;
+        uint32_t checksum = 0;
+        std::string error;
+        bool ok = DecodePprPartialHeader(encoded.data(), encoded.size(),
+                                         partial.metadata, payload_length,
+                                         checksum, &error);
+        if (ok)
+        {
+          partial.payload.resize(payload_length);
+          if (payload_length)
+            read_all(socket, partial.payload.data(), partial.payload.size());
+          ok = PprPayloadChecksum(partial.payload.data(), partial.payload.size()) == checksum;
+        }
+        if (ok)
+        {
+          const PprPartialKey inbox_key{partial.metadata.session_id,
+                                       partial.metadata.task_id,
+                                       partial.metadata.partial_id};
+          std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+          const PprTaskKey task{inbox_key.session_id, inbox_key.task_id};
+          if (m_ppr_shutdown || m_aborted_ppr_tasks.count(task) != 0 ||
+              m_ppr_inbox.count(inbox_key) != 0)
+            ok = false;
+          else
+            m_ppr_inbox.emplace(inbox_key, std::move(partial));
+        }
+        uint8_t status = ok ? 1 : 0;
+        write_all(socket, &status, sizeof(status));
+        if (ok) m_ppr_inbox_cv.notify_all();
+        return ok;
+      }
       const auto local = paired_datanode_endpoint();
       bool ok = false;
       std::lock_guard<std::mutex> lock(m_datanode_io_mutex);
-      switch (static_cast<PeerOperation>(header.operation))
+      switch (operation)
       {
         case PeerOperation::Put:
         case PeerOperation::RecoveryPut:
@@ -258,6 +298,406 @@ namespace ECProject
       std::cerr << "Peer gateway request failed: " << e.what() << std::endl;
       return false;
     }
+  }
+
+  bool ProxyImpl::SendPprPartial(const std::string &proxy_ip, int proxy_port,
+                                       const PprPartialMetadata &metadata,
+                                       const std::vector<uint8_t> &payload)
+  {
+    if (payload.size() > kPprMaxPayloadSize) return false;
+    try
+    {
+      asio::io_context context;
+      asio::ip::tcp::socket socket(context);
+      asio::ip::tcp::resolver resolver(context);
+      asio::connect(socket, resolver.resolve(proxy_ip,
+          std::to_string(proxy_port + PROXY_PEER_PORT_SHIFT)));
+      const std::string dispatch_key = "ppr-partial";
+      PeerFrameHeader dispatch{kPeerMagic, kPeerVersion,
+          static_cast<uint16_t>(PeerOperation::PprPartial),
+          static_cast<uint32_t>(dispatch_key.size()), 0, -1};
+      const uint32_t checksum = PprPayloadChecksum(payload.data(), payload.size());
+      const auto encoded = EncodePprPartialHeader(
+          metadata, static_cast<uint32_t>(payload.size()), checksum);
+      write_all(socket, &dispatch, sizeof(dispatch));
+      write_all(socket, dispatch_key.data(), dispatch_key.size());
+      write_all(socket, encoded.data(), encoded.size());
+      if (!payload.empty()) write_all(socket, payload.data(), payload.size());
+      uint8_t status = 0;
+      read_all(socket, &status, sizeof(status));
+      return status == 1;
+    }
+    catch (const std::exception &e)
+    {
+      std::cerr << "PPR partial send failed: " << e.what() << std::endl;
+      return false;
+    }
+  }
+
+  bool ProxyImpl::TakePprPartial(const PprPartialKey &key, PprPartial &partial)
+  {
+    std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+    auto found = m_ppr_inbox.find(key);
+    if (found == m_ppr_inbox.end()) return false;
+    partial = std::move(found->second);
+    m_ppr_inbox.erase(found);
+    return true;
+  }
+
+  PprWaitResult ProxyImpl::WaitPprPartial(const PprPartialKey &key,
+                                          std::chrono::milliseconds timeout,
+                                          PprPartial &partial)
+  {
+    std::unique_lock<std::mutex> lock(m_ppr_inbox_mutex);
+    const PprTaskKey task{key.session_id, key.task_id};
+    const auto ready = [this, &key, &task] {
+      return m_ppr_shutdown || m_aborted_ppr_tasks.count(task) != 0 ||
+             m_ppr_inbox.count(key) != 0;
+    };
+    if (!m_ppr_inbox_cv.wait_for(lock, timeout, ready))
+      return PprWaitResult::Timeout;
+    if (m_ppr_shutdown) return PprWaitResult::Shutdown;
+    if (m_aborted_ppr_tasks.count(task) != 0) return PprWaitResult::Aborted;
+    auto found = m_ppr_inbox.find(key);
+    partial = std::move(found->second);
+    m_ppr_inbox.erase(found);
+    return PprWaitResult::Received;
+  }
+
+  void ProxyImpl::AbortPprTask(uint64_t session_id, uint64_t task_id)
+  {
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+      const PprTaskKey task{session_id, task_id};
+      m_aborted_ppr_tasks.insert(task);
+      for (auto it = m_ppr_inbox.begin(); it != m_ppr_inbox.end();)
+      {
+        if (it->first.session_id == session_id && it->first.task_id == task_id)
+          it = m_ppr_inbox.erase(it);
+        else
+          ++it;
+      }
+    }
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      const PprTaskKey task{session_id, task_id};
+      m_ppr_working_aborted.insert(task);
+      for (auto it = m_ppr_working.begin(); it != m_ppr_working.end();) {
+        if (it->first.session_id == session_id && it->first.task_id == task_id)
+          it = m_ppr_working.erase(it);
+        else
+          ++it;
+      }
+    }
+    m_ppr_inbox_cv.notify_all();
+  }
+
+  void ProxyImpl::ClearPprTask(uint64_t session_id, uint64_t task_id)
+  {
+    std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+    const PprTaskKey task{session_id, task_id};
+    m_aborted_ppr_tasks.erase(task);
+    for (auto it = m_ppr_inbox.begin(); it != m_ppr_inbox.end();)
+    {
+      if (it->first.session_id == session_id && it->first.task_id == task_id)
+        it = m_ppr_inbox.erase(it);
+      else
+        ++it;
+    }
+    {
+      std::lock_guard<std::mutex> working_lock(m_ppr_working_mutex);
+      m_ppr_working_aborted.erase(task);
+      for (auto it = m_ppr_working.begin(); it != m_ppr_working.end();) {
+        if (it->first.session_id == session_id && it->first.task_id == task_id)
+          it = m_ppr_working.erase(it);
+        else
+          ++it;
+      }
+      for (auto it = m_ppr_generated.begin(); it != m_ppr_generated.end();) {
+        if (it->session_id == session_id && it->task_id == task_id)
+          it = m_ppr_generated.erase(it);
+        else
+          ++it;
+      }
+    }
+  }
+
+  grpc::Status ProxyImpl::pprControl(grpc::ServerContext *,
+                                     const proxy_proto::PprControlRequest *q,
+                                     proxy_proto::PprControlReply *r) {
+    constexpr uint64_t max_timeout_ms = 30000;
+    auto bad = [&](std::string e) {
+      r->set_success(false);
+      r->set_error(e);
+      return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT, e);
+    };
+    if (!q || !q->session_id() || !q->task_id())
+      return bad("session_id and task_id must be non-zero");
+    auto key = [&](uint64_t id, PprPartialKey &k) {
+      if (!id || id > std::numeric_limits<uint32_t>::max())
+        return false;
+      k = {q->session_id(), q->task_id(), static_cast<uint32_t>(id)};
+      return true;
+    };
+    bool ok = false;
+    switch (q->operation()) {
+    case proxy_proto::PREPARE_LEAF: {
+      PprPartialKey o;
+      if (!key(q->output_partial_id(), o) || q->coefficient() > 255)
+        return bad("invalid output partial or coefficient");
+      ok =
+          PreparePprLeaf({o, q->stripe_id(), q->block_size(), q->source_node_id(),
+                          q->source_block_id(), q->source_key(),
+                          static_cast<uint8_t>(q->coefficient())});
+      break;
+    }
+    case proxy_proto::FORWARD: {
+      PprPartialKey i;
+      if (!key(q->input_partial_id(), i) ||
+          q->round() > std::numeric_limits<uint32_t>::max())
+        return bad("invalid input partial or round");
+      ok = ForwardPprPartial({i, q->stripe_id(),
+                              static_cast<uint32_t>(q->round()), q->block_size(),
+                              q->sender_node_id(), q->receiver_node_id(),
+                              q->receiver_ip(), q->receiver_port()});
+      break;
+    }
+    case proxy_proto::REDUCE: {
+      PprPartialKey i, o, l;
+      if (!key(q->input_partial_id(), i) || !key(q->output_partial_id(), o) ||
+          q->round() > std::numeric_limits<uint32_t>::max() || !q->timeout_ms() ||
+          q->timeout_ms() > max_timeout_ms ||
+          (q->has_local_partial() && !key(q->local_partial_id(), l)))
+        return bad("invalid reduce partial, round, or timeout");
+      PprReduceRequest c{i,
+                         std::nullopt,
+                         o,
+                         q->stripe_id(),
+                         static_cast<uint32_t>(q->round()),
+                         q->block_size(),
+                         q->sender_node_id(),
+                         q->receiver_node_id(),
+                         std::chrono::milliseconds(q->timeout_ms())};
+      if (q->has_local_partial())
+        c.local_input = l;
+      auto w = ReducePprPartial(c);
+      const char *t = w == PprWaitResult::Received  ? "received"
+                      : w == PprWaitResult::Timeout ? "timeout"
+                      : w == PprWaitResult::Aborted ? "aborted"
+                                                    : "shutdown";
+      r->set_wait_result(t);
+      ok = w == PprWaitResult::Received;
+      break;
+    }
+    case proxy_proto::FINALIZE: {
+      PprPartialKey i;
+      if (!key(q->input_partial_id(), i))
+        return bad("invalid final partial");
+      ok = FinalizePprPartial({i, q->block_size(), q->destination_node_id(),
+                               q->failed_block_id(), q->failed_block_key(),
+                               q->owner_ip(), q->owner_port()});
+      break;
+    }
+    case proxy_proto::ABORT:
+      AbortPprTask(q->session_id(), q->task_id());
+      ok = true;
+      break;
+    case proxy_proto::CLEAR:
+      ClearPprTask(q->session_id(), q->task_id());
+      ok = true;
+      break;
+    default:
+      return bad("unknown PPR operation");
+    }
+    r->set_success(ok);
+    if (!ok)
+      r->set_error("PPR executor rejected operation");
+    return ok ? grpc::Status::OK
+              : grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, r->error());
+  }
+  
+
+  bool ProxyImpl::PreparePprLeaf(const PprLeafRequest &request)
+  {
+    if (request.output.session_id == 0 || request.output.task_id == 0 ||
+        request.output.partial_id == 0 || request.stripe_id == 0 ||
+        request.block_size == 0 || request.block_size > kPprMaxPayloadSize ||
+        request.source_node_id != m_self_node_id || request.source_block_id < 0 ||
+        request.source_key.empty() || request.coefficient == 0 || !m_sys_config ||
+        request.block_size != static_cast<uint64_t>(m_sys_config->BlockSize))
+      return false;
+    const PprTaskKey task{request.output.session_id, request.output.task_id};
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+      if (m_ppr_shutdown || m_aborted_ppr_tasks.count(task) != 0) return false;
+    }
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          m_ppr_generated.count(request.output) != 0 ||
+          m_ppr_busy.count(request.output) != 0)
+        return false;
+      m_ppr_busy.insert(request.output);
+    }
+
+    std::vector<uint8_t> source(request.block_size);
+    const auto local = paired_datanode_endpoint();
+    const bool read = GetFromDatanode(request.source_key,
+        reinterpret_cast<char *>(source.data()), source.size(),
+        local.first.c_str(), local.second);
+    std::vector<uint8_t> output;
+    const bool computed = read && PprGfMultiply(source, request.coefficient, output);
+    bool committed = false;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.output);
+      if (computed && m_ppr_working_aborted.count(task) == 0 &&
+          m_ppr_generated.count(request.output) == 0) {
+        m_ppr_working.emplace(request.output, std::move(output));
+        m_ppr_generated.insert(request.output);
+        committed = true;
+      }
+    }
+    return committed;
+  }
+
+  bool ProxyImpl::ForwardPprPartial(const PprForwardRequest &request)
+  {
+    if (request.input.session_id == 0 || request.input.task_id == 0 ||
+        request.input.partial_id == 0 || request.stripe_id == 0 ||
+        request.block_size == 0 || request.block_size > kPprMaxPayloadSize ||
+        request.sender_node_id != m_self_node_id || request.receiver_node_id < 0 ||
+        request.receiver_node_id == m_self_node_id || request.receiver_ip.empty() ||
+        request.receiver_port <= 0)
+      return false;
+    const PprTaskKey task{request.input.session_id, request.input.task_id};
+    std::vector<uint8_t> payload;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      auto found = m_ppr_working.find(request.input);
+      if (m_ppr_working_aborted.count(task) != 0 || found == m_ppr_working.end() ||
+          found->second.size() != request.block_size ||
+          m_ppr_busy.count(request.input) != 0)
+        return false;
+      m_ppr_busy.insert(request.input);
+      payload = found->second;
+    }
+    const PprPartialMetadata metadata{
+        request.input.session_id, request.input.task_id, request.stripe_id,
+        request.round, request.input.partial_id, request.sender_node_id};
+    const bool sent = SendPprPartial(request.receiver_ip, request.receiver_port,
+                                    metadata, payload);
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.input);
+      if (sent) m_ppr_working.erase(request.input);
+    }
+    return sent;
+  }
+
+  PprWaitResult ProxyImpl::ReducePprPartial(const PprReduceRequest &request)
+  {
+    if (request.incoming.session_id == 0 || request.incoming.task_id == 0 ||
+        request.incoming.partial_id == 0 || request.output.partial_id == 0 ||
+        request.incoming.session_id != request.output.session_id ||
+        request.incoming.task_id != request.output.task_id ||
+        (request.local_input &&
+         (request.local_input->session_id != request.output.session_id ||
+          request.local_input->task_id != request.output.task_id)) ||
+        request.stripe_id == 0 || request.block_size == 0 ||
+        request.block_size > kPprMaxPayloadSize || request.sender_node_id < 0 ||
+        request.sender_node_id == m_self_node_id ||
+        request.receiver_node_id != m_self_node_id || request.timeout.count() < 0)
+      return PprWaitResult::Aborted;
+    const PprTaskKey task{request.output.session_id, request.output.task_id};
+    std::vector<uint8_t> local;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          m_ppr_generated.count(request.output) != 0 ||
+          m_ppr_busy.count(request.output) != 0)
+        return PprWaitResult::Aborted;
+      if (request.local_input) {
+        auto found = m_ppr_working.find(*request.local_input);
+        if (found == m_ppr_working.end() || found->second.size() != request.block_size ||
+            m_ppr_busy.count(*request.local_input) != 0)
+          return PprWaitResult::Aborted;
+        local = found->second;
+        m_ppr_busy.insert(*request.local_input);
+      }
+      m_ppr_busy.insert(request.output);
+    }
+
+    PprPartial incoming;
+    const PprWaitResult waited = WaitPprPartial(request.incoming, request.timeout,
+                                                incoming);
+    bool valid = waited == PprWaitResult::Received &&
+        incoming.metadata.session_id == request.incoming.session_id &&
+        incoming.metadata.task_id == request.incoming.task_id &&
+        incoming.metadata.partial_id == request.incoming.partial_id &&
+        incoming.metadata.stripe_id == request.stripe_id &&
+        incoming.metadata.round == request.round &&
+        incoming.metadata.sender_node_id == request.sender_node_id &&
+        incoming.payload.size() == request.block_size;
+    std::vector<uint8_t> output;
+    if (valid)
+      valid = request.local_input ? PprXor(incoming.payload, local, output)
+                                  : (output = std::move(incoming.payload), true);
+    bool committed = false;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.output);
+      if (request.local_input) m_ppr_busy.erase(*request.local_input);
+      if (valid && m_ppr_working_aborted.count(task) == 0 &&
+          m_ppr_generated.count(request.output) == 0) {
+        if (request.local_input) m_ppr_working.erase(*request.local_input);
+        m_ppr_working.emplace(request.output, std::move(output));
+        m_ppr_generated.insert(request.output);
+        committed = true;
+      }
+    }
+    if (committed) return PprWaitResult::Received;
+    return waited == PprWaitResult::Received ? PprWaitResult::Aborted : waited;
+  }
+
+  bool ProxyImpl::FinalizePprPartial(const PprFinalizeRequest &request)
+  {
+    if (request.input.session_id == 0 || request.input.task_id == 0 ||
+        request.input.partial_id == 0 || request.block_size == 0 ||
+        request.block_size > kPprMaxPayloadSize ||
+        request.destination_node_id != m_self_node_id ||
+        request.failed_block_id < 0 || request.failed_block_key.empty() ||
+        request.owner_ip.empty() || request.owner_port <= 0 || !m_sys_config ||
+        request.block_size != static_cast<uint64_t>(m_sys_config->BlockSize))
+      return false;
+    const PprTaskKey task{request.input.session_id, request.input.task_id};
+    std::vector<uint8_t> payload;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      auto found = m_ppr_working.find(request.input);
+      if (m_ppr_working_aborted.count(task) != 0 || found == m_ppr_working.end() ||
+          found->second.size() != request.block_size ||
+          m_ppr_busy.count(request.input) != 0)
+        return false;
+      m_ppr_busy.insert(request.input);
+      payload = found->second;
+    }
+    const bool written = RecoveryToDatanode(
+        request.failed_block_key.c_str(), request.failed_block_id,
+        reinterpret_cast<const char *>(payload.data()), request.owner_ip.c_str(),
+        request.owner_port);
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.input);
+      if (written) m_ppr_working.erase(request.input);
+    }
+    return written;
+  }
+
+  bool ProxyImpl::HasPprWorkingPartialForTest(const PprPartialKey &key)
+  {
+    std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+    return m_ppr_working.count(key) != 0;
   }
 
   bool ProxyImpl::PutToOwnerProxy(const std::string &proxy_ip, int proxy_port, const std::string &key,

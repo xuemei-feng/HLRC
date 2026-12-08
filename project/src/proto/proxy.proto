@@ -42,6 +42,7 @@ service proxyService {
   rpc scheduleAppend2Datanode(AppendStripeDataPlacement) returns (SetReply);
   // get stripe
   rpc getBlocks(StripeAndBlockIDs) returns (GetReply);
+  rpc pprControl(PprControlRequest) returns (PprControlReply);
 }
 
 // parity block recalculation
@@ -373,4 +374,47 @@ message StripeAndBlockIDs{
   repeated string block_keys = 6;
   repeated string datanodeips = 7;
   repeated int32 datanodeports = 8;
+}
+
+enum PprControlOperation {
+  PPR_CONTROL_UNSPECIFIED = 0;
+  PREPARE_LEAF = 1;
+  FORWARD = 2;
+  REDUCE = 3;
+  FINALIZE = 4;
+  ABORT = 5;
+  CLEAR = 6;
+}
+
+message PprControlRequest {
+  PprControlOperation operation = 1;
+  uint64 session_id = 2;
+  uint64 task_id = 3;
+  uint64 input_partial_id = 4;
+  bool has_local_partial = 5;
+  uint64 local_partial_id = 6;
+  uint64 output_partial_id = 7;
+  uint64 stripe_id = 8;
+  uint64 round = 9;
+  uint64 block_size = 10;
+  int32 source_node_id = 11;
+  int32 source_block_id = 12;
+  string source_key = 13;
+  uint32 coefficient = 14;
+  int32 sender_node_id = 15;
+  int32 receiver_node_id = 16;
+  string receiver_ip = 17;
+  int32 receiver_port = 18;
+  uint64 timeout_ms = 19;
+  int32 failed_block_id = 20;
+  string failed_block_key = 21;
+  int32 destination_node_id = 22;
+  string owner_ip = 23;
+  int32 owner_port = 24;
+}
+
+message PprControlReply {
+  bool success = 1;
+  string wait_result = 2;
+  string error = 3;
 }

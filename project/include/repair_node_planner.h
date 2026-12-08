@@ -31,6 +31,7 @@ struct NodeRepairPlanTask {
   int selected_parity_block_id;
   std::vector<int> source_block_ids;
   std::vector<int> source_node_ids;
+  std::vector<unsigned char> coefficients;
 };
 
 struct NodeRepairPlan {

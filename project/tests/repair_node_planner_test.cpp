@@ -60,7 +60,8 @@ bool same(const NodeRepairPlan &left, const NodeRepairPlan &right) {
         a.worker_node_id != b.worker_node_id ||
         a.selected_parity_block_id != b.selected_parity_block_id ||
         a.source_block_ids != b.source_block_ids ||
-        a.source_node_ids != b.source_node_ids)
+        a.source_node_ids != b.source_node_ids ||
+        a.coefficients != b.coefficients)
       return false;
   }
   for (const auto &[node, load] : left.node_loads) {
@@ -84,10 +85,14 @@ void verify_task_recovery(const std::string &code_type,
         "single-block planning failed in test");
   check(task.source_block_ids == expected.source_block_ids,
         "source blocks differ from single-block planner");
+  check(task.coefficients == expected.coefficients,
+        "coefficients differ from single-block planner");
   check(task.selected_parity_block_id == expected.selected_parity_block_id,
         "selected parity differs from single-block planner");
   check(task.source_node_ids.size() == task.source_block_ids.size(),
         "source mapping size mismatch");
+  check(task.coefficients.size() == task.source_block_ids.size(),
+        "coefficient mapping size mismatch");
   for (size_t i = 0; i < task.source_block_ids.size(); ++i) {
     check(
         task.source_node_ids[i] ==
@@ -95,6 +100,7 @@ void verify_task_recovery(const std::string &code_type,
         "source node mapping mismatch");
     check(task.source_node_ids[i] != failed_node,
           "source mapped to failed node");
+    check(task.coefficients[i] != 0, "zero recovery coefficient");
   }
 }
 
