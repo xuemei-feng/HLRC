@@ -1,4 +1,5 @@
 #include "wise_code/reference_codec.h"
+#include "wise_code/rpc_repair.h"
 #include "wise_code/single_repair.h"
 #include "wise_code_repair.grpc.pb.h"
 
@@ -33,6 +34,7 @@ namespace {
 namespace W = ECProject::WiseCode;
 namespace C = W::ReferenceCodec;
 namespace S = W::SingleRepair;
+namespace R = W::RpcRepair;
 namespace P = wise_code_repair_proto;
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
@@ -42,11 +44,13 @@ constexpr int kMaxMessageBytes = 64 * 1024 * 1024;
 struct Options {
     std::string artifact = WISE_CODE_ARTIFACT_PATH;
     fs::path work_dir;
-    std::size_t chunk_bytes = 4194304U;
+    std::size_t chunk_bytes = 16777216U;
     std::vector<std::size_t> lost{0U, 4U};
     std::size_t warmup = 2U;
     std::size_t iterations = 10U;
     std::size_t rpc_workers = 16U;
+    S::BulkRecoveryKernel compute_kernel = S::BulkRecoveryKernel::Simd;
+    std::size_t compute_workers = 16U;
     std::string output = "-";
     bool keep_files = false;
     bool sync_write = false;
@@ -54,6 +58,8 @@ struct Options {
     std::optional<std::size_t> inject_delay_node;
     std::size_t inject_delay_ms = 0U;
     std::size_t rpc_deadline_ms = 60000U;
+    std::uint64_t read_bandwidth_kbit = R::kDefaultBandwidthKbitPerSecond;
+    std::uint64_t write_bandwidth_kbit = R::kDefaultBandwidthKbitPerSecond;
 };
 
 class FileDescriptor {
@@ -109,14 +115,18 @@ void help(std::ostream& out) {
     out << "Usage: wise_code_rpc_repair_benchmark --work-dir PATH [options]\n"
         << "  --artifact PATH          Coefficient artifact\n"
         << "  --work-dir PATH          Existing caller-owned parent directory (required)\n"
-        << "  --chunk-bytes N          Positive bytes divisible by 32, at most 32 MiB\n"
+        << "  --chunk-bytes N          Positive bytes divisible by 32, at most 32 MiB (default: 16777216)\n"
         << "  --lost all|INDEX|LIST    Lost chunks (default: 0,4)\n"
         << "  --warmup N               Paired warmup rounds (default: 2)\n"
         << "  --iterations N           Measured paired rounds (default: 10)\n"
         << "  --rpc-workers N          Bounded helper RPC concurrency (default: 16)\n"
         << "  --sync-write BOOL        Request fdatasync (default: false)\n"
+        << "  --compute-kernel KERNEL   scalar|optimized|simd-shift|simd (default: simd)\n"
+        << "  --compute-workers N       Recovery workers (default: 16)\n"
         << "  --output PATH|-          CSV destination (default: stdout)\n"
         << "  --rpc-deadline-ms N      RPC deadline in milliseconds (default: 60000)\n"
+        << "  --read-bandwidth-kbit N  Aggregate read payload rate, 0 is unlimited (default: 2097152)\n"
+        << "  --write-bandwidth-kbit N Aggregate write payload rate, 0 is unlimited (default: 2097152)\n"
         << "  --inject-read-failure-node N  Test-only immediate helper failure\n"
         << "  --inject-read-delay-node N    Test-only delayed helper\n"
         << "  --inject-read-delay-ms N      Test-only delay duration\n"
@@ -181,8 +191,18 @@ Options parse_options(int argc, char** argv) {
         else if (argument == "--iterations") options.iterations = parse_size(value, argument);
         else if (argument == "--rpc-workers") options.rpc_workers = parse_size(value, argument);
         else if (argument == "--sync-write") options.sync_write = parse_bool(value, argument);
+        else if (argument == "--compute-kernel") {
+            if (value == "scalar") options.compute_kernel = S::BulkRecoveryKernel::Scalar;
+            else if (value == "optimized") options.compute_kernel = S::BulkRecoveryKernel::Optimized;
+            else if (value == "simd-shift") options.compute_kernel = S::BulkRecoveryKernel::SimdShift;
+            else if (value == "simd") options.compute_kernel = S::BulkRecoveryKernel::Simd;
+            else throw std::invalid_argument("--compute-kernel must be scalar, optimized, simd-shift, or simd");
+        }
+        else if (argument == "--compute-workers") options.compute_workers = parse_size(value, argument);
         else if (argument == "--output") options.output = value;
         else if (argument == "--rpc-deadline-ms") options.rpc_deadline_ms = parse_size(value, argument);
+        else if (argument == "--read-bandwidth-kbit") options.read_bandwidth_kbit = parse_size(value, argument);
+        else if (argument == "--write-bandwidth-kbit") options.write_bandwidth_kbit = parse_size(value, argument);
         else if (argument == "--inject-read-failure-node") options.inject_failure_node = parse_size(value, argument);
         else if (argument == "--inject-read-delay-node") options.inject_delay_node = parse_size(value, argument);
         else if (argument == "--inject-read-delay-ms") options.inject_delay_ms = parse_size(value, argument);
@@ -192,6 +212,7 @@ Options parse_options(int argc, char** argv) {
     if (options.chunk_bytes == 0U || options.chunk_bytes % 32U != 0U || options.chunk_bytes > kMaxChunkBytes) throw std::invalid_argument("--chunk-bytes must be positive, divisible by 32, and at most 33554432");
     if (options.iterations == 0U) throw std::invalid_argument("--iterations must be greater than zero");
     if (options.rpc_workers == 0U) throw std::invalid_argument("--rpc-workers must be greater than zero");
+    if (options.compute_workers == 0U) throw std::invalid_argument("--compute-workers must be greater than zero");
     if (options.output.empty()) throw std::invalid_argument("--output must not be empty");
     if (options.rpc_deadline_ms == 0U) throw std::invalid_argument("--rpc-deadline-ms must be greater than zero");
     if (options.inject_failure_node && *options.inject_failure_node >= W::Structure::kN) throw std::invalid_argument("injected node must be in 0..99");
@@ -307,14 +328,18 @@ std::vector<Range> merge_ranges(const std::vector<std::size_t>& subchunks) {
 class RepairService final : public P::WiseCodeRepairService::Service {
 public:
     RepairService(fs::path root, std::size_t chunk_bytes, std::optional<std::size_t> failure,
-                  std::optional<std::size_t> delay, std::size_t delay_ms)
+                  std::optional<std::size_t> delay, std::size_t delay_ms,
+                  std::uint64_t read_bandwidth_kbit, std::uint64_t write_bandwidth_kbit)
         : root_(std::move(root)), chunk_bytes_(chunk_bytes), inject_failure_node_(failure),
-          inject_delay_node_(delay), inject_delay_ms_(delay_ms) {}
+          inject_delay_node_(delay), inject_delay_ms_(delay_ms),
+          read_limiter_(read_bandwidth_kbit), write_limiter_(write_bandwidth_kbit) {}
 
     void begin_round(std::size_t failed_node) {
         failed_node_.store(failed_node);
         if (active_reads_.load() != 0U) throw std::logic_error("cannot reset read concurrency while requests are active");
         peak_reads_.store(0U);
+        read_limiter_.reset();
+        write_limiter_.reset();
     }
 
     std::size_t peak_reads() const noexcept { return peak_reads_.load(); }
@@ -363,6 +388,7 @@ public:
             reply->set_storage_read_seconds(std::chrono::duration<double>(Clock::now() - begin).count());
             reply->set_logical_node_id(request->logical_node_id());
             reply->set_chunk_index(request->chunk_index());
+            read_limiter_.pace(bytes);
             return grpc::Status::OK;
         } catch (const std::exception& error) { return grpc::Status(grpc::StatusCode::INTERNAL, error.what()); }
     }
@@ -387,6 +413,7 @@ public:
                 sync_seconds = std::chrono::duration<double>(Clock::now() - sync_begin).count();
             }
             if (::rename(temporary.c_str(), path.c_str()) != 0) throw std::system_error(errno, std::generic_category(), "rename");
+            write_limiter_.pace(request->data().size());
             reply->set_storage_write_bytes(request->data().size());
             reply->set_write_operations(operations);
             reply->set_write_seconds(std::chrono::duration<double>(write_end - write_begin).count());
@@ -407,13 +434,15 @@ private:
     std::atomic<std::size_t> write_rpc_count_{0U};
     std::optional<std::size_t> inject_failure_node_, inject_delay_node_;
     std::size_t inject_delay_ms_ = 0U;
+    R::AggregateBandwidthLimiter read_limiter_, write_limiter_;
 };
 
 class EmbeddedServer {
 public:
     EmbeddedServer(const fs::path& root, const Options& options)
         : service_(root, options.chunk_bytes, options.inject_failure_node,
-                   options.inject_delay_node, options.inject_delay_ms) {
+                   options.inject_delay_node, options.inject_delay_ms,
+                   options.read_bandwidth_kbit, options.write_bandwidth_kbit) {
         grpc::ServerBuilder builder;
         builder.SetMaxReceiveMessageSize(kMaxMessageBytes);
         builder.SetMaxSendMessageSize(kMaxMessageBytes);
@@ -556,7 +585,7 @@ Sample execute_once(const Options& options, const fs::path& run,
             const auto position = std::lower_bound(helper->subchunks.begin(), helper->subchunks.end(), subchunk);
             if (position == helper->subchunks.end() || *position != subchunk) throw std::logic_error("bulk reader requested unknown subchunk");
             return {helper->bytes.data() + static_cast<std::size_t>(position - helper->subchunks.begin()) * subchunk_bytes, subchunk_bytes};
-        });
+        }, {options.compute_kernel, options.compute_workers});
     const auto compute_end = Clock::now();
 
     P::WriteReplacementRequest write_request;
@@ -649,7 +678,7 @@ int run(const Options& options) {
         std::ofstream file;
         std::ostream* out = &std::cout;
         if (options.output != "-") { file.open(options.output, std::ios::trunc); if (!file) throw std::runtime_error("cannot open output file"); out = &file; }
-        *out << "lost_chunk,chunk_bytes,subchunk_bytes,helper_count,helper_read_rpc_count,rpc_count,rpc_workers,client_max_in_flight_observed,server_max_concurrent_reads_observed,planned_subchunks,merged_ranges,logical_payload_bytes,server_storage_read_bytes,storage_read_operations,request_serialized_bytes,read_reply_serialized_bytes,read_reply_payload_bytes,write_request_serialized_bytes,write_payload_bytes,write_reply_serialized_bytes,warmup,iterations,sample_count,order_policy";
+        *out << "lost_chunk,chunk_bytes,subchunk_bytes,helper_count,helper_read_rpc_count,rpc_count,rpc_workers,compute_kernel,compute_kernel_requested,compute_kernel_effective,compute_workers,client_max_in_flight_observed,server_max_concurrent_reads_observed,planned_subchunks,merged_ranges,logical_payload_bytes,server_storage_read_bytes,storage_read_operations,request_serialized_bytes,read_reply_serialized_bytes,read_reply_payload_bytes,write_request_serialized_bytes,write_payload_bytes,write_reply_serialized_bytes,warmup,iterations,sample_count,order_policy,read_bandwidth_kbit,read_bandwidth_bytes_per_second,write_bandwidth_kbit,write_bandwidth_bytes_per_second,theoretical_read_pacing_seconds,theoretical_write_pacing_seconds";
         for (const std::string stage : {"dispatch_to_gather_wall", "aggregate_server_read", "max_server_read", "coordinator_deserialize_assemble", "compute", "write_rpc_wall", "server_write", "server_sync", "total"})
             *out << ',' << stage << "_seconds_mean," << stage << "_seconds_median," << stage << "_seconds_p95," << stage << "_seconds_p99," << stage << "_seconds_min," << stage << "_seconds_max";
         *out << ",files_kept,run_directory,cache_mode,measured_scope\n" << std::fixed << std::setprecision(9);
@@ -662,13 +691,20 @@ int run(const Options& options) {
                 server_peak = std::max(server_peak, sample.server_max_concurrent_reads);
             }
             *out << result.lost << ',' << options.chunk_bytes << ',' << options.chunk_bytes / W::Structure::kAlpha
-                 << ",99,99,100," << options.rpc_workers << ',' << client_peak << ',' << server_peak << ',' << result.plan.total_elements << ',' << result.merged_ranges
+                 << ",99,99,100," << options.rpc_workers << ','
+                 << S::bulk_recovery_kernel_name(S::effective_bulk_recovery_kernel(options.compute_kernel)) << ','
+                 << S::bulk_recovery_kernel_name(options.compute_kernel) << ','
+                 << S::bulk_recovery_kernel_name(S::effective_bulk_recovery_kernel(options.compute_kernel)) << ',' << options.compute_workers << ',' << client_peak << ',' << server_peak << ',' << result.plan.total_elements << ',' << result.merged_ranges
                  << ',' << result.plan.total_elements * (options.chunk_bytes / W::Structure::kAlpha) << ',' << result.storage_read_bytes << ',' << result.storage_read_operations
                  << ',' << result.request_bytes << ',' << result.read_reply_bytes << ',' << result.read_payload_bytes << ',' << result.write_request_bytes << ',' << options.chunk_bytes << ',' << result.write_reply_bytes
-                 << ',' << options.warmup << ',' << options.iterations << ',' << result.samples.size() << ",alternating_forward_reverse";
+                 << ',' << options.warmup << ',' << options.iterations << ',' << result.samples.size() << ",alternating_forward_reverse"
+                 << ',' << options.read_bandwidth_kbit << ',' << R::bandwidth_bytes_per_second(options.read_bandwidth_kbit)
+                 << ',' << options.write_bandwidth_kbit << ',' << R::bandwidth_bytes_per_second(options.write_bandwidth_kbit)
+                 << ',' << (options.read_bandwidth_kbit == 0 ? 0.0 : static_cast<double>(result.read_payload_bytes) / R::bandwidth_bytes_per_second(options.read_bandwidth_kbit))
+                 << ',' << (options.write_bandwidth_kbit == 0 ? 0.0 : static_cast<double>(options.chunk_bytes) / R::bandwidth_bytes_per_second(options.write_bandwidth_kbit));
             for (const auto& values : {gather, sum, maximum, assemble, compute, write, server_write, sync, total}) append_stats(*out, summarize(values));
             *out << ',' << (options.keep_files ? "true" : "false") << ',' << csv_escape(run_dir.string()) << ",warm_page_cache_uncontrolled,"
-                 << csv_escape("99 bounded concurrent helper range RPCs through loopback serialization and storage reads; bulk compute; one replacement write RPC; excludes generation, server startup, channel readiness, planning, request construction, and full comparison") << '\n';
+                 << csv_escape("99 bounded concurrent helper range RPCs through loopback serialization and storage reads; independent aggregate read/write application-payload pacing is inside timed gather/write/total intervals; bulk compute; one replacement write RPC; excludes generation, server startup, channel readiness, planning, request construction, and full comparison") << '\n';
         }
         if (file) file.close();
         if (!options.keep_files) fs::remove_all(run_dir);

@@ -15,7 +15,7 @@ def require(condition, message):
 def invoke(executable, artifact, root, lost, keep=False, warmup="1", iterations="2"):
     command = [str(executable), "--artifact", str(artifact), "--work-dir", str(root),
                "--chunk-bytes", "512", "--lost", lost, "--warmup", warmup,
-               "--iterations", iterations, "--output", "-", "--sync-write", "false"]
+               "--iterations", iterations, "--compute-kernel", "optimized", "--compute-workers", "4", "--output", "-", "--sync-write", "false"]
     if keep:
         command.append("--keep-files")
     return subprocess.run(command, text=True, capture_output=True, timeout=60)
@@ -33,6 +33,8 @@ def verify_row(row, lost, keep):
     require(int(row["sample_count"]) == 2, "sample count mismatch")
     require(row["order_policy"] == "alternating_forward_reverse", "order policy mismatch")
     require(row["cache_mode"] == "warm_page_cache_uncontrolled", "cache mode mismatch")
+    require(row["compute_kernel"] == "optimized" and row["compute_kernel_requested"] == "optimized" and row["compute_kernel_effective"] == "optimized" and int(row["compute_workers"]) == 4,
+            "compute kernel metadata mismatch")
     require(int(row["recovery_coefficients_total"]) == expected_inputs * 16,
             "total coefficient count mismatch")
     nonzero = int(row["recovery_coefficients_nonzero"])
@@ -86,6 +88,11 @@ def main():
         require(len(all_rows) == 100, "--lost all did not produce 100 rows")
         require([int(row["lost_chunk"]) for row in all_rows] == list(range(100)),
                 "--lost all order mismatch")
+        require(all(row["compute_kernel_requested"] == "simd" for row in all_rows),
+                "default SIMD kernel was not requested")
+        require(all(row["compute_kernel_effective"] in ("simd", "optimized")
+                    and row["compute_kernel"] == row["compute_kernel_effective"]
+                    for row in all_rows), "default effective kernel metadata mismatch")
 
         missing_work_dir = subprocess.run([str(executable)], text=True, capture_output=True, timeout=10)
         require(missing_work_dir.returncode != 0, "missing work-dir unexpectedly succeeded")
@@ -96,6 +103,8 @@ def main():
             ["--lost", "100"],
             ["--iterations", "0"],
             ["--sync-write", "maybe"],
+            ["--compute-kernel", "bad"],
+            ["--compute-workers", "0"],
         ]
         for arguments in bad_arguments:
             command = [str(executable), "--work-dir", str(root), *arguments]

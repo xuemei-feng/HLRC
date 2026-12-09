@@ -125,7 +125,7 @@ The CSV records method and loss metadata, lane/warmup/iteration counts, helper c
 
 ## Performance baseline phase 2A status
 
-Phase 2A provides `wise_code_file_repair_benchmark`, a repeated, paired local-filesystem baseline for fixed `n=100, k=96, m=4, alpha=16`. It creates one unique run directory and generates exactly one valid 100-file stripe. The directories model logical placement only; there is no RPC, network, metadata service, failure detection, or physical-node orchestration.
+Phase 2A provides `wise_code_file_repair_benchmark`, a repeated, paired local-filesystem baseline with a default 16 MiB chunk size for fixed `n=100, k=96, m=4, alpha=16`. It creates one unique run directory and generates exactly one valid 100-file stripe. The directories model logical placement only; there is no RPC, network, metadata service, failure detection, or physical-node orchestration.
 
 Every source file remains intact throughout the run. For a requested loss, the input descriptor array deliberately leaves that source unopened, and the repair callback rejects any lost-source request. Recovery uses a separate `.replacement` file opened with `O_CREAT|O_TRUNC`; truncation and descriptor opening occur before timing. After each warmup and measured repair, a full untimed byte comparison checks the replacement against the corresponding source. This permits repeated losses and multiple loss positions on the same generated dataset without allowing the expected bytes to become helper input.
 
@@ -143,19 +143,23 @@ cmake --build build-release --parallel 2 --target wise_code_file_repair_benchmar
 mkdir -p /tmp/wise-code-phase2a
 ./build-release/wise_code_file_repair_benchmark \
   --artifact project/config/wise_code_n100_k96_m4_a16_coefficients.json \
-  --work-dir /tmp/wise-code-phase2a --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2a --chunk-bytes 16777216 --lost 0,4 \
   --warmup 2 --iterations 10 --sync-write true \
   --output /tmp/wise_code_file_repair.csv
 ```
+
+Historical 4 MiB runs remain available by explicitly passing `--chunk-bytes 4194304`; 16 MiB is the default.
 
 The previous one-shot timing is not evidence for comparative conclusions. WiseCode's paper constrains repair payload, not the latency of this reference implementation. Reported storage reads are local `pread` return bytes, not network traffic, and the benchmark must not be represented as system or network performance.
 
 
 ## Performance baseline phase 2B status
 
-Phase 2B adds `wise_code_rpc_repair_benchmark`, an embedded single-process helper server reached through real `127.0.0.1` gRPC sockets. One server manages the 100 `node_000` through `node_099` logical directories; these directories are logical nodes, not 100 physical machines or server processes. The coordinator sends one merged-range request to each of the 99 healthy logical helpers through a bounded client pool (`--rpc-workers`), performs the existing bulk repair, and sends one `WriteReplacement` RPC. The server only constructs numeric paths beneath its run directory, reads source chunks with exact `pread`, and writes a separate `.rpc_replacement` file without overwriting source data.
+Phase 2B adds `wise_code_rpc_repair_benchmark`, an embedded single-process helper server reached through real `127.0.0.1` gRPC sockets. The default chunk size is 16 MiB. Independent process-wide aggregate read and write application-payload pacers default to `2097152` kbit/s (`2,097,152,000` bit/s = `262,144,000` B/s, approximately `2.097` Gb/s or `250` MiB/s); this is the repository HLRC "2 Gb/s" tier, not exactly `2.000` Gb/s. `--read-bandwidth-kbit` and `--write-bandwidth-kbit` accept `0` for unlimited. The read pacer is shared by all helper RPCs and resets for every round, while the write pacer covers the replacement payload inside the timed RPC. One server manages the 100 `node_000` through `node_099` logical directories; these directories are logical nodes, not 100 physical machines or server processes. The coordinator sends one merged-range request to each of the 99 healthy logical helpers through a bounded client pool (`--rpc-workers`), performs the existing bulk repair, and sends one `WriteReplacement` RPC. The server only constructs numeric paths beneath its run directory, reads source chunks with exact `pread`, and writes a separate `.rpc_replacement` file without overwriting source data.
 
-The isolated `wise_code_repair.proto` service does not alter the existing LRC RPC APIs. Read requests validate stripe zero, matching node/chunk indices in 0--99, non-empty positive ranges, overflow, file bounds, ordering, and overlap. The benchmark caps chunks at 32 MiB and configures 64 MiB gRPC send/receive limits so the default 4 MiB write request and helper replies exceed neither endpoint limit. Every RPC has a 60-second deadline. After each warmup or measured repair, a full comparison of source and server-written replacement runs outside timing.
+Bulk recovery defaults to `--compute-kernel optimized --compute-workers 16` in phases 2A, 2B, and 2C. The optimized implementation materializes and validates each reader view once, consumes constructor-precomputed nonzero coefficients in output-major order, and parallelizes disjoint output subchunks only when each subchunk is at least 64 KiB. `--compute-workers 1` retains the reordered optimized loop without threads; `--compute-kernel scalar` selects the auditable input-major reference. Both fields are recorded in CSV. The compute timer includes view materialization, result allocation, and recovery arithmetic, while plan, inverse, and coefficient construction remain outside it. This implementation intentionally does not use the GF(2^8) AVX2 encoder or GF-complete's native-endian GF(2^16) region operation for the big-endian byte representation.
+
+The isolated `wise_code_repair.proto` service does not alter the existing LRC RPC APIs. Read requests validate stripe zero, matching node/chunk indices in 0--99, non-empty positive ranges, overflow, file bounds, ordering, and overlap. The benchmark caps chunks at 32 MiB and configures 64 MiB gRPC send/receive limits so the default 16 MiB write request and helper replies exceed neither endpoint limit. Every RPC has a 60-second deadline. After each warmup or measured repair, a full comparison of source and server-written replacement runs outside timing.
 
 Build and run representative unsynchronized and synchronized cases:
 
@@ -164,11 +168,11 @@ cmake -S project -B build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --parallel 2 --target wise_code_rpc_repair_benchmark
 mkdir -p /tmp/wise-code-phase2b
 ./build-release/wise_code_rpc_repair_benchmark \
-  --work-dir /tmp/wise-code-phase2b --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2b --chunk-bytes 16777216 --lost 0,4 \
   --warmup 1 --iterations 3 --rpc-workers 16 --sync-write false \
   --output /tmp/wise_code_rpc_false.csv
 ./build-release/wise_code_rpc_repair_benchmark \
-  --work-dir /tmp/wise-code-phase2b --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2b --chunk-bytes 16777216 --lost 0,4 \
   --warmup 1 --iterations 3 --rpc-workers 16 --sync-write true \
   --output /tmp/wise_code_rpc_true.csv
 ```
@@ -181,6 +185,36 @@ This baseline does not include placement, whole-node discovery, failure detectio
 
 Phase 2B.1 treats the lost logical node as failed at the service boundary. `ReadRanges` rejects that node with `FAILED_PRECONDITION` before opening storage, helper failure or deadline prevents `WriteReplacement`, and each round removes a stale replacement. Replacement writes use an attempt-specific temporary file followed by atomic rename; verification remains outside benchmark timing.
 
-`wise_code_node_repair_benchmark` is the phase 2C placement-driven first version. It creates two independently encoded stripes in one process and serves them over embedded loopback gRPC. Logical node 7 owns stripe 0 chunk 0 and stripe 1 chunk 4. The catalog contains all 200 records, resolves server-side paths, enforces one chunk per node per stripe, and reserves nodes 100 and 101 for replacements. This models logical nodes and is not a physical-node deployment. The summary distinguishes attempted and successful helper RPCs, planned and actually attempted request serialization bytes, attempted and successful writes, received versus committed logical payload, actual server-reported storage bytes, and placement lookup time. Helper dispatch is fail-fast: an error stops workers from taking new requests while already in-flight RPCs finish. Placement records remain `HEALTHY`; failed-node availability is a separate service view. Placement CSV export occurs after the measured interval.
+`wise_code_node_repair_benchmark` is the phase 2C placement-driven first version. It also defaults to 16 MiB chunks and the same independent read/write aggregate payload rates, resetting both pacers for each stripe. It creates two independently encoded stripes in one process and serves them over embedded loopback gRPC. Logical node 7 owns stripe 0 chunk 0 and stripe 1 chunk 4. The catalog contains all 200 records, resolves server-side paths, enforces one chunk per node per stripe, and reserves nodes 100 and 101 for replacements. This models logical nodes and is not a physical-node deployment. The summary distinguishes attempted and successful helper RPCs, planned and actually attempted request serialization bytes, attempted and successful writes, received versus committed logical payload, actual server-reported storage bytes, and placement lookup time. Helper dispatch is fail-fast: an error stops workers from taking new requests while already in-flight RPCs finish. Placement records remain `HEALTHY`; failed-node availability is a separate service view. Placement CSV export occurs after the measured interval.
 
-The coordinator queries node 7, gathers 99 helpers per affected stripe without reading node 7, computes and atomically writes stripe 0 to node 100 and stripe 1 to node 101, compares the complete output, then commits that stripe's placement version. Stripes commit independently: a helper failure leaves that stripe's node, path, and version unchanged while an earlier successful stripe remains committed. The CSV summary is emitted even for partial failure. Total time begins with the failed-node result processing and ends after the final commit or failed result; generation, server startup, and channel readiness are excluded. With 4 MiB chunks and no retries, the two plans read 267 MiB (279969792 bytes) and write 8 MiB (8388608 bytes).
+The coordinator queries node 7, gathers 99 helpers per affected stripe without reading node 7, computes and atomically writes stripe 0 to node 100 and stripe 1 to node 101, compares the complete output, then commits that stripe's placement version. Stripes commit independently: a helper failure leaves that stripe's node, path, and version unchanged while an earlier successful stripe remains committed. The CSV summary is emitted even for partial failure. Total time begins with the failed-node result processing and ends after the final commit or failed result; generation, server startup, and channel readiness are excluded. With the default 16 MiB chunks and no retries, the two plans read 1068 MiB (1119879168 bytes) and write 32 MiB (33554432 bytes). Historical 4 MiB runs remain available by explicitly passing `--chunk-bytes 4194304`.
+
+
+### Loopback application-layer bandwidth pacing
+
+Phase 2B and 2C pacing applies only to protobuf application payload bytes: successful `ReadRanges` reply payloads and validated `WriteReplacement` chunk data. Protocol headers, protobuf metadata, gRPC framing, TCP/IP overhead, and storage traffic are not charged. Failed or rejected operations do not consume pacing quota. This is a deterministic in-process loopback application-layer pacer for benchmark comparability; it is not Linux `tc`, does not emulate latency or contention, and is not a measurement of real network throughput. Read and write schedules are independent, so they model full-duplex limits. CSV output records configured kbit/s, converted bytes/s, and exact payload-by-rate theoretical pacing seconds; measured gather, write RPC, and total intervals include pacing waits.
+
+The default bulk recovery kernel is `simd`. On x86 GCC/Clang builds it runtime-checks AVX2 before entering functions compiled with `target("avx2")`; other platforms and unsupported CPUs use the existing optimized output-major kernel. The default SIMD path uses constructor-initialized four-nibble multiplication tables, AVX2 lane-local `PSHUFB` lookups, and 64 KiB destination tiling over GF(2^16), polynomial `0x1100B` and reduction `0x100B`. `simd-shift` retains the AVX2 Russian-peasant implementation as a comparison kernel, while the original scalar input-major implementation remains available for audit and correctness comparison. Benchmark CSV distinguishes `compute_kernel_requested` from `compute_kernel_effective`.
+
+
+## Phase 3A single-host multi-process repair
+
+Phase 3A separates the coordinator and helper storage services into independent OS processes. `wise_code_helper_server` instances listen on distinct configured endpoints, own explicit logical node sets and storage roots, reject failed nodes before opening a file, and resolve only catalog-derived relative paths beneath their local roots. Linux `openat` traversal applies `O_NOFOLLOW` to the storage root, every directory component, data leaves, temporary files, and provenance markers; replacement rename/unlink operations use parent directory descriptors, so symlink components cannot escape the configured root. Clients never supply paths. `wise_code_repair_coordinator` accepts no storage-root option and contains no data-file open path: all helper reads, replacement writes, and full replacement verification use gRPC. The coordinator atomically commits placement only after the attempt-specific replacement is read back and compared byte for byte.
+
+The persisted placement CSV is `stripe_id,chunk_index,node_id,host,port,relative_path,version,state`. It requires exactly 100 chunks and unique nodes per stripe, non-empty hosts, ports in 1--65535, and safe relative paths without CSV delimiters. A separate node catalog maps replacement nodes to endpoints. Replacing `127.0.0.1` with routable addresses does not change the coordinator protocol, although this phase has only been validated on loopback.
+
+The helper uses an atomic `.attempt` provenance sidecar. `PrepareAttempt` removes stale output, `WriteReplacement` atomically renames the data and marker, and `ReadReplacement` rejects a mismatched attempt. A failed gather performs no write and leaves placement byte-identical. The first version intentionally repairs one failed-node placement record (one stripe) per coordinator invocation.
+
+The integration test launches four helper processes and verifies 99 cross-process helper RPCs, failed-node rejection, a 512-byte write and audit readback, endpoint/version placement commit, no replacement provenance or metadata commit when a required helper process is killed, and rejection of a source-directory symlink escape. A manual smoke/demo invocation is:
+
+```
+python3 project/tools/wise_code_multiprocess_demo.py \
+  build-release/wise_code_multiprocess_dataset \
+  build-release/wise_code_helper_server \
+  build-release/wise_code_repair_coordinator \
+  project/config/wise_code_n100_k96_m4_a16_coefficients.json
+```
+
+The coordinator preloads the node catalog, coefficient artifact, all repair plans/SIMD tables, and channel objects before online timing. `total_seconds` starts immediately before placement CSV load and ends after atomic commit; `placement_lookup_seconds` contains placement file load, validation, and failed-node query only. `helper_server_processes` and `distinct_server_endpoints` are equal in the Phase 3A one-process-per-endpoint orchestration, but both are inferred from distinct placement/node-catalog endpoints rather than remote PID attestation.
+
+Phase 3A removes object, memory, and file sharing between coordinator and helpers, but it is not a real multi-node benchmark: all processes still share one host, kernel, loopback stack, and page cache. Read/write bandwidth fields are coordinator-side application-payload pacing; audit verification bytes are reported separately and are not mixed into repair payload traffic.

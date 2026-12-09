@@ -1851,3 +1851,35 @@ add_executable(wise_code_rpc_repair_failure_test
 target_link_libraries(wise_code_rpc_repair_failure_test PRIVATE wise_code_rpc_repair)
 add_test(NAME wise_code_rpc_repair_failure_test COMMAND wise_code_rpc_repair_failure_test)
 set_tests_properties(wise_code_rpc_repair_failure_test PROPERTIES TIMEOUT 30)
+
+# WiseCode Phase 3A: coordinator and helper servers in independent processes.
+add_library(wise_code_distributed_repair STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/distributed_repair.cpp)
+target_include_directories(wise_code_distributed_repair PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(wise_code_helper_server
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_helper_server.cpp)
+target_link_libraries(wise_code_helper_server PRIVATE
+    wise_code_distributed_repair wise_code_rpc_repair wise_code_repair_proto Threads::Threads)
+
+add_executable(wise_code_multiprocess_dataset
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_multiprocess_dataset.cpp)
+target_link_libraries(wise_code_multiprocess_dataset PRIVATE
+    wise_code_distributed_repair wise_code_rpc_repair wise_code_reference_codec)
+target_compile_definitions(wise_code_multiprocess_dataset PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+
+add_executable(wise_code_repair_coordinator
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_repair_coordinator.cpp)
+target_link_libraries(wise_code_repair_coordinator PRIVATE
+    wise_code_distributed_repair wise_code_rpc_repair wise_code_step6 wise_code_repair_proto Threads::Threads)
+target_compile_definitions(wise_code_repair_coordinator PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+
+add_test(NAME wise_code_multiprocess_repair_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_multiprocess_repair_test.py
+        $<TARGET_FILE:wise_code_multiprocess_dataset>
+        $<TARGET_FILE:wise_code_helper_server>
+        $<TARGET_FILE:wise_code_repair_coordinator>
+        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+set_tests_properties(wise_code_multiprocess_repair_test PROPERTIES TIMEOUT 120)

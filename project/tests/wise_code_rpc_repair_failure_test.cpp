@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <future>
 #include <stdexcept>
 #include <string>
 #include <unistd.h>
@@ -17,6 +18,27 @@ P::ReadRangesRequest request(std::uint64_t stripe, std::uint32_t node, std::uint
 grpc::Status read(const std::shared_ptr<grpc::Channel>& channel, const P::ReadRangesRequest& request, std::uint64_t deadline, P::ReadRangesReply* reply) { auto stub = P::WiseCodeRepairService::NewStub(channel); grpc::ClientContext context; R::set_deadline(context, deadline); return stub->ReadRanges(&context, request, reply); }
 }
 int main() {
+    {
+        R::AggregateBandwidthLimiter limiter(8000);
+        limiter.reset();
+        const auto begin = std::chrono::steady_clock::now();
+        std::vector<std::future<void>> workers;
+        for (int i = 0; i < 4; ++i) workers.push_back(std::async(std::launch::async, [&] { limiter.pace(25000); }));
+        for (auto& worker : workers) worker.get();
+        const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
+        require(elapsed >= 0.085 && elapsed < 0.5, "aggregate limiter did not pace concurrent payload");
+        require(limiter.scheduled_payload_bytes() == 100000, "aggregate limiter byte count mismatch");
+        limiter.reset();
+        require(limiter.scheduled_payload_bytes() == 0, "aggregate limiter reset failed");
+        const auto reset_begin = std::chrono::steady_clock::now();
+        limiter.pace(50000);
+        require(std::chrono::duration<double>(std::chrono::steady_clock::now() - reset_begin).count() >= 0.04, "reset allowed an initial burst");
+        limiter.set_rate(0);
+        const auto unlimited_begin = std::chrono::steady_clock::now();
+        limiter.pace(1000000000);
+        require(std::chrono::duration<double>(std::chrono::steady_clock::now() - unlimited_begin).count() < 0.05, "unlimited limiter slept");
+        require(limiter.scheduled_payload_bytes() == 0, "unlimited limiter consumed quota");
+    }
     const auto root = make_root();
     try {
         auto catalog = std::make_shared<R::PlacementCatalog>(root);

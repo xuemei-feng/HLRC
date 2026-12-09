@@ -2,6 +2,7 @@
 #include "wise_code_repair.grpc.pb.h"
 #include <grpcpp/grpcpp.h>
 #include <atomic>
+#include <condition_variable>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -17,6 +18,26 @@ namespace ECProject::WiseCode::RpcRepair {
 namespace fs = std::filesystem;
 namespace Proto = wise_code_repair_proto;
 enum class PlacementState { Healthy, Failed };
+constexpr std::uint64_t kDefaultBandwidthKbitPerSecond = 2097152;
+std::uint64_t bandwidth_bytes_per_second(std::uint64_t kbit_per_second);
+class AggregateBandwidthLimiter {
+public:
+    explicit AggregateBandwidthLimiter(std::uint64_t kbit_per_second = kDefaultBandwidthKbitPerSecond);
+    void set_rate(std::uint64_t kbit_per_second);
+    void reset();
+    void pace(std::uint64_t payload_bytes);
+    std::uint64_t configured_kbit_per_second() const;
+    std::uint64_t configured_bytes_per_second() const;
+    std::uint64_t scheduled_payload_bytes() const;
+    double theoretical_seconds() const;
+private:
+    using Clock = std::chrono::steady_clock;
+    mutable std::mutex mutex_;
+    std::uint64_t kbit_per_second_{};
+    std::uint64_t bytes_per_second_{};
+    std::uint64_t scheduled_bytes_{};
+    Clock::time_point epoch_{Clock::now()};
+};
 struct PlacementRecord {
     std::uint64_t stripe_id{};
     std::uint32_t chunk_index{};
@@ -49,6 +70,8 @@ struct ServiceConfig {
     std::set<std::uint32_t> replacement_nodes;
     std::set<std::pair<std::uint64_t, std::uint32_t>> fail_reads;
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::chrono::milliseconds> delay_reads;
+    std::uint64_t read_bandwidth_kbit = kDefaultBandwidthKbitPerSecond;
+    std::uint64_t write_bandwidth_kbit = kDefaultBandwidthKbitPerSecond;
 };
 class RepairService final : public Proto::WiseCodeRepairService::Service {
 public:
@@ -65,11 +88,16 @@ public:
     std::size_t successful_read_count() const { return reads_.load(); }
     std::size_t failed_node_read_requests() const { return failed_reads_.load(); }
     std::size_t peak_reads() const { return peak_.load(); }
+    std::uint64_t read_paced_bytes() const { return read_limiter_.scheduled_payload_bytes(); }
+    std::uint64_t write_paced_bytes() const { return write_limiter_.scheduled_payload_bytes(); }
+    double read_pacing_theoretical_seconds() const { return read_limiter_.theoretical_seconds(); }
+    double write_pacing_theoretical_seconds() const { return write_limiter_.theoretical_seconds(); }
 private:
     std::shared_ptr<PlacementCatalog> catalog_;
     ServiceConfig config_;
     mutable std::mutex mutex_;
     std::atomic<std::size_t> writes_{0}, reads_{0}, failed_reads_{0}, active_{0}, peak_{0};
+    AggregateBandwidthLimiter read_limiter_, write_limiter_;
 };
 class EmbeddedServer {
 public:

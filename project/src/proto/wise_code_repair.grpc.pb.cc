@@ -24,6 +24,8 @@ namespace wise_code_repair_proto {
 static const char* WiseCodeRepairService_method_names[] = {
   "/wise_code_repair_proto.WiseCodeRepairService/ReadRanges",
   "/wise_code_repair_proto.WiseCodeRepairService/WriteReplacement",
+  "/wise_code_repair_proto.WiseCodeRepairService/PrepareAttempt",
+  "/wise_code_repair_proto.WiseCodeRepairService/ReadReplacement",
 };
 
 std::unique_ptr< WiseCodeRepairService::Stub> WiseCodeRepairService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -35,6 +37,8 @@ std::unique_ptr< WiseCodeRepairService::Stub> WiseCodeRepairService::NewStub(con
 WiseCodeRepairService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
   : channel_(channel), rpcmethod_ReadRanges_(WiseCodeRepairService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_WriteReplacement_(WiseCodeRepairService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrepareAttempt_(WiseCodeRepairService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReadReplacement_(WiseCodeRepairService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status WiseCodeRepairService::Stub::ReadRanges(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadRangesRequest& request, ::wise_code_repair_proto::ReadRangesReply* response) {
@@ -83,6 +87,52 @@ void WiseCodeRepairService::Stub::async::WriteReplacement(::grpc::ClientContext*
   return result;
 }
 
+::grpc::Status WiseCodeRepairService::Stub::PrepareAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest& request, ::wise_code_repair_proto::PrepareAttemptReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PrepareAttemptRequest, ::wise_code_repair_proto::PrepareAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrepareAttempt_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::PrepareAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PrepareAttemptRequest, ::wise_code_repair_proto::PrepareAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareAttempt_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::PrepareAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareAttempt_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PrepareAttemptReply>* WiseCodeRepairService::Stub::PrepareAsyncPrepareAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PrepareAttemptReply, ::wise_code_repair_proto::PrepareAttemptRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrepareAttempt_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PrepareAttemptReply>* WiseCodeRepairService::Stub::AsyncPrepareAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPrepareAttemptRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::wise_code_repair_proto::ReadReplacementReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::ReadReplacementRequest, ::wise_code_repair_proto::ReadReplacementReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ReadReplacement_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::ReadReplacementRequest, ::wise_code_repair_proto::ReadReplacementReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReadReplacement_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReadReplacement_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>* WiseCodeRepairService::Stub::PrepareAsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::ReadReplacementReply, ::wise_code_repair_proto::ReadReplacementRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ReadReplacement_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>* WiseCodeRepairService::Stub::AsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncReadReplacementRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 WiseCodeRepairService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       WiseCodeRepairService_method_names[0],
@@ -104,6 +154,26 @@ WiseCodeRepairService::Service::Service() {
              ::wise_code_repair_proto::WriteReplacementReply* resp) {
                return service->WriteReplacement(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[2],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PrepareAttemptRequest, ::wise_code_repair_proto::PrepareAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PrepareAttemptRequest* req,
+             ::wise_code_repair_proto::PrepareAttemptReply* resp) {
+               return service->PrepareAttempt(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[3],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReadReplacementRequest, ::wise_code_repair_proto::ReadReplacementReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::ReadReplacementRequest* req,
+             ::wise_code_repair_proto::ReadReplacementReply* resp) {
+               return service->ReadReplacement(ctx, req, resp);
+             }, this)));
 }
 
 WiseCodeRepairService::Service::~Service() {
@@ -117,6 +187,20 @@ WiseCodeRepairService::Service::~Service() {
 }
 
 ::grpc::Status WiseCodeRepairService::Service::WriteReplacement(::grpc::ServerContext* context, const ::wise_code_repair_proto::WriteReplacementRequest* request, ::wise_code_repair_proto::WriteReplacementReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::PrepareAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::ReadReplacement(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response) {
   (void) context;
   (void) request;
   (void) response;

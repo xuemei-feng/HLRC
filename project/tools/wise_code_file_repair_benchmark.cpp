@@ -32,10 +32,12 @@ using Clock = std::chrono::steady_clock;
 struct Options {
     std::string artifact = WISE_CODE_ARTIFACT_PATH;
     fs::path work_dir;
-    std::size_t chunk_bytes = 4194304U;
+    std::size_t chunk_bytes = 16777216U;
     std::vector<std::size_t> lost{0U, 4U};
     std::size_t warmup = 2U;
     std::size_t iterations = 10U;
+    S::BulkRecoveryKernel compute_kernel = S::BulkRecoveryKernel::Simd;
+    std::size_t compute_workers = 16U;
     std::string output = "-";
     bool keep_files = false;
     bool sync_write = true;
@@ -99,10 +101,12 @@ void help(std::ostream& out) {
     out << "Usage: wise_code_file_repair_benchmark --work-dir PATH [options]\n"
         << "  --artifact PATH          Coefficient artifact (default: official artifact)\n"
         << "  --work-dir PATH          Existing caller-owned parent directory (required)\n"
-        << "  --chunk-bytes N          Bytes per chunk, positive and divisible by 32 (default: 4194304)\n"
+        << "  --chunk-bytes N          Bytes per chunk, positive and divisible by 32 (default: 16777216)\n"
         << "  --lost all|INDEX|LIST    Lost chunks, comma-separated without duplicates (default: 0,4)\n"
         << "  --warmup N               Paired warmup rounds, may be zero (default: 2)\n"
         << "  --iterations N           Measured paired rounds, positive (default: 10)\n"
+        << "  --compute-kernel KERNEL   scalar|optimized|simd-shift|simd (default: simd)\n"
+        << "  --compute-workers N       Recovery workers (default: 16)\n"
         << "  --output PATH|-          CSV destination (default: stdout)\n"
         << "  --keep-files             Keep the unique run directory after success\n"
         << "  --sync-write BOOL        Include fdatasync after write (default: true)\n"
@@ -166,6 +170,14 @@ Options parse_options(int argc, char** argv) {
         else if (argument == "--lost") options.lost = parse_lost(value);
         else if (argument == "--warmup") options.warmup = parse_size(value, argument);
         else if (argument == "--iterations") options.iterations = parse_size(value, argument);
+        else if (argument == "--compute-kernel") {
+            if (value == "scalar") options.compute_kernel = S::BulkRecoveryKernel::Scalar;
+            else if (value == "optimized") options.compute_kernel = S::BulkRecoveryKernel::Optimized;
+            else if (value == "simd-shift") options.compute_kernel = S::BulkRecoveryKernel::SimdShift;
+            else if (value == "simd") options.compute_kernel = S::BulkRecoveryKernel::Simd;
+            else throw std::invalid_argument("--compute-kernel must be scalar, optimized, simd-shift, or simd");
+        }
+        else if (argument == "--compute-workers") options.compute_workers = parse_size(value, argument);
         else if (argument == "--output") options.output = value;
         else if (argument == "--sync-write") options.sync_write = parse_bool(value, argument);
         else throw std::invalid_argument("unknown option: " + argument);
@@ -178,6 +190,7 @@ Options parse_options(int argc, char** argv) {
     if (options.warmup > std::numeric_limits<std::size_t>::max() - options.iterations) {
         throw std::invalid_argument("warmup plus iterations overflows size_t");
     }
+    if (options.compute_workers == 0U) throw std::invalid_argument("--compute-workers must be greater than zero");
     if (options.output.empty()) throw std::invalid_argument("--output must not be empty");
     return options;
 }
@@ -363,7 +376,7 @@ Sample execute_once(const Options& options, const fs::path& run_dir, const S::Re
             }
             const auto index = static_cast<std::size_t>(position - helper->subchunks.begin());
             return {helper->bytes.data() + index * subchunk_bytes, subchunk_bytes};
-        });
+        }, {options.compute_kernel, options.compute_workers});
     const auto compute_end = Clock::now();
     std::size_t write_calls = 0U;
     write_exact(replacement.get(), recovered.data(), recovered.size(), write_calls);
@@ -441,7 +454,7 @@ int run(const Options& options) {
         *out << "lost_chunk,residue,chunk_bytes,subchunk_bytes,sibling_helpers,nonsibling_helpers,"
                 "planned_subchunks,merged_ranges,read_operations,logical_payload_bytes,actual_storage_read_bytes,"
                 "recovered_write_bytes,recovery_coefficients_total,recovery_coefficients_nonzero,"
-                "gf_multiply_adds_per_symbol,gf_multiply_adds_per_chunk,warmup,iterations,sample_count,order_policy,"
+                "gf_multiply_adds_per_symbol,gf_multiply_adds_per_chunk,compute_kernel,compute_kernel_requested,compute_kernel_effective,compute_workers,warmup,iterations,sample_count,order_policy,"
                 "read_seconds_mean,read_seconds_median,read_seconds_p95,read_seconds_p99,read_seconds_min,read_seconds_max,"
                 "compute_seconds_mean,compute_seconds_median,compute_seconds_p95,compute_seconds_p99,compute_seconds_min,compute_seconds_max,"
                 "write_seconds_mean,write_seconds_median,write_seconds_p95,write_seconds_p99,write_seconds_min,write_seconds_max,"
@@ -474,7 +487,10 @@ int run(const Options& options) {
                  << logical_payload << ',' << result.actual_read << ',' << result.recovered_write << ','
                  << coefficients_total << ',' << result.work.nonzero_recovery_coefficients << ','
                  << result.work.gf_multiply_adds_per_symbol_lane << ',' << multiply_adds_chunk << ','
-                 << options.warmup << ',' << options.iterations << ',' << result.samples.size()
+                 << S::bulk_recovery_kernel_name(S::effective_bulk_recovery_kernel(options.compute_kernel)) << ','
+                 << S::bulk_recovery_kernel_name(options.compute_kernel) << ','
+                 << S::bulk_recovery_kernel_name(S::effective_bulk_recovery_kernel(options.compute_kernel)) << ','
+                 << options.compute_workers << ',' << options.warmup << ',' << options.iterations << ',' << result.samples.size()
                  << ",alternating_forward_reverse";
             append_stats(*out, summarize(read));
             append_stats(*out, summarize(compute));

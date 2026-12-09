@@ -5,6 +5,8 @@ package wise_code_repair_proto;
 service WiseCodeRepairService {
   rpc ReadRanges(ReadRangesRequest) returns (ReadRangesReply);
   rpc WriteReplacement(WriteReplacementRequest) returns (WriteReplacementReply);
+  rpc PrepareAttempt(PrepareAttemptRequest) returns (PrepareAttemptReply);
+  rpc ReadReplacement(ReadReplacementRequest) returns (ReadReplacementReply);
 }
 
 message Range {
@@ -46,4 +48,24 @@ message WriteReplacementReply {
   string path = 5;
   bool ok = 6;
   string attempt_id = 7;
+}
+
+message PrepareAttemptRequest {
+  uint64 stripe_id = 1;
+  uint32 chunk_index = 2;
+  uint32 replacement_node_id = 3;
+  string attempt_id = 4;
+}
+message PrepareAttemptReply { bool ok = 1; }
+message ReadReplacementRequest {
+  uint64 stripe_id = 1;
+  uint32 chunk_index = 2;
+  uint32 replacement_node_id = 3;
+  string attempt_id = 4;
+}
+message ReadReplacementReply {
+  bytes data = 1;
+  uint64 storage_read_bytes = 2;
+  double storage_read_seconds = 3;
+  string attempt_id = 4;
 }

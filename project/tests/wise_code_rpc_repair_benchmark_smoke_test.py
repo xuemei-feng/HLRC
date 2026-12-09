@@ -15,7 +15,7 @@ def require(condition, message):
 def invoke(executable, artifact, root, lost, keep=False, warmup="1", iterations="2"):
     command = [str(executable), "--artifact", str(artifact), "--work-dir", str(root),
                "--chunk-bytes", "512", "--lost", lost, "--warmup", warmup,
-               "--iterations", iterations, "--rpc-workers", "4", "--output", "-",
+               "--iterations", iterations, "--compute-kernel", "optimized", "--compute-workers", "4", "--rpc-workers", "4", "--output", "-", "--read-bandwidth-kbit", "0", "--write-bandwidth-kbit", "0",
                "--sync-write", "false"]
     if keep:
         command.append("--keep-files")
@@ -45,7 +45,15 @@ def verify(row, lost, warmup, iterations, keep):
     require(int(row["warmup"]) == warmup and int(row["iterations"]) == iterations, "round metadata mismatch")
     require(int(row["sample_count"]) == iterations, "sample count mismatch")
     require(row["cache_mode"] == "warm_page_cache_uncontrolled", "cache mode mismatch")
+    require(row["compute_kernel"] == "optimized" and row["compute_kernel_requested"] == "optimized" and row["compute_kernel_effective"] == "optimized" and int(row["compute_workers"]) == 4,
+            "compute kernel metadata mismatch")
     require(row["files_kept"] == str(keep).lower(), "keep metadata mismatch")
+    require(int(row["read_bandwidth_kbit"]) == 0, "read rate mismatch")
+    require(int(row["read_bandwidth_bytes_per_second"]) == 0, "read bytes/s mismatch")
+    require(int(row["write_bandwidth_kbit"]) == 0, "write rate mismatch")
+    require(int(row["write_bandwidth_bytes_per_second"]) == 0, "write bytes/s mismatch")
+    require(float(row["theoretical_read_pacing_seconds"]) == 0.0, "read pacing mismatch")
+    require(float(row["theoretical_write_pacing_seconds"]) == 0.0, "write pacing mismatch")
     stages = ("dispatch_to_gather_wall", "aggregate_server_read", "max_server_read",
               "coordinator_deserialize_assemble", "compute", "write_rpc_wall",
               "server_write", "server_sync", "total")
@@ -79,7 +87,8 @@ def main():
         require(source.read_bytes() == replacement.read_bytes(), "kept replacement mismatch")
         shutil.rmtree(run)
 
-        for arguments in (["--rpc-workers", "0"], ["--lost", "bad"], ["--chunk-bytes", "511"]):
+        for arguments in (["--rpc-workers", "0"], ["--lost", "bad"], ["--chunk-bytes", "511"],
+                          ["--compute-kernel", "bad"], ["--compute-workers", "0"]):
             command = [str(executable), "--work-dir", str(root), *arguments]
             bad = subprocess.run(command, text=True, capture_output=True, timeout=10)
             require(bad.returncode != 0, f"bad CLI succeeded: {arguments}")

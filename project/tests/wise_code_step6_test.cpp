@@ -287,6 +287,68 @@ void test_single_repair(R::Encoder& encoder, const R::CodewordChunks& codeword) 
             }
         }
     }
+    for (const std::size_t symbols : {32U, 33U, 64U, 65U}) {
+        std::vector<R::CodewordChunks> random_codewords;
+        random_codewords.reserve(symbols);
+        for (std::size_t lane = 0; lane < symbols; ++lane) {
+            random_codewords.push_back(make_codeword(encoder, lane + 101U));
+        }
+        std::array<std::array<std::vector<std::uint8_t>, W::Structure::kAlpha>,
+                   W::Structure::kN> random_bytes{};
+        for (std::size_t chunk = 0; chunk < W::Structure::kN; ++chunk) {
+            for (std::size_t subchunk = 0; subchunk < W::Structure::kAlpha; ++subchunk) {
+                std::vector<GF::Element> values;
+                values.reserve(symbols);
+                for (const auto& value : random_codewords) {
+                    values.push_back(value[chunk][subchunk]);
+                }
+                random_bytes[chunk][subchunk] = GF::serialize_big_endian(values);
+            }
+        }
+        for (std::size_t lost = 0; lost < W::Structure::kN; ++lost) {
+            const auto reader = [&](std::size_t chunk, std::size_t subchunk) {
+                const auto& value = random_bytes[chunk][subchunk];
+                return S::BulkByteView{value.data(), value.size()};
+            };
+            const auto scalar = repairer.recover_bulk_bytes_scalar_with_reader(
+                lost, symbols, reader);
+            for (const std::size_t workers : {1U, 4U, 16U}) {
+                const auto optimized = repairer.recover_bulk_bytes_with_reader(
+                    lost, symbols, reader,
+                    {S::BulkRecoveryKernel::Optimized, workers});
+                require(optimized == scalar,
+                        "optimized bulk recovery differs from scalar reference");
+                const auto simd_shift = repairer.recover_bulk_bytes_with_reader(
+                    lost, symbols, reader,
+                    {S::BulkRecoveryKernel::SimdShift, workers});
+                require(simd_shift == scalar,
+                        "shift SIMD bulk recovery differs from scalar reference");
+                const auto simd = repairer.recover_bulk_bytes_with_reader(
+                    lost, symbols, reader,
+                    {S::BulkRecoveryKernel::Simd, workers});
+                require(simd == scalar,
+                        "table SIMD bulk recovery differs from scalar reference");
+            }
+            for (std::size_t subchunk = 0; subchunk < W::Structure::kAlpha; ++subchunk) {
+                for (std::size_t lane = 0; lane < symbols; ++lane) {
+                    const std::size_t offset = (subchunk * symbols + lane) * 2U;
+                    const auto value = static_cast<GF::Element>(
+                        (static_cast<GF::Element>(scalar[offset]) << 8U) |
+                        scalar[offset + 1U]);
+                    require(value == random_codewords[lane][lost][subchunk],
+                            "bulk recovery big-endian encoded value mismatch");
+                }
+            }
+        }
+    }
+    require_throws<std::invalid_argument>(
+        [&] { repairer.recover_bulk_bytes_with_reader(
+            0U, 1U, [](std::size_t, std::size_t) {
+                static const std::array<std::uint8_t, 2> bytes{};
+                return S::BulkByteView{bytes.data(), bytes.size()};
+            }, {S::BulkRecoveryKernel::Optimized, 0U}); },
+        "zero bulk recovery workers accepted");
+
     require_throws<std::invalid_argument>(
         [&] { repairer.bulk_work_estimate(W::Structure::kN); },
         "out-of-range bulk estimate accepted");

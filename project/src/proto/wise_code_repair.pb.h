@@ -45,6 +45,12 @@ struct TableStruct_wise_5fcode_5frepair_2eproto {
 };
 extern const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_wise_5fcode_5frepair_2eproto;
 namespace wise_code_repair_proto {
+class PrepareAttemptReply;
+struct PrepareAttemptReplyDefaultTypeInternal;
+extern PrepareAttemptReplyDefaultTypeInternal _PrepareAttemptReply_default_instance_;
+class PrepareAttemptRequest;
+struct PrepareAttemptRequestDefaultTypeInternal;
+extern PrepareAttemptRequestDefaultTypeInternal _PrepareAttemptRequest_default_instance_;
 class Range;
 struct RangeDefaultTypeInternal;
 extern RangeDefaultTypeInternal _Range_default_instance_;
@@ -54,6 +60,12 @@ extern ReadRangesReplyDefaultTypeInternal _ReadRangesReply_default_instance_;
 class ReadRangesRequest;
 struct ReadRangesRequestDefaultTypeInternal;
 extern ReadRangesRequestDefaultTypeInternal _ReadRangesRequest_default_instance_;
+class ReadReplacementReply;
+struct ReadReplacementReplyDefaultTypeInternal;
+extern ReadReplacementReplyDefaultTypeInternal _ReadReplacementReply_default_instance_;
+class ReadReplacementRequest;
+struct ReadReplacementRequestDefaultTypeInternal;
+extern ReadReplacementRequestDefaultTypeInternal _ReadReplacementRequest_default_instance_;
 class WriteReplacementReply;
 struct WriteReplacementReplyDefaultTypeInternal;
 extern WriteReplacementReplyDefaultTypeInternal _WriteReplacementReply_default_instance_;
@@ -62,9 +74,13 @@ struct WriteReplacementRequestDefaultTypeInternal;
 extern WriteReplacementRequestDefaultTypeInternal _WriteReplacementRequest_default_instance_;
 }  // namespace wise_code_repair_proto
 PROTOBUF_NAMESPACE_OPEN
+template<> ::wise_code_repair_proto::PrepareAttemptReply* Arena::CreateMaybeMessage<::wise_code_repair_proto::PrepareAttemptReply>(Arena*);
+template<> ::wise_code_repair_proto::PrepareAttemptRequest* Arena::CreateMaybeMessage<::wise_code_repair_proto::PrepareAttemptRequest>(Arena*);
 template<> ::wise_code_repair_proto::Range* Arena::CreateMaybeMessage<::wise_code_repair_proto::Range>(Arena*);
 template<> ::wise_code_repair_proto::ReadRangesReply* Arena::CreateMaybeMessage<::wise_code_repair_proto::ReadRangesReply>(Arena*);
 template<> ::wise_code_repair_proto::ReadRangesRequest* Arena::CreateMaybeMessage<::wise_code_repair_proto::ReadRangesRequest>(Arena*);
+template<> ::wise_code_repair_proto::ReadReplacementReply* Arena::CreateMaybeMessage<::wise_code_repair_proto::ReadReplacementReply>(Arena*);
+template<> ::wise_code_repair_proto::ReadReplacementRequest* Arena::CreateMaybeMessage<::wise_code_repair_proto::ReadReplacementRequest>(Arena*);
 template<> ::wise_code_repair_proto::WriteReplacementReply* Arena::CreateMaybeMessage<::wise_code_repair_proto::WriteReplacementReply>(Arena*);
 template<> ::wise_code_repair_proto::WriteReplacementRequest* Arena::CreateMaybeMessage<::wise_code_repair_proto::WriteReplacementRequest>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
@@ -1085,6 +1101,717 @@ class WriteReplacementReply final :
   union { Impl_ _impl_; };
   friend struct ::TableStruct_wise_5fcode_5frepair_2eproto;
 };
+// -------------------------------------------------------------------
+
+class PrepareAttemptRequest final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:wise_code_repair_proto.PrepareAttemptRequest) */ {
+ public:
+  inline PrepareAttemptRequest() : PrepareAttemptRequest(nullptr) {}
+  ~PrepareAttemptRequest() override;
+  explicit PROTOBUF_CONSTEXPR PrepareAttemptRequest(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  PrepareAttemptRequest(const PrepareAttemptRequest& from);
+  PrepareAttemptRequest(PrepareAttemptRequest&& from) noexcept
+    : PrepareAttemptRequest() {
+    *this = ::std::move(from);
+  }
+
+  inline PrepareAttemptRequest& operator=(const PrepareAttemptRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PrepareAttemptRequest& operator=(PrepareAttemptRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PrepareAttemptRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PrepareAttemptRequest* internal_default_instance() {
+    return reinterpret_cast<const PrepareAttemptRequest*>(
+               &_PrepareAttemptRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    5;
+
+  friend void swap(PrepareAttemptRequest& a, PrepareAttemptRequest& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(PrepareAttemptRequest* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PrepareAttemptRequest* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  PrepareAttemptRequest* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<PrepareAttemptRequest>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const PrepareAttemptRequest& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom( const PrepareAttemptRequest& from) {
+    PrepareAttemptRequest::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(PrepareAttemptRequest* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "wise_code_repair_proto.PrepareAttemptRequest";
+  }
+  protected:
+  explicit PrepareAttemptRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kAttemptIdFieldNumber = 4,
+    kStripeIdFieldNumber = 1,
+    kChunkIndexFieldNumber = 2,
+    kReplacementNodeIdFieldNumber = 3,
+  };
+  // string attempt_id = 4;
+  void clear_attempt_id();
+  const std::string& attempt_id() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_attempt_id(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_attempt_id();
+  PROTOBUF_NODISCARD std::string* release_attempt_id();
+  void set_allocated_attempt_id(std::string* attempt_id);
+  private:
+  const std::string& _internal_attempt_id() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_attempt_id(const std::string& value);
+  std::string* _internal_mutable_attempt_id();
+  public:
+
+  // uint64 stripe_id = 1;
+  void clear_stripe_id();
+  uint64_t stripe_id() const;
+  void set_stripe_id(uint64_t value);
+  private:
+  uint64_t _internal_stripe_id() const;
+  void _internal_set_stripe_id(uint64_t value);
+  public:
+
+  // uint32 chunk_index = 2;
+  void clear_chunk_index();
+  uint32_t chunk_index() const;
+  void set_chunk_index(uint32_t value);
+  private:
+  uint32_t _internal_chunk_index() const;
+  void _internal_set_chunk_index(uint32_t value);
+  public:
+
+  // uint32 replacement_node_id = 3;
+  void clear_replacement_node_id();
+  uint32_t replacement_node_id() const;
+  void set_replacement_node_id(uint32_t value);
+  private:
+  uint32_t _internal_replacement_node_id() const;
+  void _internal_set_replacement_node_id(uint32_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:wise_code_repair_proto.PrepareAttemptRequest)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr attempt_id_;
+    uint64_t stripe_id_;
+    uint32_t chunk_index_;
+    uint32_t replacement_node_id_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_wise_5fcode_5frepair_2eproto;
+};
+// -------------------------------------------------------------------
+
+class PrepareAttemptReply final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:wise_code_repair_proto.PrepareAttemptReply) */ {
+ public:
+  inline PrepareAttemptReply() : PrepareAttemptReply(nullptr) {}
+  ~PrepareAttemptReply() override;
+  explicit PROTOBUF_CONSTEXPR PrepareAttemptReply(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  PrepareAttemptReply(const PrepareAttemptReply& from);
+  PrepareAttemptReply(PrepareAttemptReply&& from) noexcept
+    : PrepareAttemptReply() {
+    *this = ::std::move(from);
+  }
+
+  inline PrepareAttemptReply& operator=(const PrepareAttemptReply& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PrepareAttemptReply& operator=(PrepareAttemptReply&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PrepareAttemptReply& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PrepareAttemptReply* internal_default_instance() {
+    return reinterpret_cast<const PrepareAttemptReply*>(
+               &_PrepareAttemptReply_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    6;
+
+  friend void swap(PrepareAttemptReply& a, PrepareAttemptReply& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(PrepareAttemptReply* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PrepareAttemptReply* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  PrepareAttemptReply* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<PrepareAttemptReply>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const PrepareAttemptReply& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom( const PrepareAttemptReply& from) {
+    PrepareAttemptReply::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(PrepareAttemptReply* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "wise_code_repair_proto.PrepareAttemptReply";
+  }
+  protected:
+  explicit PrepareAttemptReply(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kOkFieldNumber = 1,
+  };
+  // bool ok = 1;
+  void clear_ok();
+  bool ok() const;
+  void set_ok(bool value);
+  private:
+  bool _internal_ok() const;
+  void _internal_set_ok(bool value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:wise_code_repair_proto.PrepareAttemptReply)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    bool ok_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_wise_5fcode_5frepair_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ReadReplacementRequest final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:wise_code_repair_proto.ReadReplacementRequest) */ {
+ public:
+  inline ReadReplacementRequest() : ReadReplacementRequest(nullptr) {}
+  ~ReadReplacementRequest() override;
+  explicit PROTOBUF_CONSTEXPR ReadReplacementRequest(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  ReadReplacementRequest(const ReadReplacementRequest& from);
+  ReadReplacementRequest(ReadReplacementRequest&& from) noexcept
+    : ReadReplacementRequest() {
+    *this = ::std::move(from);
+  }
+
+  inline ReadReplacementRequest& operator=(const ReadReplacementRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ReadReplacementRequest& operator=(ReadReplacementRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const ReadReplacementRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ReadReplacementRequest* internal_default_instance() {
+    return reinterpret_cast<const ReadReplacementRequest*>(
+               &_ReadReplacementRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    7;
+
+  friend void swap(ReadReplacementRequest& a, ReadReplacementRequest& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(ReadReplacementRequest* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ReadReplacementRequest* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ReadReplacementRequest* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<ReadReplacementRequest>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const ReadReplacementRequest& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom( const ReadReplacementRequest& from) {
+    ReadReplacementRequest::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(ReadReplacementRequest* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "wise_code_repair_proto.ReadReplacementRequest";
+  }
+  protected:
+  explicit ReadReplacementRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kAttemptIdFieldNumber = 4,
+    kStripeIdFieldNumber = 1,
+    kChunkIndexFieldNumber = 2,
+    kReplacementNodeIdFieldNumber = 3,
+  };
+  // string attempt_id = 4;
+  void clear_attempt_id();
+  const std::string& attempt_id() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_attempt_id(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_attempt_id();
+  PROTOBUF_NODISCARD std::string* release_attempt_id();
+  void set_allocated_attempt_id(std::string* attempt_id);
+  private:
+  const std::string& _internal_attempt_id() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_attempt_id(const std::string& value);
+  std::string* _internal_mutable_attempt_id();
+  public:
+
+  // uint64 stripe_id = 1;
+  void clear_stripe_id();
+  uint64_t stripe_id() const;
+  void set_stripe_id(uint64_t value);
+  private:
+  uint64_t _internal_stripe_id() const;
+  void _internal_set_stripe_id(uint64_t value);
+  public:
+
+  // uint32 chunk_index = 2;
+  void clear_chunk_index();
+  uint32_t chunk_index() const;
+  void set_chunk_index(uint32_t value);
+  private:
+  uint32_t _internal_chunk_index() const;
+  void _internal_set_chunk_index(uint32_t value);
+  public:
+
+  // uint32 replacement_node_id = 3;
+  void clear_replacement_node_id();
+  uint32_t replacement_node_id() const;
+  void set_replacement_node_id(uint32_t value);
+  private:
+  uint32_t _internal_replacement_node_id() const;
+  void _internal_set_replacement_node_id(uint32_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:wise_code_repair_proto.ReadReplacementRequest)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr attempt_id_;
+    uint64_t stripe_id_;
+    uint32_t chunk_index_;
+    uint32_t replacement_node_id_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_wise_5fcode_5frepair_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ReadReplacementReply final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:wise_code_repair_proto.ReadReplacementReply) */ {
+ public:
+  inline ReadReplacementReply() : ReadReplacementReply(nullptr) {}
+  ~ReadReplacementReply() override;
+  explicit PROTOBUF_CONSTEXPR ReadReplacementReply(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  ReadReplacementReply(const ReadReplacementReply& from);
+  ReadReplacementReply(ReadReplacementReply&& from) noexcept
+    : ReadReplacementReply() {
+    *this = ::std::move(from);
+  }
+
+  inline ReadReplacementReply& operator=(const ReadReplacementReply& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ReadReplacementReply& operator=(ReadReplacementReply&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const ReadReplacementReply& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ReadReplacementReply* internal_default_instance() {
+    return reinterpret_cast<const ReadReplacementReply*>(
+               &_ReadReplacementReply_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    8;
+
+  friend void swap(ReadReplacementReply& a, ReadReplacementReply& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(ReadReplacementReply* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ReadReplacementReply* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ReadReplacementReply* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<ReadReplacementReply>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const ReadReplacementReply& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom( const ReadReplacementReply& from) {
+    ReadReplacementReply::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(ReadReplacementReply* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "wise_code_repair_proto.ReadReplacementReply";
+  }
+  protected:
+  explicit ReadReplacementReply(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kDataFieldNumber = 1,
+    kAttemptIdFieldNumber = 4,
+    kStorageReadBytesFieldNumber = 2,
+    kStorageReadSecondsFieldNumber = 3,
+  };
+  // bytes data = 1;
+  void clear_data();
+  const std::string& data() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_data(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_data();
+  PROTOBUF_NODISCARD std::string* release_data();
+  void set_allocated_data(std::string* data);
+  private:
+  const std::string& _internal_data() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_data(const std::string& value);
+  std::string* _internal_mutable_data();
+  public:
+
+  // string attempt_id = 4;
+  void clear_attempt_id();
+  const std::string& attempt_id() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_attempt_id(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_attempt_id();
+  PROTOBUF_NODISCARD std::string* release_attempt_id();
+  void set_allocated_attempt_id(std::string* attempt_id);
+  private:
+  const std::string& _internal_attempt_id() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_attempt_id(const std::string& value);
+  std::string* _internal_mutable_attempt_id();
+  public:
+
+  // uint64 storage_read_bytes = 2;
+  void clear_storage_read_bytes();
+  uint64_t storage_read_bytes() const;
+  void set_storage_read_bytes(uint64_t value);
+  private:
+  uint64_t _internal_storage_read_bytes() const;
+  void _internal_set_storage_read_bytes(uint64_t value);
+  public:
+
+  // double storage_read_seconds = 3;
+  void clear_storage_read_seconds();
+  double storage_read_seconds() const;
+  void set_storage_read_seconds(double value);
+  private:
+  double _internal_storage_read_seconds() const;
+  void _internal_set_storage_read_seconds(double value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:wise_code_repair_proto.ReadReplacementReply)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr data_;
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr attempt_id_;
+    uint64_t storage_read_bytes_;
+    double storage_read_seconds_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_wise_5fcode_5frepair_2eproto;
+};
 // ===================================================================
 
 
@@ -1827,9 +2554,413 @@ inline void WriteReplacementReply::set_allocated_attempt_id(std::string* attempt
   // @@protoc_insertion_point(field_set_allocated:wise_code_repair_proto.WriteReplacementReply.attempt_id)
 }
 
+// -------------------------------------------------------------------
+
+// PrepareAttemptRequest
+
+// uint64 stripe_id = 1;
+inline void PrepareAttemptRequest::clear_stripe_id() {
+  _impl_.stripe_id_ = uint64_t{0u};
+}
+inline uint64_t PrepareAttemptRequest::_internal_stripe_id() const {
+  return _impl_.stripe_id_;
+}
+inline uint64_t PrepareAttemptRequest::stripe_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.PrepareAttemptRequest.stripe_id)
+  return _internal_stripe_id();
+}
+inline void PrepareAttemptRequest::_internal_set_stripe_id(uint64_t value) {
+
+  _impl_.stripe_id_ = value;
+}
+inline void PrepareAttemptRequest::set_stripe_id(uint64_t value) {
+  _internal_set_stripe_id(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.PrepareAttemptRequest.stripe_id)
+}
+
+// uint32 chunk_index = 2;
+inline void PrepareAttemptRequest::clear_chunk_index() {
+  _impl_.chunk_index_ = 0u;
+}
+inline uint32_t PrepareAttemptRequest::_internal_chunk_index() const {
+  return _impl_.chunk_index_;
+}
+inline uint32_t PrepareAttemptRequest::chunk_index() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.PrepareAttemptRequest.chunk_index)
+  return _internal_chunk_index();
+}
+inline void PrepareAttemptRequest::_internal_set_chunk_index(uint32_t value) {
+
+  _impl_.chunk_index_ = value;
+}
+inline void PrepareAttemptRequest::set_chunk_index(uint32_t value) {
+  _internal_set_chunk_index(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.PrepareAttemptRequest.chunk_index)
+}
+
+// uint32 replacement_node_id = 3;
+inline void PrepareAttemptRequest::clear_replacement_node_id() {
+  _impl_.replacement_node_id_ = 0u;
+}
+inline uint32_t PrepareAttemptRequest::_internal_replacement_node_id() const {
+  return _impl_.replacement_node_id_;
+}
+inline uint32_t PrepareAttemptRequest::replacement_node_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.PrepareAttemptRequest.replacement_node_id)
+  return _internal_replacement_node_id();
+}
+inline void PrepareAttemptRequest::_internal_set_replacement_node_id(uint32_t value) {
+
+  _impl_.replacement_node_id_ = value;
+}
+inline void PrepareAttemptRequest::set_replacement_node_id(uint32_t value) {
+  _internal_set_replacement_node_id(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.PrepareAttemptRequest.replacement_node_id)
+}
+
+// string attempt_id = 4;
+inline void PrepareAttemptRequest::clear_attempt_id() {
+  _impl_.attempt_id_.ClearToEmpty();
+}
+inline const std::string& PrepareAttemptRequest::attempt_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.PrepareAttemptRequest.attempt_id)
+  return _internal_attempt_id();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void PrepareAttemptRequest::set_attempt_id(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.attempt_id_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.PrepareAttemptRequest.attempt_id)
+}
+inline std::string* PrepareAttemptRequest::mutable_attempt_id() {
+  std::string* _s = _internal_mutable_attempt_id();
+  // @@protoc_insertion_point(field_mutable:wise_code_repair_proto.PrepareAttemptRequest.attempt_id)
+  return _s;
+}
+inline const std::string& PrepareAttemptRequest::_internal_attempt_id() const {
+  return _impl_.attempt_id_.Get();
+}
+inline void PrepareAttemptRequest::_internal_set_attempt_id(const std::string& value) {
+
+  _impl_.attempt_id_.Set(value, GetArenaForAllocation());
+}
+inline std::string* PrepareAttemptRequest::_internal_mutable_attempt_id() {
+
+  return _impl_.attempt_id_.Mutable(GetArenaForAllocation());
+}
+inline std::string* PrepareAttemptRequest::release_attempt_id() {
+  // @@protoc_insertion_point(field_release:wise_code_repair_proto.PrepareAttemptRequest.attempt_id)
+  return _impl_.attempt_id_.Release();
+}
+inline void PrepareAttemptRequest::set_allocated_attempt_id(std::string* attempt_id) {
+  if (attempt_id != nullptr) {
+
+  } else {
+
+  }
+  _impl_.attempt_id_.SetAllocated(attempt_id, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.attempt_id_.IsDefault()) {
+    _impl_.attempt_id_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:wise_code_repair_proto.PrepareAttemptRequest.attempt_id)
+}
+
+// -------------------------------------------------------------------
+
+// PrepareAttemptReply
+
+// bool ok = 1;
+inline void PrepareAttemptReply::clear_ok() {
+  _impl_.ok_ = false;
+}
+inline bool PrepareAttemptReply::_internal_ok() const {
+  return _impl_.ok_;
+}
+inline bool PrepareAttemptReply::ok() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.PrepareAttemptReply.ok)
+  return _internal_ok();
+}
+inline void PrepareAttemptReply::_internal_set_ok(bool value) {
+
+  _impl_.ok_ = value;
+}
+inline void PrepareAttemptReply::set_ok(bool value) {
+  _internal_set_ok(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.PrepareAttemptReply.ok)
+}
+
+// -------------------------------------------------------------------
+
+// ReadReplacementRequest
+
+// uint64 stripe_id = 1;
+inline void ReadReplacementRequest::clear_stripe_id() {
+  _impl_.stripe_id_ = uint64_t{0u};
+}
+inline uint64_t ReadReplacementRequest::_internal_stripe_id() const {
+  return _impl_.stripe_id_;
+}
+inline uint64_t ReadReplacementRequest::stripe_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementRequest.stripe_id)
+  return _internal_stripe_id();
+}
+inline void ReadReplacementRequest::_internal_set_stripe_id(uint64_t value) {
+
+  _impl_.stripe_id_ = value;
+}
+inline void ReadReplacementRequest::set_stripe_id(uint64_t value) {
+  _internal_set_stripe_id(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementRequest.stripe_id)
+}
+
+// uint32 chunk_index = 2;
+inline void ReadReplacementRequest::clear_chunk_index() {
+  _impl_.chunk_index_ = 0u;
+}
+inline uint32_t ReadReplacementRequest::_internal_chunk_index() const {
+  return _impl_.chunk_index_;
+}
+inline uint32_t ReadReplacementRequest::chunk_index() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementRequest.chunk_index)
+  return _internal_chunk_index();
+}
+inline void ReadReplacementRequest::_internal_set_chunk_index(uint32_t value) {
+
+  _impl_.chunk_index_ = value;
+}
+inline void ReadReplacementRequest::set_chunk_index(uint32_t value) {
+  _internal_set_chunk_index(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementRequest.chunk_index)
+}
+
+// uint32 replacement_node_id = 3;
+inline void ReadReplacementRequest::clear_replacement_node_id() {
+  _impl_.replacement_node_id_ = 0u;
+}
+inline uint32_t ReadReplacementRequest::_internal_replacement_node_id() const {
+  return _impl_.replacement_node_id_;
+}
+inline uint32_t ReadReplacementRequest::replacement_node_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementRequest.replacement_node_id)
+  return _internal_replacement_node_id();
+}
+inline void ReadReplacementRequest::_internal_set_replacement_node_id(uint32_t value) {
+
+  _impl_.replacement_node_id_ = value;
+}
+inline void ReadReplacementRequest::set_replacement_node_id(uint32_t value) {
+  _internal_set_replacement_node_id(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementRequest.replacement_node_id)
+}
+
+// string attempt_id = 4;
+inline void ReadReplacementRequest::clear_attempt_id() {
+  _impl_.attempt_id_.ClearToEmpty();
+}
+inline const std::string& ReadReplacementRequest::attempt_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementRequest.attempt_id)
+  return _internal_attempt_id();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void ReadReplacementRequest::set_attempt_id(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.attempt_id_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementRequest.attempt_id)
+}
+inline std::string* ReadReplacementRequest::mutable_attempt_id() {
+  std::string* _s = _internal_mutable_attempt_id();
+  // @@protoc_insertion_point(field_mutable:wise_code_repair_proto.ReadReplacementRequest.attempt_id)
+  return _s;
+}
+inline const std::string& ReadReplacementRequest::_internal_attempt_id() const {
+  return _impl_.attempt_id_.Get();
+}
+inline void ReadReplacementRequest::_internal_set_attempt_id(const std::string& value) {
+
+  _impl_.attempt_id_.Set(value, GetArenaForAllocation());
+}
+inline std::string* ReadReplacementRequest::_internal_mutable_attempt_id() {
+
+  return _impl_.attempt_id_.Mutable(GetArenaForAllocation());
+}
+inline std::string* ReadReplacementRequest::release_attempt_id() {
+  // @@protoc_insertion_point(field_release:wise_code_repair_proto.ReadReplacementRequest.attempt_id)
+  return _impl_.attempt_id_.Release();
+}
+inline void ReadReplacementRequest::set_allocated_attempt_id(std::string* attempt_id) {
+  if (attempt_id != nullptr) {
+
+  } else {
+
+  }
+  _impl_.attempt_id_.SetAllocated(attempt_id, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.attempt_id_.IsDefault()) {
+    _impl_.attempt_id_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:wise_code_repair_proto.ReadReplacementRequest.attempt_id)
+}
+
+// -------------------------------------------------------------------
+
+// ReadReplacementReply
+
+// bytes data = 1;
+inline void ReadReplacementReply::clear_data() {
+  _impl_.data_.ClearToEmpty();
+}
+inline const std::string& ReadReplacementReply::data() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementReply.data)
+  return _internal_data();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void ReadReplacementReply::set_data(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.data_.SetBytes(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementReply.data)
+}
+inline std::string* ReadReplacementReply::mutable_data() {
+  std::string* _s = _internal_mutable_data();
+  // @@protoc_insertion_point(field_mutable:wise_code_repair_proto.ReadReplacementReply.data)
+  return _s;
+}
+inline const std::string& ReadReplacementReply::_internal_data() const {
+  return _impl_.data_.Get();
+}
+inline void ReadReplacementReply::_internal_set_data(const std::string& value) {
+
+  _impl_.data_.Set(value, GetArenaForAllocation());
+}
+inline std::string* ReadReplacementReply::_internal_mutable_data() {
+
+  return _impl_.data_.Mutable(GetArenaForAllocation());
+}
+inline std::string* ReadReplacementReply::release_data() {
+  // @@protoc_insertion_point(field_release:wise_code_repair_proto.ReadReplacementReply.data)
+  return _impl_.data_.Release();
+}
+inline void ReadReplacementReply::set_allocated_data(std::string* data) {
+  if (data != nullptr) {
+
+  } else {
+
+  }
+  _impl_.data_.SetAllocated(data, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.data_.IsDefault()) {
+    _impl_.data_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:wise_code_repair_proto.ReadReplacementReply.data)
+}
+
+// uint64 storage_read_bytes = 2;
+inline void ReadReplacementReply::clear_storage_read_bytes() {
+  _impl_.storage_read_bytes_ = uint64_t{0u};
+}
+inline uint64_t ReadReplacementReply::_internal_storage_read_bytes() const {
+  return _impl_.storage_read_bytes_;
+}
+inline uint64_t ReadReplacementReply::storage_read_bytes() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementReply.storage_read_bytes)
+  return _internal_storage_read_bytes();
+}
+inline void ReadReplacementReply::_internal_set_storage_read_bytes(uint64_t value) {
+
+  _impl_.storage_read_bytes_ = value;
+}
+inline void ReadReplacementReply::set_storage_read_bytes(uint64_t value) {
+  _internal_set_storage_read_bytes(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementReply.storage_read_bytes)
+}
+
+// double storage_read_seconds = 3;
+inline void ReadReplacementReply::clear_storage_read_seconds() {
+  _impl_.storage_read_seconds_ = 0;
+}
+inline double ReadReplacementReply::_internal_storage_read_seconds() const {
+  return _impl_.storage_read_seconds_;
+}
+inline double ReadReplacementReply::storage_read_seconds() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementReply.storage_read_seconds)
+  return _internal_storage_read_seconds();
+}
+inline void ReadReplacementReply::_internal_set_storage_read_seconds(double value) {
+
+  _impl_.storage_read_seconds_ = value;
+}
+inline void ReadReplacementReply::set_storage_read_seconds(double value) {
+  _internal_set_storage_read_seconds(value);
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementReply.storage_read_seconds)
+}
+
+// string attempt_id = 4;
+inline void ReadReplacementReply::clear_attempt_id() {
+  _impl_.attempt_id_.ClearToEmpty();
+}
+inline const std::string& ReadReplacementReply::attempt_id() const {
+  // @@protoc_insertion_point(field_get:wise_code_repair_proto.ReadReplacementReply.attempt_id)
+  return _internal_attempt_id();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void ReadReplacementReply::set_attempt_id(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.attempt_id_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:wise_code_repair_proto.ReadReplacementReply.attempt_id)
+}
+inline std::string* ReadReplacementReply::mutable_attempt_id() {
+  std::string* _s = _internal_mutable_attempt_id();
+  // @@protoc_insertion_point(field_mutable:wise_code_repair_proto.ReadReplacementReply.attempt_id)
+  return _s;
+}
+inline const std::string& ReadReplacementReply::_internal_attempt_id() const {
+  return _impl_.attempt_id_.Get();
+}
+inline void ReadReplacementReply::_internal_set_attempt_id(const std::string& value) {
+
+  _impl_.attempt_id_.Set(value, GetArenaForAllocation());
+}
+inline std::string* ReadReplacementReply::_internal_mutable_attempt_id() {
+
+  return _impl_.attempt_id_.Mutable(GetArenaForAllocation());
+}
+inline std::string* ReadReplacementReply::release_attempt_id() {
+  // @@protoc_insertion_point(field_release:wise_code_repair_proto.ReadReplacementReply.attempt_id)
+  return _impl_.attempt_id_.Release();
+}
+inline void ReadReplacementReply::set_allocated_attempt_id(std::string* attempt_id) {
+  if (attempt_id != nullptr) {
+
+  } else {
+
+  }
+  _impl_.attempt_id_.SetAllocated(attempt_id, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.attempt_id_.IsDefault()) {
+    _impl_.attempt_id_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:wise_code_repair_proto.ReadReplacementReply.attempt_id)
+}
+
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------

@@ -277,7 +277,7 @@ cmake -S project -B build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --parallel 2 --target wise_code_file_repair_benchmark
 mkdir -p /tmp/wise-code-phase2a
 ./build-release/wise_code_file_repair_benchmark \
-  --work-dir /tmp/wise-code-phase2a --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2a --chunk-bytes 16777216 --lost 0,4 \
   --warmup 2 --iterations 10 --sync-write true \
   --output /tmp/wise_code_file_repair.csv
 ```
@@ -286,14 +286,17 @@ Losses 0 and 4 represent the two repair-plan traffic classes (residues 0--3 and 
 
 CSV emits one row per loss with nearest-rank median/p95/p99 plus mean/min/max for read, bulk compute, replacement write, sync, and end-to-end time. It also reports planned and observed bytes, recovery-coefficient sparsity, and GF multiply-add work per symbol and per chunk. The total interval starts immediately before the first planned `pread` and ends after optional `fdatasync`; generation, planning, descriptor opening, replacement truncation, and correctness comparison are excluded.
 
-The cache label is `warm_page_cache_uncontrolled`: generation and repeated reads make warm-cache effects prominent, but the tool does not claim reliable cache control or implement a cold-cache mode. The former one-shot result is not suitable for comparative conclusions. The paper constrains repair payload; it does not prescribe this reference implementation's latency. Results do not establish system, network, or production performance. `--keep-files` preserves the unique run directory; otherwise success removes only that directory, while failures preserve it. See `project/docs/wise_code_baseline.md` for the exact contract.
+The default chunk size is 16 MiB; historical 4 MiB runs remain available by explicitly passing `--chunk-bytes 4194304`. The cache label is `warm_page_cache_uncontrolled`: generation and repeated reads make warm-cache effects prominent, but the tool does not claim reliable cache control or implement a cold-cache mode. The former one-shot result is not suitable for comparative conclusions. The paper constrains repair payload; it does not prescribe this reference implementation's latency. Results do not establish system, network, or production performance. `--keep-files` preserves the unique run directory; otherwise success removes only that directory, while failures preserve it. See `project/docs/wise_code_baseline.md` for the exact contract.
 
 
 ## Performance baseline phase 2B status
 
-Phase 2B adds `wise_code_rpc_repair_benchmark`, an embedded single-process helper server reached through real `127.0.0.1` gRPC sockets. One server manages the 100 `node_000` through `node_099` logical directories; these directories are logical nodes, not 100 physical machines or server processes. The coordinator sends one merged-range request to each of the 99 healthy logical helpers through a bounded client pool (`--rpc-workers`), performs the existing bulk repair, and sends one `WriteReplacement` RPC. The server only constructs numeric paths beneath its run directory, reads source chunks with exact `pread`, and writes a separate `.rpc_replacement` file without overwriting source data.
+Phase 2B adds `wise_code_rpc_repair_benchmark`, an embedded single-process helper server reached through real `127.0.0.1` gRPC sockets. It defaults to 16 MiB chunks; smaller historical 4 MiB runs remain available by explicitly passing `--chunk-bytes 4194304`. One server manages the 100 `node_000` through `node_099` logical directories; these directories are logical nodes, not 100 physical machines or server processes. The coordinator sends one merged-range request to each of the 99 healthy logical helpers through a bounded client pool (`--rpc-workers`), performs the existing bulk repair, and sends one `WriteReplacement` RPC. The server only constructs numeric paths beneath its run directory, reads source chunks with exact `pread`, and writes a separate `.rpc_replacement` file without overwriting source data.
 
-The isolated `wise_code_repair.proto` service does not alter the existing LRC RPC APIs. Read requests validate stripe zero, matching node/chunk indices in 0--99, non-empty positive ranges, overflow, file bounds, ordering, and overlap. The benchmark caps chunks at 32 MiB and configures 64 MiB gRPC send/receive limits so the default 4 MiB write request and helper replies exceed neither endpoint limit. Every RPC has a 60-second deadline. After each warmup or measured repair, a full comparison of source and server-written replacement runs outside timing.
+Bulk GF(2^16) recovery defaults to `--compute-kernel simd --compute-workers 16`. The default SIMD kernel uses runtime-dispatched AVX2 nibble split tables and 64 KiB destination tiling for GF(2^16) polynomial `0x1100B` (reduction `0x100B`); `--compute-kernel simd-shift` retains the AVX2 Russian-peasant implementation for comparison, and both fall back to the optimized kernel on unsupported CPUs. CSV reports requested and effective kernels while retaining `compute_kernel` as the effective value. The optimized kernel materializes and validates each planned helper view once, uses constructor-precomputed nonzero coefficients organized by output, and assigns disjoint output subchunks to at most 16 threads for subchunks of at least 64 KiB. `--compute-workers 1` keeps the optimized output-major ordering without parallelism; `--compute-kernel scalar` selects the auditable input-major reference implementation. Phase 2A, 2B, and 2C expose the same options and report `compute_kernel,compute_kernel_requested,compute_kernel_effective,compute_workers` in CSV; `compute_kernel` remains the effective value for compatibility. Recovery timing includes helper-view materialization, output allocation, and GF multiply-add work; coefficient/plan/inverse construction remains outside the timed recovery call. The implementation deliberately does not use the project GF(2^8) AVX2 encoder or GF-complete's native-endian GF(2^16) region API, because neither directly matches this big-endian byte layout without additional conversion and validation.
+
+
+The isolated `wise_code_repair.proto` service does not alter the existing LRC RPC APIs. Read requests validate stripe zero, matching node/chunk indices in 0--99, non-empty positive ranges, overflow, file bounds, ordering, and overlap. The benchmark caps chunks at 32 MiB and configures 64 MiB gRPC send/receive limits so the default 16 MiB write request and helper replies exceed neither endpoint limit. Every RPC has a 60-second deadline. After each warmup or measured repair, a full comparison of source and server-written replacement runs outside timing.
 
 Build and run representative unsynchronized and synchronized cases:
 
@@ -302,16 +305,18 @@ cmake -S project -B build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --parallel 2 --target wise_code_rpc_repair_benchmark
 mkdir -p /tmp/wise-code-phase2b
 ./build-release/wise_code_rpc_repair_benchmark \
-  --work-dir /tmp/wise-code-phase2b --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2b --chunk-bytes 16777216 --lost 0,4 \
   --warmup 1 --iterations 3 --rpc-workers 16 --sync-write false \
   --output /tmp/wise_code_rpc_false.csv
 ./build-release/wise_code_rpc_repair_benchmark \
-  --work-dir /tmp/wise-code-phase2b --chunk-bytes 4194304 --lost 0,4 \
+  --work-dir /tmp/wise-code-phase2b --chunk-bytes 16777216 --lost 0,4 \
   --warmup 1 --iterations 3 --rpc-workers 16 --sync-write true \
   --output /tmp/wise_code_rpc_true.csv
 ```
 
 The measured scope begins immediately before helper dispatch and ends when the replacement write RPC returns. Dataset generation, server startup, channel readiness, artifact loading, planning, request construction, and full-file comparison are excluded. `dispatch_to_gather_wall_seconds` is elapsed coordinator wall time. `aggregate_server_read_seconds` is the sum of 99 independently measured server read durations and must not be added directly to wall time; `max_server_read_seconds` is also reported. Protobuf request/reply byte fields are `ByteSizeLong()` serialized message sizes, not TCP or HTTP/2 wire bytes. `read_reply_payload_bytes` and `write_payload_bytes` separately identify application payload.
+
+The independent aggregate read and write application-payload pacers default to `2097152` kbit/s. Using Linux `tc` decimal-kbit units, that is 2,097,152,000 bit/s = 262,144,000 B/s, approximately 2.097 Gb/s (250 MiB/s): the repository HLRC "2 Gb/s" tier, not exactly 2.000 Gb/s. The pacers run inside the measured gather/write/total intervals, and `0` selects unlimited. This is loopback application-layer pacing, not `tc` or real-network emulation.
 
 This baseline does not include placement, whole-node discovery, failure detection, multi-physical-node transport, or a production coordinator. Page-cache state remains uncontrolled (`warm_page_cache_uncontrolled`). The 99 logical helper RPCs are concurrent only up to `rpc_workers`; `client_max_in_flight_observed` reports the coordinator-side active-call peak, while `server_max_concurrent_reads_observed` records actual overlapping validated read handlers. Each worker owns an independent synchronous stub over the shared channel.
 
@@ -319,12 +324,17 @@ This baseline does not include placement, whole-node discovery, failure detectio
 
 Phase 2B.1 rejects reads from the failed logical node before storage access, suppresses replacement writes after any helper error or deadline, removes stale outputs at attempt start, and publishes successful writes by atomic rename. Test-only read failure/delay flags and `--rpc-deadline-ms` exercise these guarantees.
 
-Phase 2C adds `wise_code_node_repair_benchmark`, a two-stripe placement-driven logical-node repair over the existing single-process embedded loopback gRPC model. Node 7 owns stripe 0 chunk 0 and stripe 1 chunk 4; successful repairs move them independently to nodes 100 and 101 only after full verification. This is a logical-node benchmark, not a physical cluster. The measured scope starts at placement lookup and ends at the final per-stripe commit or failure result. A retry-free 4 MiB run reads 279969792 bytes and writes 8388608 bytes. The summary distinguishes attempted and successful helper RPCs, planned and actually attempted request serialization bytes, attempted and successful writes, received versus committed logical payload, actual server-reported storage bytes, and placement lookup time. Helper dispatch is fail-fast: an error stops workers from taking new requests while already in-flight RPCs finish. Placement records remain `HEALTHY`; failed-node availability is a separate service view. Placement CSV export occurs after the measured interval.
+Phase 2C adds `wise_code_node_repair_benchmark`, a two-stripe placement-driven logical-node repair over the existing single-process embedded loopback gRPC model. Node 7 owns stripe 0 chunk 0 and stripe 1 chunk 4; successful repairs move them independently to nodes 100 and 101 only after full verification. This is a logical-node benchmark, not a physical cluster. The measured scope starts at placement lookup and ends at the final per-stripe commit or failure result. A retry-free default 16 MiB run reads 1119879168 bytes (1068 MiB) and writes 33554432 bytes (32 MiB). The summary distinguishes attempted and successful helper RPCs, planned and actually attempted request serialization bytes, attempted and successful writes, received versus committed logical payload, actual server-reported storage bytes, and placement lookup time. Helper dispatch is fail-fast: an error stops workers from taking new requests while already in-flight RPCs finish. Placement records remain `HEALTHY`; failed-node availability is a separate service view. Placement CSV export occurs after the measured interval.
 
 ```sh
 cmake --build build-release --parallel 2 --target wise_code_node_repair_benchmark
 mkdir -p /tmp/wise-code-phase2c
 ./build-release/wise_code_node_repair_benchmark --work-dir /tmp/wise-code-phase2c \
-  --chunk-bytes 4194304 --failed-node 7 --replacement-nodes 100,101 \
+  --chunk-bytes 16777216 --failed-node 7 --replacement-nodes 100,101 \
   --rpc-workers 16 --sync-write false --output -
 ```
+
+
+### WiseCode Phase 3A
+
+The `project` build now provides `wise_code_helper_server`, `wise_code_multiprocess_dataset`, and `wise_code_repair_coordinator` for a single-host, multi-process repair path. See `project/docs/wise_code_baseline.md` for the placement schema, process boundary, RPC verification/commit rules, and demo command.

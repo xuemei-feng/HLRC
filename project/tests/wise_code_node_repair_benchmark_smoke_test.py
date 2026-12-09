@@ -11,8 +11,8 @@ def require(value, message):
 
 def invoke(executable, artifact, root, extra=()):
     command = [str(executable), "--artifact", str(artifact), "--work-dir", str(root),
-               "--chunk-bytes", "512", "--rpc-workers", "4", "--keep-files",
-               "--output", "-", *extra]
+               "--chunk-bytes", "512", "--rpc-workers", "4", "--compute-kernel", "optimized", "--compute-workers", "4", "--keep-files",
+               "--output", "-", "--read-bandwidth-kbit", "0", "--write-bandwidth-kbit", "0", *extra]
     return subprocess.run(command, text=True, capture_output=True, timeout=60)
 
 def catalog(path):
@@ -36,6 +36,10 @@ def main():
         for key, value in expected.items():
             require(int(row[key]) == value, f"{key}: {row[key]}")
         require(float(row["placement_lookup_seconds"]) >= 0, "invalid lookup time")
+        require(row["compute_kernel"] == "optimized" and row["compute_kernel_requested"] == "optimized" and row["compute_kernel_effective"] == "optimized" and int(row["compute_workers"]) == 4, "compute metadata")
+        require(int(row["read_bandwidth_kbit"]) == 0 and int(row["read_bandwidth_bytes_per_second"]) == 0, "read rate")
+        require(int(row["write_bandwidth_kbit"]) == 0 and int(row["write_bandwidth_bytes_per_second"]) == 0, "write rate")
+        require(float(row["theoretical_read_pacing_seconds"]) == 0.0 and float(row["theoretical_write_pacing_seconds"]) == 0.0, "pacing")
         require(int(row["planned_request_serialized_bytes"]) == int(row["attempted_request_serialized_bytes"]), "success request byte accounting")
         records = catalog(pathlib.Path(row["placement_report"]))
         require((int(records[(0, 0)]["node_id"]), int(records[(0, 0)]["version"])) == (100, 2), "stripe0 commit")
@@ -44,6 +48,10 @@ def main():
             source = pathlib.Path(row["run_directory"]) / f"node_007/stripe_{stripe:06d}_chunk_{chunk:03d}.bin"
             replacement = pathlib.Path(row["run_directory"]) / f"node_{node:03d}/stripe_{stripe:06d}_chunk_{chunk:03d}.bin.rpc_replacement"
             require(source.read_bytes() == replacement.read_bytes(), "replacement mismatch")
+
+        for arguments in (("--compute-kernel", "bad"), ("--compute-workers", "0")):
+            invalid = invoke(executable, artifact, root, arguments)
+            require(invalid.returncode != 0, f"invalid compute CLI succeeded: {arguments}")
 
         partial = invoke(executable, artifact, root, ("--inject-failure-stripe", "1"))
         require(partial.returncode != 0, "partial failure succeeded")
