@@ -174,7 +174,9 @@ foreach (_target
             ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_planner.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_double_block_plan.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_coordinator_executor.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_double_block_coordinator_executor.cpp
             #${_target}.cpp
             )
     target_link_libraries(${_target}
@@ -230,6 +232,12 @@ add_test(NAME coordinator_full_node_repairboost_verify
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/coordinator_full_node_repairboost_verify.py
             ${CMAKE_CURRENT_SOURCE_DIR}/src/coordinator.cpp)
 set_tests_properties(coordinator_full_node_repairboost_verify PROPERTIES TIMEOUT 30)
+
+add_test(NAME coordinator_custom_double_ppr_verify
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/coordinator_custom_double_ppr_verify.py
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/coordinator.cpp)
+set_tests_properties(coordinator_custom_double_ppr_verify PROPERTIES TIMEOUT 30)
 
 add_test(NAME repair_concurrency_config_verify
     COMMAND ${Python3_EXECUTABLE}
@@ -1765,6 +1773,48 @@ target_link_libraries(ppr_executor_integration ${_REFLECTION} ${_GRPC_GRPCPP} ${
 add_test(NAME ppr_executor_integration COMMAND ppr_executor_integration)
 set_tests_properties(ppr_executor_integration PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
 add_executable(ppr_coordinator_executor_test tests/ppr_coordinator_executor_test.cpp src/ppr_coordinator_executor.cpp src/ppr_planner.cpp)
+add_executable(ppr_double_block_coordinator_executor_test tests/ppr_double_block_coordinator_executor_test.cpp src/ppr_double_block_coordinator_executor.cpp src/ppr_coordinator_executor.cpp src/ppr_double_block_plan.cpp src/ppr_planner.cpp src/encoder.cpp src/encoder_layout.cpp src/recovery_strategy.cpp ${ASM_SOURCES})
+target_include_directories(ppr_double_block_coordinator_executor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ppr_double_block_coordinator_executor_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_double_block_coordinator_executor_test COMMAND ppr_double_block_coordinator_executor_test)
 target_include_directories(ppr_coordinator_executor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ppr_coordinator_executor_test -lpthread)
 add_test(NAME ppr_coordinator_executor_test COMMAND ppr_coordinator_executor_test)
+
+# Pure in-memory double-block PPR equation planning and evaluation.
+add_executable(ppr_double_block_plan_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_double_block_plan_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_double_block_plan.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES})
+target_include_directories(ppr_double_block_plan_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ppr_double_block_plan_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_double_block_plan_test COMMAND ppr_double_block_plan_test)
+set_tests_properties(ppr_double_block_plan_test PROPERTIES TIMEOUT 60)
+
+add_executable(ppr_double_block_executor_integration
+    ${cn_proto_srcs} ${cn_grpc_srcs} ${pn_proto_srcs} ${pn_grpc_srcs}
+    ${dn_proto_srcs} ${dn_grpc_srcs} ${ASM_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_double_block_executor_integration.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp)
+target_include_directories(ppr_double_block_executor_integration PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ppr_double_block_executor_integration
+    ${_REFLECTION} ${_GRPC_GRPCPP} ${_PROTOBUF_LIBPROTOBUF}
+    -lpthread -lJerasure -lgf_complete)
+add_test(NAME ppr_double_block_executor_integration
+    COMMAND ppr_double_block_executor_integration)
+set_tests_properties(ppr_double_block_executor_integration PROPERTIES TIMEOUT 30)
+

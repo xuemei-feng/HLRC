@@ -154,14 +154,14 @@ int main() {
     auto good = EncodePprPartialHeader(invalid, 1, PprPayloadChecksum(payload.data(), 1));
     auto bad_magic = good; bad_magic[0] ^= 1;
     require(!raw_send(base, bad_magic, {'p'}), "bad magic accepted");
-    auto bad_version = good; bad_version[5] = 2;
+    auto bad_version = good; bad_version[5] = 3;
     require(!raw_send(base, bad_version, {'p'}), "bad version accepted");
     auto bad_type = good; bad_type[7] = 2;
     require(!raw_send(base, bad_type, {'p'}), "bad type accepted");
     auto bad_length = good;
-    bad_length[44] = 0x04; bad_length[45] = 0; bad_length[46] = 0; bad_length[47] = 1;
+    bad_length[56] = 0x04; bad_length[57] = 0; bad_length[58] = 0; bad_length[59] = 1;
     require(!raw_send(base, bad_length, {}), "oversized length accepted");
-    auto bad_checksum = good; bad_checksum[51] ^= 1;
+    auto bad_checksum = good; bad_checksum[63] ^= 1;
     require(!raw_send(base, bad_checksum, {'p'}), "bad checksum accepted");
 
     std::filesystem::remove_all(directory);

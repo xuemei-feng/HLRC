@@ -384,6 +384,18 @@ enum PprControlOperation {
   FINALIZE = 4;
   ABORT = 5;
   CLEAR = 6;
+  PREPARE_DOUBLE_LEAF = 7;
+  FORWARD_DOUBLE = 8;
+  REDUCE_DOUBLE = 9;
+  FINALIZE_DOUBLE = 10;
+}
+
+message PprDoubleFinalizeTarget {
+  int32 failed_block_id = 1;
+  string failed_block_key = 2;
+  int32 owner_node_id = 3;
+  string owner_ip = 4;
+  int32 owner_port = 5;
 }
 
 message PprControlRequest {
@@ -411,6 +423,9 @@ message PprControlRequest {
   int32 destination_node_id = 22;
   string owner_ip = 23;
   int32 owner_port = 24;
+  repeated uint32 coefficients = 25;
+  uint64 logical_block_size = 26;
+  repeated PprDoubleFinalizeTarget targets = 27;
 }
 
 message PprControlReply {

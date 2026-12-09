@@ -304,7 +304,15 @@ namespace ECProject
                                        const PprPartialMetadata &metadata,
                                        const std::vector<uint8_t> &payload)
   {
-    if (payload.size() > kPprMaxPayloadSize) return false;
+    PprPartialMetadata normalized = metadata;
+    if (normalized.kind == PprPartialKind::SingleBlock &&
+        normalized.logical_block_size == 0)
+      normalized.logical_block_size = payload.size();
+    if (payload.size() > kPprMaxPayloadSize ||
+        !ValidatePprPartialShape(normalized.kind,
+                                 normalized.logical_block_size,
+                                 payload.size()))
+      return false;
     try
     {
       asio::io_context context;
@@ -318,7 +326,7 @@ namespace ECProject
           static_cast<uint32_t>(dispatch_key.size()), 0, -1};
       const uint32_t checksum = PprPayloadChecksum(payload.data(), payload.size());
       const auto encoded = EncodePprPartialHeader(
-          metadata, static_cast<uint32_t>(payload.size()), checksum);
+          normalized, static_cast<uint32_t>(payload.size()), checksum);
       write_all(socket, &dispatch, sizeof(dispatch));
       write_all(socket, dispatch_key.data(), dispatch_key.size());
       write_all(socket, encoded.data(), encoded.size());
@@ -388,6 +396,13 @@ namespace ECProject
         else
           ++it;
       }
+      for (auto it = m_ppr_double_write_state.begin();
+           it != m_ppr_double_write_state.end();) {
+        if (it->first.session_id == session_id && it->first.task_id == task_id)
+          it = m_ppr_double_write_state.erase(it);
+        else
+          ++it;
+      }
     }
     m_ppr_inbox_cv.notify_all();
   }
@@ -410,6 +425,13 @@ namespace ECProject
       for (auto it = m_ppr_working.begin(); it != m_ppr_working.end();) {
         if (it->first.session_id == session_id && it->first.task_id == task_id)
           it = m_ppr_working.erase(it);
+        else
+          ++it;
+      }
+      for (auto it = m_ppr_double_write_state.begin();
+           it != m_ppr_double_write_state.end();) {
+        if (it->first.session_id == session_id && it->first.task_id == task_id)
+          it = m_ppr_double_write_state.erase(it);
         else
           ++it;
       }
@@ -498,6 +520,68 @@ namespace ECProject
                                q->owner_ip(), q->owner_port()});
       break;
     }
+    case proxy_proto::PREPARE_DOUBLE_LEAF: {
+      PprPartialKey o;
+      if (!key(q->output_partial_id(), o) || q->coefficients_size() != 2 ||
+          q->coefficients(0) > 255 || q->coefficients(1) > 255)
+        return bad("double leaf requires exactly two byte coefficients");
+      ok = PrepareDoubleBlockPprLeaf(
+          {o, q->stripe_id(), q->logical_block_size(), q->source_node_id(),
+           q->source_block_id(), q->source_key(),
+           {static_cast<uint8_t>(q->coefficients(0)),
+            static_cast<uint8_t>(q->coefficients(1))}});
+      break;
+    }
+    case proxy_proto::FORWARD_DOUBLE: {
+      PprPartialKey i;
+      if (!key(q->input_partial_id(), i) ||
+          q->round() > std::numeric_limits<uint32_t>::max())
+        return bad("invalid double forward partial or round");
+      ok = ForwardDoubleBlockPprPartial(
+          {i, q->stripe_id(), static_cast<uint32_t>(q->round()),
+           q->logical_block_size(), q->sender_node_id(), q->receiver_node_id(),
+           q->receiver_ip(), q->receiver_port()});
+      break;
+    }
+    case proxy_proto::REDUCE_DOUBLE: {
+      PprPartialKey i, o, l;
+      if (!key(q->input_partial_id(), i) || !key(q->output_partial_id(), o) ||
+          q->round() > std::numeric_limits<uint32_t>::max() ||
+          !q->timeout_ms() || q->timeout_ms() > max_timeout_ms ||
+          (q->has_local_partial() && !key(q->local_partial_id(), l)))
+        return bad("invalid double reduce partial, round, or timeout");
+      DoubleBlockPprReduceRequest request{
+          i, std::nullopt, o, q->stripe_id(),
+          static_cast<uint32_t>(q->round()), q->logical_block_size(),
+          q->sender_node_id(), q->receiver_node_id(),
+          std::chrono::milliseconds(q->timeout_ms())};
+      if (q->has_local_partial()) request.local_input = l;
+      const auto result = ReduceDoubleBlockPprPartial(request);
+      const char *text = result == PprWaitResult::Received  ? "received"
+                         : result == PprWaitResult::Timeout ? "timeout"
+                         : result == PprWaitResult::Aborted ? "aborted"
+                                                            : "shutdown";
+      r->set_wait_result(text);
+      ok = result == PprWaitResult::Received;
+      break;
+    }
+    case proxy_proto::FINALIZE_DOUBLE: {
+      PprPartialKey i;
+      if (!key(q->input_partial_id(), i) || q->targets_size() != 2)
+        return bad("double finalize requires exactly two targets");
+      DoubleBlockPprFinalizeRequest request;
+      request.input = i;
+      request.logical_block_size = q->logical_block_size();
+      request.destination_node_id = q->destination_node_id();
+      for (int target_index = 0; target_index < 2; ++target_index) {
+        const auto &target = q->targets(target_index);
+        request.targets[target_index] = {
+            target.failed_block_id(), target.failed_block_key(),
+            target.owner_node_id(), target.owner_ip(), target.owner_port()};
+      }
+      ok = FinalizeDoubleBlockPprPartial(request);
+      break;
+    }
     case proxy_proto::ABORT:
       AbortPprTask(q->session_id(), q->task_id());
       ok = true;
@@ -553,7 +637,9 @@ namespace ECProject
       m_ppr_busy.erase(request.output);
       if (computed && m_ppr_working_aborted.count(task) == 0 &&
           m_ppr_generated.count(request.output) == 0) {
-        m_ppr_working.emplace(request.output, std::move(output));
+        m_ppr_working.emplace(request.output,
+                              SingleBlockWorkingPartial{request.block_size,
+                                                        std::move(output)});
         m_ppr_generated.insert(request.output);
         committed = true;
       }
@@ -576,15 +662,18 @@ namespace ECProject
       std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
       auto found = m_ppr_working.find(request.input);
       if (m_ppr_working_aborted.count(task) != 0 || found == m_ppr_working.end() ||
-          found->second.size() != request.block_size ||
+          !std::holds_alternative<SingleBlockWorkingPartial>(found->second) ||
+          std::get<SingleBlockWorkingPartial>(found->second).logical_block_size !=
+              request.block_size ||
           m_ppr_busy.count(request.input) != 0)
         return false;
       m_ppr_busy.insert(request.input);
-      payload = found->second;
+      payload = std::get<SingleBlockWorkingPartial>(found->second).payload;
     }
     const PprPartialMetadata metadata{
         request.input.session_id, request.input.task_id, request.stripe_id,
-        request.round, request.input.partial_id, request.sender_node_id};
+        request.round, request.input.partial_id, request.sender_node_id,
+        PprPartialKind::SingleBlock, request.block_size};
     const bool sent = SendPprPartial(request.receiver_ip, request.receiver_port,
                                     metadata, payload);
     {
@@ -619,10 +708,13 @@ namespace ECProject
         return PprWaitResult::Aborted;
       if (request.local_input) {
         auto found = m_ppr_working.find(*request.local_input);
-        if (found == m_ppr_working.end() || found->second.size() != request.block_size ||
+        if (found == m_ppr_working.end() ||
+            !std::holds_alternative<SingleBlockWorkingPartial>(found->second) ||
+            std::get<SingleBlockWorkingPartial>(found->second)
+                    .logical_block_size != request.block_size ||
             m_ppr_busy.count(*request.local_input) != 0)
           return PprWaitResult::Aborted;
-        local = found->second;
+        local = std::get<SingleBlockWorkingPartial>(found->second).payload;
         m_ppr_busy.insert(*request.local_input);
       }
       m_ppr_busy.insert(request.output);
@@ -638,6 +730,8 @@ namespace ECProject
         incoming.metadata.stripe_id == request.stripe_id &&
         incoming.metadata.round == request.round &&
         incoming.metadata.sender_node_id == request.sender_node_id &&
+        incoming.metadata.kind == PprPartialKind::SingleBlock &&
+        incoming.metadata.logical_block_size == request.block_size &&
         incoming.payload.size() == request.block_size;
     std::vector<uint8_t> output;
     if (valid)
@@ -651,7 +745,9 @@ namespace ECProject
       if (valid && m_ppr_working_aborted.count(task) == 0 &&
           m_ppr_generated.count(request.output) == 0) {
         if (request.local_input) m_ppr_working.erase(*request.local_input);
-        m_ppr_working.emplace(request.output, std::move(output));
+        m_ppr_working.emplace(request.output,
+                              SingleBlockWorkingPartial{request.block_size,
+                                                        std::move(output)});
         m_ppr_generated.insert(request.output);
         committed = true;
       }
@@ -676,11 +772,13 @@ namespace ECProject
       std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
       auto found = m_ppr_working.find(request.input);
       if (m_ppr_working_aborted.count(task) != 0 || found == m_ppr_working.end() ||
-          found->second.size() != request.block_size ||
+          !std::holds_alternative<SingleBlockWorkingPartial>(found->second) ||
+          std::get<SingleBlockWorkingPartial>(found->second).logical_block_size !=
+              request.block_size ||
           m_ppr_busy.count(request.input) != 0)
         return false;
       m_ppr_busy.insert(request.input);
-      payload = found->second;
+      payload = std::get<SingleBlockWorkingPartial>(found->second).payload;
     }
     const bool written = RecoveryToDatanode(
         request.failed_block_key.c_str(), request.failed_block_id,
@@ -692,6 +790,232 @@ namespace ECProject
       if (written) m_ppr_working.erase(request.input);
     }
     return written;
+  }
+
+  bool ProxyImpl::PrepareDoubleBlockPprLeaf(
+      const DoubleBlockPprLeafRequest &request) {
+    if (request.output.session_id == 0 || request.output.task_id == 0 ||
+        request.output.partial_id == 0 || request.stripe_id == 0 ||
+        request.logical_block_size == 0 ||
+        request.logical_block_size > kPprMaxPayloadSize / 2 ||
+        request.source_node_id != m_self_node_id || request.source_block_id < 0 ||
+        request.source_key.empty() ||
+        (request.coefficients[0] == 0 && request.coefficients[1] == 0) ||
+        !m_sys_config ||
+        request.logical_block_size !=
+            static_cast<uint64_t>(m_sys_config->BlockSize))
+      return false;
+    const PprTaskKey task{request.output.session_id, request.output.task_id};
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
+      if (m_ppr_shutdown || m_aborted_ppr_tasks.count(task) != 0) return false;
+    }
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          m_ppr_generated.count(request.output) != 0 ||
+          m_ppr_busy.count(request.output) != 0)
+        return false;
+      m_ppr_busy.insert(request.output);
+    }
+    std::vector<uint8_t> source(request.logical_block_size);
+    const auto local = paired_datanode_endpoint();
+    const bool read = GetFromDatanode(
+        request.source_key, reinterpret_cast<char *>(source.data()),
+        source.size(), local.first.c_str(), local.second);
+    std::vector<uint8_t> output;
+    const bool computed =
+        read && PprGfMultiplyTwoOutputs(source, request.coefficients, output);
+    bool committed = false;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.output);
+      if (computed && m_ppr_working_aborted.count(task) == 0 &&
+          m_ppr_generated.count(request.output) == 0) {
+        m_ppr_working.emplace(
+            request.output,
+            DoubleBlockWorkingPartial{request.logical_block_size,
+                                      std::move(output)});
+        m_ppr_generated.insert(request.output);
+        committed = true;
+      }
+    }
+    return committed;
+  }
+
+  bool ProxyImpl::ForwardDoubleBlockPprPartial(
+      const DoubleBlockPprForwardRequest &request) {
+    if (request.input.session_id == 0 || request.input.task_id == 0 ||
+        request.input.partial_id == 0 || request.stripe_id == 0 ||
+        request.logical_block_size == 0 ||
+        request.logical_block_size > kPprMaxPayloadSize / 2 ||
+        request.sender_node_id != m_self_node_id || request.receiver_node_id < 0 ||
+        request.receiver_node_id == m_self_node_id || request.receiver_ip.empty() ||
+        request.receiver_port <= 0)
+      return false;
+    const PprTaskKey task{request.input.session_id, request.input.task_id};
+    std::vector<uint8_t> payload;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      auto found = m_ppr_working.find(request.input);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          found == m_ppr_working.end() ||
+          !std::holds_alternative<DoubleBlockWorkingPartial>(found->second) ||
+          std::get<DoubleBlockWorkingPartial>(found->second).logical_block_size !=
+              request.logical_block_size ||
+          m_ppr_busy.count(request.input) != 0)
+        return false;
+      m_ppr_busy.insert(request.input);
+      payload = std::get<DoubleBlockWorkingPartial>(found->second).payload;
+    }
+    const PprPartialMetadata metadata{
+        request.input.session_id, request.input.task_id, request.stripe_id,
+        request.round, request.input.partial_id, request.sender_node_id,
+        PprPartialKind::DoubleBlockShared, request.logical_block_size};
+    const bool sent = SendPprPartial(request.receiver_ip, request.receiver_port,
+                                    metadata, payload);
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.input);
+      if (sent) m_ppr_working.erase(request.input);
+    }
+    return sent;
+  }
+
+  PprWaitResult ProxyImpl::ReduceDoubleBlockPprPartial(
+      const DoubleBlockPprReduceRequest &request) {
+    if (request.incoming.session_id == 0 || request.incoming.task_id == 0 ||
+        request.incoming.partial_id == 0 || request.output.partial_id == 0 ||
+        request.incoming.session_id != request.output.session_id ||
+        request.incoming.task_id != request.output.task_id ||
+        (request.local_input &&
+         (request.local_input->session_id != request.output.session_id ||
+          request.local_input->task_id != request.output.task_id)) ||
+        request.stripe_id == 0 || request.logical_block_size == 0 ||
+        request.logical_block_size > kPprMaxPayloadSize / 2 ||
+        request.sender_node_id < 0 || request.sender_node_id == m_self_node_id ||
+        request.receiver_node_id != m_self_node_id || request.timeout.count() < 0)
+      return PprWaitResult::Aborted;
+    const PprTaskKey task{request.output.session_id, request.output.task_id};
+    std::vector<uint8_t> local;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          m_ppr_generated.count(request.output) != 0 ||
+          m_ppr_busy.count(request.output) != 0)
+        return PprWaitResult::Aborted;
+      if (request.local_input) {
+        auto found = m_ppr_working.find(*request.local_input);
+        if (found == m_ppr_working.end() ||
+            !std::holds_alternative<DoubleBlockWorkingPartial>(found->second) ||
+            std::get<DoubleBlockWorkingPartial>(found->second)
+                    .logical_block_size != request.logical_block_size ||
+            m_ppr_busy.count(*request.local_input) != 0)
+          return PprWaitResult::Aborted;
+        local = std::get<DoubleBlockWorkingPartial>(found->second).payload;
+        m_ppr_busy.insert(*request.local_input);
+      }
+      m_ppr_busy.insert(request.output);
+    }
+    PprPartial incoming;
+    const PprWaitResult waited =
+        WaitPprPartial(request.incoming, request.timeout, incoming);
+    const uint64_t payload_size = request.logical_block_size * 2;
+    bool valid =
+        waited == PprWaitResult::Received &&
+        incoming.metadata.session_id == request.incoming.session_id &&
+        incoming.metadata.task_id == request.incoming.task_id &&
+        incoming.metadata.partial_id == request.incoming.partial_id &&
+        incoming.metadata.stripe_id == request.stripe_id &&
+        incoming.metadata.round == request.round &&
+        incoming.metadata.sender_node_id == request.sender_node_id &&
+        incoming.metadata.kind == PprPartialKind::DoubleBlockShared &&
+        incoming.metadata.logical_block_size == request.logical_block_size &&
+        incoming.payload.size() == payload_size;
+    std::vector<uint8_t> output;
+    if (valid)
+      valid = request.local_input ? PprXor(incoming.payload, local, output)
+                                  : (output = std::move(incoming.payload), true);
+    bool committed = false;
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.output);
+      if (request.local_input) m_ppr_busy.erase(*request.local_input);
+      if (valid && m_ppr_working_aborted.count(task) == 0 &&
+          m_ppr_generated.count(request.output) == 0) {
+        if (request.local_input) m_ppr_working.erase(*request.local_input);
+        m_ppr_working.emplace(
+            request.output,
+            DoubleBlockWorkingPartial{request.logical_block_size,
+                                      std::move(output)});
+        m_ppr_generated.insert(request.output);
+        committed = true;
+      }
+    }
+    if (committed) return PprWaitResult::Received;
+    return waited == PprWaitResult::Received ? PprWaitResult::Aborted : waited;
+  }
+
+  bool ProxyImpl::FinalizeDoubleBlockPprPartial(
+      const DoubleBlockPprFinalizeRequest &request) {
+    const auto &first = request.targets[0];
+    const auto &second = request.targets[1];
+    if (request.input.session_id == 0 || request.input.task_id == 0 ||
+        request.input.partial_id == 0 || request.logical_block_size == 0 ||
+        request.logical_block_size > kPprMaxPayloadSize / 2 ||
+        request.destination_node_id != m_self_node_id || !m_sys_config ||
+        request.logical_block_size !=
+            static_cast<uint64_t>(m_sys_config->BlockSize) ||
+        first.failed_block_id < 0 || second.failed_block_id < 0 ||
+        first.failed_block_id == second.failed_block_id ||
+        first.owner_node_id < 0 || second.owner_node_id < 0 ||
+        first.owner_node_id == second.owner_node_id ||
+        first.failed_block_key.empty() || second.failed_block_key.empty() ||
+        first.owner_ip.empty() || second.owner_ip.empty() ||
+        first.owner_port <= 0 || second.owner_port <= 0)
+      return false;
+    const PprTaskKey task{request.input.session_id, request.input.task_id};
+    std::vector<uint8_t> payload;
+    std::array<bool, 2> completed{};
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      auto found = m_ppr_working.find(request.input);
+      if (m_ppr_working_aborted.count(task) != 0 ||
+          found == m_ppr_working.end() ||
+          !std::holds_alternative<DoubleBlockWorkingPartial>(found->second) ||
+          std::get<DoubleBlockWorkingPartial>(found->second).logical_block_size !=
+              request.logical_block_size ||
+          m_ppr_busy.count(request.input) != 0)
+        return false;
+      m_ppr_busy.insert(request.input);
+      payload = std::get<DoubleBlockWorkingPartial>(found->second).payload;
+      completed = m_ppr_double_write_state[request.input];
+    }
+    for (size_t target_index = 0; target_index < request.targets.size();
+         ++target_index) {
+      if (completed[target_index]) continue;
+      const auto &target = request.targets[target_index];
+      const bool written = RecoveryToDatanode(
+          target.failed_block_key.c_str(), target.failed_block_id,
+          reinterpret_cast<const char *>(payload.data() +
+                                         target_index * request.logical_block_size),
+          target.owner_ip.c_str(), target.owner_port);
+      if (!written) break;
+      completed[target_index] = true;
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      if (m_ppr_working_aborted.count(task) == 0)
+        m_ppr_double_write_state[request.input] = completed;
+    }
+    const bool all_written = completed[0] && completed[1];
+    {
+      std::lock_guard<std::mutex> lock(m_ppr_working_mutex);
+      m_ppr_busy.erase(request.input);
+      if (all_written) {
+        m_ppr_working.erase(request.input);
+        m_ppr_double_write_state.erase(request.input);
+      }
+    }
+    return all_written;
   }
 
   bool ProxyImpl::HasPprWorkingPartialForTest(const PprPartialKey &key)

@@ -2416,6 +2416,132 @@ grpc::Status CoordinatorImpl::customDoubleRecovery(
     return finish(grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
                                "repair task list is empty"));
 
+  size_t requested_failure_count = 0;
+  bool independent_shape = request->tasks_size() == 2;
+  bool shared_shape = request->tasks_size() == 1;
+  for (const auto &task : request->tasks()) {
+    requested_failure_count +=
+        static_cast<size_t>(task.failed_block_ids_size());
+    independent_shape = independent_shape &&
+                        task.failed_block_ids_size() == 1 &&
+                        task.source_block_ids_size() > 0;
+    shared_shape = shared_shape && task.failed_block_ids_size() == 2 &&
+                   task.source_block_ids_size() > 0;
+  }
+  if (requested_failure_count != 2 ||
+      (!independent_shape && !shared_shape)) {
+    return finish(grpc::Status(
+        grpc::StatusCode::INVALID_ARGUMENT,
+        "double recovery requires two single-output tasks or one double-output task"));
+  }
+
+  if (request->optimal_g0_d0_chain()) {
+    const int k = m_sys_config->k;
+    const int r = m_sys_config->r;
+    const int z = m_sys_config->z;
+    if (m_sys_config->CodeType != "OptimalLRC" ||
+        !((k == 24 && r == 2 && z == 2) ||
+          (k == 48 && r == 3 && z == 4) ||
+          (k == 72 && r == 4 && z == 4)) ||
+        !independent_shape || request->tasks(0).failed_block_ids(0) != k ||
+        request->tasks(1).failed_block_ids(0) != 0) {
+      return finish(grpc::Status(
+          grpc::StatusCode::INVALID_ARGUMENT,
+          "invalid OptimalLRC G0+D0 chained repair request"));
+    }
+
+    const int local_group_size = k / z;
+    std::vector<int> expected_phase1_sources;
+    for (int id = local_group_size; id < 2 * local_group_size; ++id)
+      expected_phase1_sources.push_back(id);
+    for (int id = k + 1; id < k + r; ++id)
+      expected_phase1_sources.push_back(id);
+    expected_phase1_sources.push_back(k + r + 1);
+    std::vector<int> expected_phase2_sources;
+    for (int id = 1; id < local_group_size; ++id)
+      expected_phase2_sources.push_back(id);
+    expected_phase2_sources.push_back(k + r);
+
+    auto sources_equal = [](const coordinator_proto::CustomRepairTask &task,
+                            const std::vector<int> &expected) {
+      return task.source_block_ids_size() ==
+                 static_cast<int>(expected.size()) &&
+             std::equal(expected.begin(), expected.end(),
+                        task.source_block_ids().begin());
+    };
+    if (!sources_equal(request->tasks(0), expected_phase1_sources) ||
+        !sources_equal(request->tasks(1), expected_phase2_sources)) {
+      return finish(grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                                 "OptimalLRC G0+D0 source order mismatch"));
+    }
+  }
+
+  const char *transport_env = std::getenv("HLRC_REPAIR_TRANSPORT");
+  const std::string transport = transport_env ? transport_env : "ppr";
+  if (transport != "ppr" && transport != "centralized")
+    return finish(grpc::Status(
+        grpc::StatusCode::INVALID_ARGUMENT,
+        "HLRC_REPAIR_TRANSPORT must be ppr or centralized"));
+  if (transport == "ppr") {
+    std::vector<int> placement;
+    placement.reserve(stripe.blocks.size());
+    for (int block_id = 0; block_id < stripe.n; ++block_id) {
+      if (static_cast<size_t>(block_id) >= stripe.blocks.size() ||
+          stripe.blocks[block_id] == nullptr)
+        return finish(grpc::Status(grpc::StatusCode::FAILED_PRECONDITION,
+                                   "stripe has missing block metadata"));
+      placement.push_back(stripe.blocks[block_id]->map2node);
+    }
+    try {
+      RepairBoost::DoubleBlockPprPlan plan = [&] {
+        if (request->optimal_g0_d0_chain()) {
+          if (request->tasks_size() != 2)
+            throw std::invalid_argument("sequential request must have two stages");
+          std::array<RepairBenchmark::RepairTask, 2> stages;
+          for (size_t stage = 0; stage < 2; ++stage) {
+            const auto &task = request->tasks(static_cast<int>(stage));
+            stages[stage].failed_block_ids.assign(task.failed_block_ids().begin(),
+                                                   task.failed_block_ids().end());
+            stages[stage].source_block_ids.assign(task.source_block_ids().begin(),
+                                                   task.source_block_ids().end());
+          }
+          return RepairBoost::build_sequential_double_block_ppr_plan(
+              m_sys_config->CodeType, m_sys_config->k, m_sys_config->r,
+              m_sys_config->z, request->stripe_id(), m_sys_config->BlockSize,
+              placement, stages[0], stages[1]);
+        }
+        RepairBenchmark::DoubleRepairCase repair_case;
+        for (const auto &task : request->tasks()) {
+          RepairBenchmark::RepairTask converted;
+          converted.failed_block_ids.assign(task.failed_block_ids().begin(),
+                                             task.failed_block_ids().end());
+          converted.source_block_ids.assign(task.source_block_ids().begin(),
+                                             task.source_block_ids().end());
+          repair_case.tasks.push_back(std::move(converted));
+        }
+        return RepairBoost::build_double_block_ppr_plan(
+            m_sys_config->CodeType, m_sys_config->k, m_sys_config->r,
+            m_sys_config->z, request->stripe_id(), m_sys_config->BlockSize,
+            placement, repair_case);
+      }();
+      uint64_t session = m_ppr_session_counter.load(std::memory_order_relaxed);
+      while (session != std::numeric_limits<uint64_t>::max() &&
+             !m_ppr_session_counter.compare_exchange_weak(
+                 session, session + 1, std::memory_order_relaxed)) {}
+      if (session == std::numeric_limits<uint64_t>::max())
+        return finish(grpc::Status(grpc::StatusCode::RESOURCE_EXHAUSTED,
+                                   "PPR session exhausted"));
+      return finish(execute_ppr_double_block_plan(plan, request->stripe_id(),
+                                                  session));
+    } catch (const std::invalid_argument &error) {
+      return finish(grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                                 error.what()));
+    } catch (const std::exception &error) {
+      return finish(grpc::Status(grpc::StatusCode::FAILED_PRECONDITION,
+                                 error.what()));
+    }
+  }
+
   if (request->optimal_g0_d0_chain()) {
     const int k = m_sys_config->k;
     const int r = m_sys_config->r;
@@ -3499,8 +3625,9 @@ grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
     return {grpc::StatusCode::NOT_FOUND, "stripe missing"};
   std::map<int, RepairBoost::PprNodeEndpoint> nodes;
   for (auto &e : m_node_table)
-    nodes.emplace(e.first, RepairBoost::PprNodeEndpoint{e.second.proxy_ip,
-                                                        e.second.proxy_port});
+    nodes.emplace(e.first, RepairBoost::PprNodeEndpoint{
+                               e.second.proxy_ip, e.second.proxy_port,
+                               e.second.node_ip, e.second.node_port});
   std::map<int, RepairBoost::PprBlockMetadata> blocks;
   for (auto *b : si->second.blocks)
     if (b)
@@ -3578,6 +3705,103 @@ grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
                                                       blocks, invoke);
   return r.success ? grpc::Status::OK
                    : grpc::Status(grpc::StatusCode::INTERNAL, r.error);
+}
+
+grpc::Status CoordinatorImpl::execute_ppr_double_block_plan(
+    const RepairBoost::DoubleBlockPprPlan &plan, int stripe_id,
+    uint64_t session) {
+  auto si = m_stripe_table.find(stripe_id);
+  if (si == m_stripe_table.end())
+    return {grpc::StatusCode::NOT_FOUND, "stripe missing"};
+  std::map<int, RepairBoost::PprNodeEndpoint> nodes;
+  for (const auto &entry : m_node_table)
+    nodes.emplace(entry.first, RepairBoost::PprNodeEndpoint{
+                                   entry.second.proxy_ip, entry.second.proxy_port,
+                                   entry.second.node_ip, entry.second.node_port});
+  std::map<int, RepairBoost::PprBlockMetadata> blocks;
+  for (auto *block : si->second.blocks)
+    if (block)
+      blocks.emplace(block->block_id, RepairBoost::PprBlockMetadata{
+                                          block->block_key,
+                                          static_cast<uint64_t>(block->block_size)});
+
+  auto invoke_request = [&](int node_id, proxy_proto::PprControlRequest &request,
+                            std::chrono::milliseconds wait) {
+    auto node = nodes.find(node_id);
+    if (node == nodes.end())
+      return RepairBoost::PprControlResult{false, "node missing"};
+    auto stub = m_proxy_ptrs.find(node->second.ip + ":" +
+                                  std::to_string(node->second.port));
+    if (stub == m_proxy_ptrs.end())
+      return RepairBoost::PprControlResult{false, "stub missing"};
+    grpc::ClientContext context;
+    context.set_deadline(std::chrono::system_clock::now() + wait);
+    proxy_proto::PprControlReply reply;
+    auto status = stub->second->pprControl(&context, request, &reply);
+    return RepairBoost::PprControlResult{
+        status.ok() && reply.success(),
+        status.ok() ? reply.error() : status.error_message()};
+  };
+  auto single = [&](int node_id, const RepairBoost::PprControlCommand &c) {
+    proxy_proto::PprControlRequest q;
+    q.set_session_id(c.session_id); q.set_task_id(c.task_id);
+    q.set_input_partial_id(c.input_partial_id);
+    q.set_has_local_partial(c.local_partial_id.has_value());
+    if (c.local_partial_id) q.set_local_partial_id(*c.local_partial_id);
+    q.set_output_partial_id(c.output_partial_id); q.set_stripe_id(c.stripe_id);
+    q.set_round(c.round); q.set_block_size(c.block_size);
+    q.set_source_node_id(c.source_node_id); q.set_source_block_id(c.source_block_id);
+    q.set_source_key(c.source_key); q.set_coefficient(c.coefficient);
+    q.set_sender_node_id(c.sender_node_id); q.set_receiver_node_id(c.receiver_node_id);
+    q.set_receiver_ip(c.receiver_ip); q.set_receiver_port(c.receiver_port);
+    q.set_timeout_ms(static_cast<uint64_t>(c.timeout.count()));
+    q.set_failed_block_id(c.failed_block_id); q.set_failed_block_key(c.failed_block_key);
+    q.set_destination_node_id(c.destination_node_id); q.set_owner_ip(c.owner_ip);
+    q.set_owner_port(c.owner_port);
+    switch (c.operation) {
+      case RepairBoost::PprControlOperation::PrepareLeaf: q.set_operation(proxy_proto::PREPARE_LEAF); break;
+      case RepairBoost::PprControlOperation::Forward: q.set_operation(proxy_proto::FORWARD); break;
+      case RepairBoost::PprControlOperation::Reduce: q.set_operation(proxy_proto::REDUCE); break;
+      case RepairBoost::PprControlOperation::Finalize: q.set_operation(proxy_proto::FINALIZE); break;
+      case RepairBoost::PprControlOperation::Abort: q.set_operation(proxy_proto::ABORT); break;
+      case RepairBoost::PprControlOperation::Clear: q.set_operation(proxy_proto::CLEAR); break;
+    }
+    return invoke_request(node_id, q, c.operation == RepairBoost::PprControlOperation::Reduce ? c.timeout + std::chrono::seconds(5) : std::chrono::seconds(30));
+  };
+  auto dual = [&](int node_id, const RepairBoost::DoubleBlockPprControlCommand &c) {
+    proxy_proto::PprControlRequest q;
+    q.set_session_id(c.session_id); q.set_task_id(c.task_id);
+    q.set_input_partial_id(c.input_partial_id);
+    q.set_has_local_partial(c.local_partial_id.has_value());
+    if (c.local_partial_id) q.set_local_partial_id(*c.local_partial_id);
+    q.set_output_partial_id(c.output_partial_id); q.set_stripe_id(c.stripe_id);
+    q.set_round(c.round); q.set_logical_block_size(c.logical_block_size);
+    q.set_source_node_id(c.source_node_id); q.set_source_block_id(c.source_block_id);
+    q.set_source_key(c.source_key); q.add_coefficients(c.coefficients[0]);
+    q.add_coefficients(c.coefficients[1]); q.set_sender_node_id(c.sender_node_id);
+    q.set_receiver_node_id(c.receiver_node_id); q.set_receiver_ip(c.receiver_ip);
+    q.set_receiver_port(c.receiver_port); q.set_timeout_ms(static_cast<uint64_t>(c.timeout.count()));
+    q.set_destination_node_id(c.destination_node_id);
+    for (const auto &target : c.targets) {
+      auto *out = q.add_targets(); out->set_failed_block_id(target.failed_block_id);
+      out->set_failed_block_key(target.failed_block_key);
+      out->set_owner_node_id(target.owner_node_id); out->set_owner_ip(target.owner_ip);
+      out->set_owner_port(target.owner_port);
+    }
+    switch (c.operation) {
+      case RepairBoost::DoubleBlockPprControlOperation::PrepareLeaf: q.set_operation(proxy_proto::PREPARE_DOUBLE_LEAF); break;
+      case RepairBoost::DoubleBlockPprControlOperation::Forward: q.set_operation(proxy_proto::FORWARD_DOUBLE); break;
+      case RepairBoost::DoubleBlockPprControlOperation::Reduce: q.set_operation(proxy_proto::REDUCE_DOUBLE); break;
+      case RepairBoost::DoubleBlockPprControlOperation::Finalize: q.set_operation(proxy_proto::FINALIZE_DOUBLE); break;
+      case RepairBoost::DoubleBlockPprControlOperation::Abort: q.set_operation(proxy_proto::ABORT); break;
+      case RepairBoost::DoubleBlockPprControlOperation::Clear: q.set_operation(proxy_proto::CLEAR); break;
+    }
+    return invoke_request(node_id, q, c.operation == RepairBoost::DoubleBlockPprControlOperation::Reduce ? c.timeout + std::chrono::seconds(5) : std::chrono::seconds(30));
+  };
+  auto result = RepairBoost::execute_ppr_double_block_plan(
+      plan, session, 0, nodes, blocks, single, dual);
+  return result.success ? grpc::Status::OK
+                        : grpc::Status(grpc::StatusCode::INTERNAL, result.error);
 }
 
 grpc::Status CoordinatorImpl::execute_legacy_single_block_task(

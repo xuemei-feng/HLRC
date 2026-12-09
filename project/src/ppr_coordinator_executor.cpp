@@ -176,6 +176,8 @@ PprExecutionResult execute_ppr_single_block_task(
   }
 
   const auto &owner = nodes.at(plan.destination_node_id);
+  const std::string &owner_ip = owner.datanode_ip.empty() ? owner.ip : owner.datanode_ip;
+  const int owner_port = owner.datanode_port < 0 ? owner.port : owner.datanode_port;
   PprControlCommand finalize{PprControlOperation::Finalize};
   finalize.session_id = session_id;
   finalize.task_id = wire_task_id;
@@ -184,8 +186,8 @@ PprExecutionResult execute_ppr_single_block_task(
   finalize.failed_block_id = task.failed_block_id;
   finalize.failed_block_key = failed->second.key;
   finalize.destination_node_id = plan.destination_node_id;
-  finalize.owner_ip = owner.ip;
-  finalize.owner_port = owner.port;
+  finalize.owner_ip = owner_ip;
+  finalize.owner_port = owner_port;
   auto result = invoke(plan.destination_node_id, finalize);
   if (!result.success)
     return abort("finalize: " + result.error);

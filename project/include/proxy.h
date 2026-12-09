@@ -22,6 +22,7 @@
 #include <condition_variable>
 #include <map>
 #include <set>
+#include <variant>
 // #define IF_DEBUG true
 #define IF_DEBUG false
 namespace ECProject
@@ -52,6 +53,7 @@ namespace ECProject
         m_ppr_working.clear();
         m_ppr_busy.clear();
         m_ppr_generated.clear();
+        m_ppr_double_write_state.clear();
       }
       m_ppr_inbox_cv.notify_all();
       if (m_recovery_pool) m_recovery_pool->join();
@@ -190,6 +192,13 @@ namespace ECProject
     bool ForwardPprPartial(const PprForwardRequest &request);
     PprWaitResult ReducePprPartial(const PprReduceRequest &request);
     bool FinalizePprPartial(const PprFinalizeRequest &request);
+    bool PrepareDoubleBlockPprLeaf(const DoubleBlockPprLeafRequest &request);
+    bool ForwardDoubleBlockPprPartial(
+        const DoubleBlockPprForwardRequest &request);
+    PprWaitResult ReduceDoubleBlockPprPartial(
+        const DoubleBlockPprReduceRequest &request);
+    bool FinalizeDoubleBlockPprPartial(
+        const DoubleBlockPprFinalizeRequest &request);
     bool HasPprWorkingPartialForTest(const PprPartialKey &key);
 
   private:
@@ -227,7 +236,18 @@ namespace ECProject
     std::set<PprTaskKey> m_aborted_ppr_tasks;
     bool m_ppr_shutdown = false;
     std::mutex m_ppr_working_mutex;
-    std::map<PprPartialKey, std::vector<uint8_t>> m_ppr_working;
+    struct SingleBlockWorkingPartial {
+      uint64_t logical_block_size = 0;
+      std::vector<uint8_t> payload;
+    };
+    struct DoubleBlockWorkingPartial {
+      uint64_t logical_block_size = 0;
+      std::vector<uint8_t> payload;
+    };
+    using PprWorkingPartial =
+        std::variant<SingleBlockWorkingPartial, DoubleBlockWorkingPartial>;
+    std::map<PprPartialKey, PprWorkingPartial> m_ppr_working;
+    std::map<PprPartialKey, std::array<bool, 2>> m_ppr_double_write_state;
     std::set<PprPartialKey> m_ppr_generated;
     std::set<PprPartialKey> m_ppr_busy;
     std::set<PprTaskKey> m_ppr_working_aborted;

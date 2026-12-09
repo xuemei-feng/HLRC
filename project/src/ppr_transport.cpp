@@ -44,6 +44,33 @@ uint32_t PprPayloadChecksum(const uint8_t *data, size_t size) {
   return ~crc;
 }
 
+bool ValidatePprPartialShape(PprPartialKind kind, uint64_t logical_block_size,
+                             uint64_t payload_length, std::string *error) {
+  if (logical_block_size == 0) {
+    SetError(error, "PPR logical block size must be non-zero");
+    return false;
+  }
+  uint64_t outputs = 0;
+  if (kind == PprPartialKind::SingleBlock)
+    outputs = 1;
+  else if (kind == PprPartialKind::DoubleBlockShared)
+    outputs = 2;
+  else {
+    SetError(error, "invalid PPR partial kind");
+    return false;
+  }
+  if (logical_block_size > kPprMaxPayloadSize / outputs) {
+    SetError(error, "PPR payload shape exceeds limit");
+    return false;
+  }
+  const uint64_t expected = logical_block_size * outputs;
+  if (payload_length != expected) {
+    SetError(error, "PPR payload does not match shape");
+    return false;
+  }
+  return true;
+}
+
 std::array<uint8_t, kPprFrameHeaderSize> EncodePprPartialHeader(
     const PprPartialMetadata &metadata, uint32_t payload_length,
     uint32_t checksum) {
@@ -57,8 +84,11 @@ std::array<uint8_t, kPprFrameHeaderSize> EncodePprPartialHeader(
   Put32(out.data() + 32, metadata.round);
   Put32(out.data() + 36, metadata.partial_id);
   Put32(out.data() + 40, static_cast<uint32_t>(metadata.sender_node_id));
-  Put32(out.data() + 44, payload_length);
-  Put32(out.data() + 48, checksum);
+  Put16(out.data() + 44, static_cast<uint16_t>(metadata.kind));
+  Put16(out.data() + 46, 0);
+  Put64(out.data() + 48, metadata.logical_block_size);
+  Put32(out.data() + 56, payload_length);
+  Put32(out.data() + 60, checksum);
   return out;
 }
 
@@ -82,19 +112,18 @@ bool DecodePprPartialHeader(const uint8_t *data, size_t size,
     SetError(error, "unsupported PPR frame type");
     return false;
   }
-  payload_length = Get32(data + 44);
-  if (payload_length > kPprMaxPayloadSize) {
-    SetError(error, "PPR payload exceeds limit");
-    return false;
-  }
   metadata.session_id = Get64(data + 8);
   metadata.task_id = Get64(data + 16);
   metadata.stripe_id = Get64(data + 24);
   metadata.round = Get32(data + 32);
   metadata.partial_id = Get32(data + 36);
   metadata.sender_node_id = static_cast<int32_t>(Get32(data + 40));
-  checksum = Get32(data + 48);
-  return true;
+  metadata.kind = static_cast<PprPartialKind>(Get16(data + 44));
+  metadata.logical_block_size = Get64(data + 48);
+  payload_length = Get32(data + 56);
+  checksum = Get32(data + 60);
+  return ValidatePprPartialShape(metadata.kind, metadata.logical_block_size,
+                                payload_length, error);
 }
 
 }  // namespace ECProject

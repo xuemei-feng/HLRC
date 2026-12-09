@@ -183,6 +183,9 @@ namespace ECProject
     void getStripeFromProxy(std::string client_ip, int client_port, std::string proxy_ip, int proxy_port, int stripe_id, int group_id, std::vector<int> block_ids);
     bool recovery_one_block(int stripe_id, int failed_block_id);
     grpc::Status execute_ppr_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id);
+    grpc::Status execute_ppr_double_block_plan(
+        const RepairBoost::DoubleBlockPprPlan &plan, int stripe_id,
+        uint64_t session_id);
     grpc::Status execute_legacy_single_block_task(const RepairBoost::NodeRepairPlanTask &task);
     bool recovery_one_block_with_plan(int stripe_id, int failed_block_id,
         const std::vector<std::pair<int, std::vector<int>>> &plan,

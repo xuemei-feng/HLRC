@@ -11,11 +11,16 @@
 namespace ECProject {
 
 constexpr uint32_t kPprFrameMagic = 0x50505231U;
-constexpr uint16_t kPprFrameVersion = 1;
-constexpr size_t kPprFrameHeaderSize = 52;
+constexpr uint16_t kPprFrameVersion = 2;
+constexpr size_t kPprFrameHeaderSize = 64;
 constexpr uint32_t kPprMaxPayloadSize = 64U * 1024U * 1024U;
 
 enum class PprFrameType : uint16_t { Partial = 1 };
+
+enum class PprPartialKind : uint16_t {
+  SingleBlock = 1,
+  DoubleBlockShared = 2,
+};
 
 struct PprPartialKey {
   uint64_t session_id = 0;
@@ -36,6 +41,8 @@ struct PprPartialMetadata {
   uint32_t round = 0;
   uint32_t partial_id = 0;
   int32_t sender_node_id = -1;
+  PprPartialKind kind = PprPartialKind::SingleBlock;
+  uint64_t logical_block_size = 0;
 };
 
 struct PprPartial {
@@ -45,6 +52,9 @@ struct PprPartial {
 
 enum class PprWaitResult { Received, Timeout, Aborted, Shutdown };
 
+bool ValidatePprPartialShape(PprPartialKind kind, uint64_t logical_block_size,
+                             uint64_t payload_length,
+                             std::string *error = nullptr);
 uint32_t PprPayloadChecksum(const uint8_t *data, size_t size);
 std::array<uint8_t, kPprFrameHeaderSize> EncodePprPartialHeader(
     const PprPartialMetadata &metadata, uint32_t payload_length,
