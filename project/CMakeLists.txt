@@ -59,7 +59,10 @@ list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/grpc")
 set(spdlog_DIR ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
 set(protobuf_MODULE_COMPATIBLE TRUE)
-find_package(Protobuf CONFIG REQUIRED)
+find_package(Protobuf CONFIG QUIET)
+if(NOT Protobuf_FOUND)
+  find_package(Protobuf MODULE REQUIRED)
+endif()
 message(STATUS "Using protobuf ${Protobuf_VERSION}")
 
 set(_PROTOBUF_LIBPROTOBUF protobuf::libprotobuf)
@@ -1891,3 +1894,11 @@ add_test(NAME wise_code_one_proxy_per_node_test
         ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_multiprocess_demo.py)
 set_tests_properties(wise_code_one_proxy_per_node_test PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE)
+
+add_test(NAME wise_code_in_place_repair_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_in_place_repair_test.py
+        $<TARGET_FILE:wise_code_multiprocess_dataset>
+        $<TARGET_FILE:wise_code_helper_server>
+        $<TARGET_FILE:wise_code_repair_coordinator>
+        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+set_tests_properties(wise_code_in_place_repair_test PROPERTIES TIMEOUT 120)

@@ -179,6 +179,8 @@ message PreparePipelineRelayReply {
   uint64 remote_helper_bytes = 4;
   uint64 source_rpc_count = 5;
   uint64 fanout_terms = 6;
+  uint64 source_endpoint_count = 7;
+  uint64 peak_concurrent_source_rpcs = 8;
 }
 message PipelineFrame {
   PipelineIdentity identity = 1;

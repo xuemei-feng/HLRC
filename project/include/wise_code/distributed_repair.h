@@ -41,6 +41,9 @@ public:
     void validate() const;
     void commit(std::uint64_t stripe, std::uint32_t chunk, std::uint32_t old_node,
                 std::uint64_t old_version, const NodeRecord& replacement, std::string relative_path);
+    void commit_in_place(std::uint64_t stripe, std::uint32_t chunk,
+                         std::uint32_t node, std::uint64_t old_version,
+                         std::string relative_path);
     void export_atomic(const fs::path&) const;
 private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, DistributedPlacementRecord> records_;
