@@ -254,4 +254,8 @@ message RecoveryReply {
   repeated double per_output_write_back_times = 13;
   string effective_transport = 14;
   uint32 effective_rp_slice_size = 15;
+  double ppr_prepare_time = 16;
+  repeated double ppr_round_times = 17;
+  double ppr_finalize_time = 18;
+  double ppr_cleanup_time = 19;
 }

@@ -952,7 +952,8 @@ bool Client::recovery_with_sources(int stripe_id, int failed_block_id,
                                    double &recovery_time,
                                    const std::string &transport,
                                    std::string *effective_transport, uint32_t rp_slice_size,
-                                   uint32_t *effective_rp_slice_size) {
+                                   uint32_t *effective_rp_slice_size,
+                                   PprStageBreakdown *ppr_breakdown) {
   if (rp_slice_size > kRpMaxSliceSize) {
     std::cerr << "[Client] RP slice size exceeds " << kRpMaxSliceSize
               << " bytes" << std::endl;
@@ -975,6 +976,13 @@ bool Client::recovery_with_sources(int stripe_id, int failed_block_id,
     *effective_transport = reply.effective_transport();
   if (effective_rp_slice_size != nullptr)
     *effective_rp_slice_size = reply.effective_rp_slice_size();
+  if (ppr_breakdown != nullptr) {
+    ppr_breakdown->prepare_time = reply.ppr_prepare_time();
+    ppr_breakdown->round_times.assign(reply.ppr_round_times().begin(),
+                                      reply.ppr_round_times().end());
+    ppr_breakdown->finalize_time = reply.ppr_finalize_time();
+    ppr_breakdown->cleanup_time = reply.ppr_cleanup_time();
+  }
   if (!status.ok()) {
     std::cout << "[Client] custom recovery failed: " << status.error_message()
               << std::endl;

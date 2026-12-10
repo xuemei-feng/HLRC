@@ -51,7 +51,9 @@ PprExecutionResult execute_ppr_single_block_task(
     if (!nodes.count(node))
       return {false, Context(task, "missing node " + std::to_string(node))};
 
+  PprStageTiming timing;
   auto cleanup = [&](PprControlOperation operation) {
+    const auto cleanup_start = std::chrono::steady_clock::now();
     std::vector<std::future<std::pair<int, PprControlResult>>> futures;
     for (int node : participants) {
       futures.push_back(std::async(std::launch::async, [&, node] {
@@ -68,6 +70,8 @@ PprExecutionResult execute_ppr_single_block_task(
         errors.push_back("node " + std::to_string(result.first) + ": " +
                          result.second.error);
     }
+    timing.cleanup_seconds += std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - cleanup_start).count();
     return errors;
   };
   auto abort = [&](const std::string &primary) {
@@ -75,9 +79,10 @@ PprExecutionResult execute_ppr_single_block_task(
     const auto errors = cleanup(PprControlOperation::Abort);
     if (!errors.empty())
       error += "; abort cleanup failed: " + Join(errors);
-    return PprExecutionResult{false, error};
+    return PprExecutionResult{false, error, timing};
   };
 
+  const auto prepare_start = std::chrono::steady_clock::now();
   std::vector<std::future<std::pair<int, PprControlResult>>> prepares;
   std::vector<std::string> prepare_errors;
   for (const auto &leaf : plan.leaves) {
@@ -108,10 +113,13 @@ PprExecutionResult execute_ppr_single_block_task(
       prepare_errors.push_back("prepare node " + std::to_string(result.first) +
                                ": " + result.second.error);
   }
+  timing.prepare_seconds = std::chrono::duration<double>(
+      std::chrono::steady_clock::now() - prepare_start).count();
   if (!prepare_errors.empty())
     return abort(Join(prepare_errors));
 
   for (size_t round = 0; round < plan.rounds.size(); ++round) {
+    const auto round_start = std::chrono::steady_clock::now();
     std::vector<std::future<PprExecutionResult>> transfers;
     for (const auto &transfer : plan.rounds[round].transfers) {
       transfers.push_back(std::async(std::launch::async, [&, transfer, round] {
@@ -171,10 +179,13 @@ PprExecutionResult execute_ppr_single_block_task(
       if (!result.success)
         round_errors.push_back(result.error);
     }
+    timing.round_seconds.push_back(std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - round_start).count());
     if (!round_errors.empty())
       return abort(Join(round_errors));
   }
 
+  const auto finalize_start = std::chrono::steady_clock::now();
   const auto &owner = nodes.at(plan.destination_node_id);
   const std::string &owner_ip = owner.datanode_ip.empty() ? owner.ip : owner.datanode_ip;
   const int owner_port = owner.datanode_port < 0 ? owner.port : owner.datanode_port;
@@ -189,14 +200,17 @@ PprExecutionResult execute_ppr_single_block_task(
   finalize.owner_ip = owner_ip;
   finalize.owner_port = owner_port;
   auto result = invoke(plan.destination_node_id, finalize);
+  timing.finalize_seconds = std::chrono::duration<double>(
+      std::chrono::steady_clock::now() - finalize_start).count();
   if (!result.success)
     return abort("finalize: " + result.error);
 
   const auto clear_errors = cleanup(PprControlOperation::Clear);
   if (!clear_errors.empty())
     return {false,
-            Context(task, "clear cleanup failed: " + Join(clear_errors))};
-  return {true, {}};
+            Context(task, "clear cleanup failed: " + Join(clear_errors)),
+            timing};
+  return {true, {}, timing};
 }
 
 } // namespace RepairBoost

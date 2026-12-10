@@ -2423,9 +2423,17 @@ grpc::Status CoordinatorImpl::customRecovery(
     grpc::Status session_status = allocate_repair_session(session);
     if (!session_status.ok())
       return finish(session_status);
-    return finish(transport == RepairTransport::Rp
-                      ? execute_rp_single_block_task(task, session, rp_slice_size)
-                      : execute_ppr_single_block_task(task, session));
+    if (transport == RepairTransport::Rp)
+      return finish(execute_rp_single_block_task(task, session, rp_slice_size));
+    RepairBoost::PprStageTiming timing;
+    const grpc::Status status =
+        execute_ppr_single_block_task(task, session, &timing);
+    recoveryReply->set_ppr_prepare_time(timing.prepare_seconds);
+    for (double value : timing.round_seconds)
+      recoveryReply->add_ppr_round_times(value);
+    recoveryReply->set_ppr_finalize_time(timing.finalize_seconds);
+    recoveryReply->set_ppr_cleanup_time(timing.cleanup_seconds);
+    return finish(status);
   }
 
   int receiver_node_id = failed_node_id;
@@ -3819,7 +3827,8 @@ grpc::Status CoordinatorImpl::execute_rp_single_block_task(
 }
 
 grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
-    const RepairBoost::NodeRepairPlanTask &task, uint64_t session) {
+    const RepairBoost::NodeRepairPlanTask &task, uint64_t session,
+    RepairBoost::PprStageTiming *timing) {
   auto si = m_stripe_table.find(task.stripe_id);
   if (si == m_stripe_table.end())
     return {grpc::StatusCode::NOT_FOUND, "stripe missing"};
@@ -3903,6 +3912,7 @@ grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
   };
   auto r = RepairBoost::execute_ppr_single_block_task(task, session, nodes,
                                                       blocks, invoke);
+  if (timing != nullptr) *timing = r.timing;
   return r.success ? grpc::Status::OK
                    : grpc::Status(grpc::StatusCode::INTERNAL, r.error);
 }

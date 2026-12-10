@@ -15,6 +15,13 @@
 #include <set>
 #include <vector>
 namespace ECProject {
+struct PprStageBreakdown {
+  double prepare_time = 0.0;
+  std::vector<double> round_times;
+  double finalize_time = 0.0;
+  double cleanup_time = 0.0;
+};
+
 struct MultiRecoveryBreakdown {
   double source_read_time = 0.0;
   double coefficient_solve_time = 0.0;
@@ -105,7 +112,8 @@ public:
                              const std::string &transport = "",
                              std::string *effective_transport = nullptr,
                              uint32_t rp_slice_size = 0,
-                             uint32_t *effective_rp_slice_size = nullptr);
+                             uint32_t *effective_rp_slice_size = nullptr,
+                             PprStageBreakdown *ppr_breakdown = nullptr);
   bool multi_recovery_with_sources(
       int stripe_id, const std::vector<std::vector<int>> &failed_block_ids,
       const std::vector<std::vector<int>> &source_block_ids,

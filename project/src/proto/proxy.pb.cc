@@ -1469,7 +1469,7 @@ locationInfo::locationInfo(const locationInfo& from)
     _impl_.proxy_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_proxy_ip().empty()) {
-    _this->_impl_.proxy_ip_.Set(from._internal_proxy_ip(),
+    _this->_impl_.proxy_ip_.Set(from._internal_proxy_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.node_id_, &from._impl_.node_id_,
@@ -2419,7 +2419,7 @@ RecalReply::RecalReply(const RecalReply& from)
     _impl_.result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_result().empty()) {
-    _this->_impl_.result_.Set(from._internal_result(),
+    _this->_impl_.result_.Set(from._internal_result(), 
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.RecalReply)
@@ -2635,7 +2635,7 @@ helpRecalPlan::helpRecalPlan(const helpRecalPlan& from)
     _impl_.mainproxyip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_mainproxyip().empty()) {
-    _this->_impl_.mainproxyip_.Set(from._internal_mainproxyip(),
+    _this->_impl_.mainproxyip_.Set(from._internal_mainproxyip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.type_, &from._impl_.type_,
@@ -3546,7 +3546,7 @@ blockRelocReply::blockRelocReply(const blockRelocReply& from)
     _impl_.result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_result().empty()) {
-    _this->_impl_.result_.Set(from._internal_result(),
+    _this->_impl_.result_.Set(from._internal_result(), 
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.blockRelocReply)
@@ -4115,7 +4115,7 @@ NodeAndBlock::NodeAndBlock(const NodeAndBlock& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(),
+    _this->_impl_.key_.Set(from._internal_key(), 
       _this->GetArenaForAllocation());
   }
   _this->_impl_.stripe_id_ = from._impl_.stripe_id_;
@@ -4756,7 +4756,7 @@ CheckaliveCMD::CheckaliveCMD(const CheckaliveCMD& from)
     _impl_.name_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_name().empty()) {
-    _this->_impl_.name_.Set(from._internal_name(),
+    _this->_impl_.name_.Set(from._internal_name(), 
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.CheckaliveCMD)
@@ -5157,7 +5157,7 @@ ObjectAndPlacement::ObjectAndPlacement(const ObjectAndPlacement& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(),
+    _this->_impl_.key_.Set(from._internal_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.clientip_.InitDefault();
@@ -5165,7 +5165,7 @@ ObjectAndPlacement::ObjectAndPlacement(const ObjectAndPlacement& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(),
+    _this->_impl_.clientip_.Set(from._internal_clientip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.valuesizebyte_, &from._impl_.valuesizebyte_,
@@ -5904,7 +5904,7 @@ DegradedReadRequest::DegradedReadRequest(const DegradedReadRequest& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(),
+    _this->_impl_.clientip_.Set(from._internal_clientip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -5912,7 +5912,7 @@ DegradedReadRequest::DegradedReadRequest(const DegradedReadRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.clientport_, &from._impl_.clientport_,
@@ -6706,7 +6706,7 @@ PartialDecodingRequest::PartialDecodingRequest(const PartialDecodingRequest& fro
     _impl_.dest_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_dest_ip().empty()) {
-    _this->_impl_.dest_ip_.Set(from._internal_dest_ip(),
+    _this->_impl_.dest_ip_.Set(from._internal_dest_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.dest_port_, &from._impl_.dest_port_,
@@ -7783,7 +7783,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.replaced_node_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replaced_node_ip().empty()) {
-    _this->_impl_.replaced_node_ip_.Set(from._internal_replaced_node_ip(),
+    _this->_impl_.replaced_node_ip_.Set(from._internal_replaced_node_ip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -7791,7 +7791,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.replaced_proxy_ip_.InitDefault();
@@ -7799,7 +7799,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.replaced_proxy_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replaced_proxy_ip().empty()) {
-    _this->_impl_.replaced_proxy_ip_.Set(from._internal_replaced_proxy_ip(),
+    _this->_impl_.replaced_proxy_ip_.Set(from._internal_replaced_proxy_ip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.custom_intermediate_data_.InitDefault();
@@ -7807,7 +7807,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.custom_intermediate_data_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_custom_intermediate_data().empty()) {
-    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(),
+    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.replaced_node_port_, &from._impl_.replaced_node_port_,
@@ -9540,7 +9540,7 @@ MultipleRecoveryRequest::MultipleRecoveryRequest(const MultipleRecoveryRequest& 
     _impl_.replacing_node_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replacing_node_ip().empty()) {
-    _this->_impl_.replacing_node_ip_.Set(from._internal_replacing_node_ip(),
+    _this->_impl_.replacing_node_ip_.Set(from._internal_replacing_node_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.replacing_node_port_, &from._impl_.replacing_node_port_,
@@ -9896,7 +9896,7 @@ RecoveryReply::RecoveryReply(const RecoveryReply& from)
     _impl_.custom_intermediate_data_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_custom_intermediate_data().empty()) {
-    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(),
+    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.disk_io_start_time_, &from._impl_.disk_io_start_time_,
@@ -10714,7 +10714,7 @@ AppendStripeDataPlacement::AppendStripeDataPlacement(const AppendStripeDataPlace
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(),
+    _this->_impl_.key_.Set(from._internal_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.append_mode_.InitDefault();
@@ -10722,7 +10722,7 @@ AppendStripeDataPlacement::AppendStripeDataPlacement(const AppendStripeDataPlace
     _impl_.append_mode_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_append_mode().empty()) {
-    _this->_impl_.append_mode_.Set(from._internal_append_mode(),
+    _this->_impl_.append_mode_.Set(from._internal_append_mode(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.node_id_, &from._impl_.node_id_,
@@ -11694,7 +11694,7 @@ StripeAndBlockIDs::StripeAndBlockIDs(const StripeAndBlockIDs& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(),
+    _this->_impl_.clientip_.Set(from._internal_clientip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
@@ -12138,7 +12138,7 @@ PprDoubleFinalizeTarget::PprDoubleFinalizeTarget(const PprDoubleFinalizeTarget& 
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.owner_ip_.InitDefault();
@@ -12146,7 +12146,7 @@ PprDoubleFinalizeTarget::PprDoubleFinalizeTarget(const PprDoubleFinalizeTarget& 
     _impl_.owner_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_owner_ip().empty()) {
-    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(),
+    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.failed_block_id_, &from._impl_.failed_block_id_,
@@ -12498,7 +12498,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.source_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_source_key().empty()) {
-    _this->_impl_.source_key_.Set(from._internal_source_key(),
+    _this->_impl_.source_key_.Set(from._internal_source_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.receiver_ip_.InitDefault();
@@ -12506,7 +12506,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.receiver_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_receiver_ip().empty()) {
-    _this->_impl_.receiver_ip_.Set(from._internal_receiver_ip(),
+    _this->_impl_.receiver_ip_.Set(from._internal_receiver_ip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -12514,7 +12514,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.owner_ip_.InitDefault();
@@ -12522,7 +12522,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.owner_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_owner_ip().empty()) {
-    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(),
+    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.session_id_, &from._impl_.session_id_,
@@ -13435,7 +13435,7 @@ PprControlReply::PprControlReply(const PprControlReply& from)
     _impl_.wait_result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_wait_result().empty()) {
-    _this->_impl_.wait_result_.Set(from._internal_wait_result(),
+    _this->_impl_.wait_result_.Set(from._internal_wait_result(), 
       _this->GetArenaForAllocation());
   }
   _impl_.error_.InitDefault();
@@ -13443,7 +13443,7 @@ PprControlReply::PprControlReply(const PprControlReply& from)
     _impl_.error_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_error().empty()) {
-    _this->_impl_.error_.Set(from._internal_error(),
+    _this->_impl_.error_.Set(from._internal_error(), 
       _this->GetArenaForAllocation());
   }
   _this->_impl_.success_ = from._impl_.success_;
@@ -13738,7 +13738,7 @@ RpControlRequest::RpControlRequest(const RpControlRequest& from)
     _impl_.source_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_source_key().empty()) {
-    _this->_impl_.source_key_.Set(from._internal_source_key(),
+    _this->_impl_.source_key_.Set(from._internal_source_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.upstream_ip_.InitDefault();
@@ -13746,7 +13746,7 @@ RpControlRequest::RpControlRequest(const RpControlRequest& from)
     _impl_.upstream_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_upstream_ip().empty()) {
-    _this->_impl_.upstream_ip_.Set(from._internal_upstream_ip(),
+    _this->_impl_.upstream_ip_.Set(from._internal_upstream_ip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.downstream_ip_.InitDefault();
@@ -13754,7 +13754,7 @@ RpControlRequest::RpControlRequest(const RpControlRequest& from)
     _impl_.downstream_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_downstream_ip().empty()) {
-    _this->_impl_.downstream_ip_.Set(from._internal_downstream_ip(),
+    _this->_impl_.downstream_ip_.Set(from._internal_downstream_ip(), 
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -13762,7 +13762,7 @@ RpControlRequest::RpControlRequest(const RpControlRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
       _this->GetArenaForAllocation());
   }
   _impl_.target_datanode_ip_.InitDefault();
@@ -13770,7 +13770,7 @@ RpControlRequest::RpControlRequest(const RpControlRequest& from)
     _impl_.target_datanode_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_target_datanode_ip().empty()) {
-    _this->_impl_.target_datanode_ip_.Set(from._internal_target_datanode_ip(),
+    _this->_impl_.target_datanode_ip_.Set(from._internal_target_datanode_ip(), 
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.session_id_, &from._impl_.session_id_,
@@ -14650,7 +14650,7 @@ RpControlReply::RpControlReply(const RpControlReply& from)
     _impl_.error_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_error().empty()) {
-    _this->_impl_.error_.Set(from._internal_error(),
+    _this->_impl_.error_.Set(from._internal_error(), 
       _this->GetArenaForAllocation());
   }
   _this->_impl_.success_ = from._impl_.success_;

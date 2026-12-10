@@ -1658,6 +1658,7 @@ int main(int argc, char **argv) {
       double recovery_time = 0.0;
       std::vector<double> task_times;
       ECProject::MultiRecoveryBreakdown breakdown;
+      ECProject::PprStageBreakdown ppr_breakdown;
       std::string effective_transport;
       uint32_t effective_rp_slice_size = 0;
       bool succeeded =
@@ -1666,7 +1667,8 @@ int main(int argc, char **argv) {
                                              source_ids[0], recovery_time, options.transport,
                                              &effective_transport,
                                              options.rp_slice_size,
-                                             &effective_rp_slice_size)
+                                             &effective_rp_slice_size,
+                                             &ppr_breakdown)
               : client.multi_recovery_with_sources(
                     stripe_id, failed_ids, source_ids, recovery_time,
                     test_case.optimal_g0_d0_chain,
@@ -1679,6 +1681,17 @@ int main(int argc, char **argv) {
                 << std::endl;
       std::cout << "  effective RP slice bytes: " << effective_rp_slice_size
                 << std::endl;
+      if (effective_transport == "ppr") {
+        std::cout << "  PPR prepare: " << ppr_breakdown.prepare_time << " s"
+                  << std::endl;
+        for (size_t i = 0; i < ppr_breakdown.round_times.size(); ++i)
+          std::cout << "  PPR round " << i << ": "
+                    << ppr_breakdown.round_times[i] << " s" << std::endl;
+        std::cout << "  PPR finalize: " << ppr_breakdown.finalize_time << " s"
+                  << std::endl;
+        std::cout << "  PPR cleanup: " << ppr_breakdown.cleanup_time << " s"
+                  << std::endl;
+      }
       const double wall_time = recovery_time;
       if (succeeded && failure_type == "muti") {
         if (breakdown.per_output_write_back_times.size() !=

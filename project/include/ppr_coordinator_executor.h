@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace ECProject {
 namespace RepairBoost {
@@ -90,9 +91,16 @@ using PprControlInvoker =
     std::function<PprControlResult(int, const PprControlCommand &)>;
 using DoubleBlockPprControlInvoker =
     std::function<PprControlResult(int, const DoubleBlockPprControlCommand &)>;
+struct PprStageTiming {
+  double prepare_seconds = 0.0;
+  std::vector<double> round_seconds;
+  double finalize_seconds = 0.0;
+  double cleanup_seconds = 0.0;
+};
 struct PprExecutionResult {
   bool success = false;
   std::string error;
+  PprStageTiming timing;
 };
 
 PprExecutionResult execute_ppr_single_block_task(

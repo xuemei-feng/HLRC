@@ -184,7 +184,9 @@ namespace ECProject
     void add_block_list_to_degraded_read_request(Stripe &stripe, const std::vector<int> &block_ids, proxy_proto::DegradedReadRequest *request);
     void getStripeFromProxy(std::string client_ip, int client_port, std::string proxy_ip, int proxy_port, int stripe_id, int group_id, std::vector<int> block_ids);
     bool recovery_one_block(int stripe_id, int failed_block_id);
-    grpc::Status execute_ppr_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id);
+    grpc::Status execute_ppr_single_block_task(
+        const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id,
+        RepairBoost::PprStageTiming *timing = nullptr);
     grpc::Status execute_rp_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id,
         uint32_t slice_size);
     grpc::Status execute_ppr_double_block_plan(
