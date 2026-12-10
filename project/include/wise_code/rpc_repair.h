@@ -26,6 +26,7 @@ public:
     void set_rate(std::uint64_t kbit_per_second);
     void reset();
     void pace(std::uint64_t payload_bytes);
+    std::chrono::system_clock::time_point reserve_system_deadline(std::uint64_t payload_bytes);
     std::uint64_t configured_kbit_per_second() const;
     std::uint64_t configured_bytes_per_second() const;
     std::uint64_t scheduled_payload_bytes() const;

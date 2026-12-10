@@ -26,6 +26,16 @@ static const char* WiseCodeRepairService_method_names[] = {
   "/wise_code_repair_proto.WiseCodeRepairService/WriteReplacement",
   "/wise_code_repair_proto.WiseCodeRepairService/PrepareAttempt",
   "/wise_code_repair_proto.WiseCodeRepairService/ReadReplacement",
+  "/wise_code_repair_proto.WiseCodeRepairService/ReadPipelineInputs",
+  "/wise_code_repair_proto.WiseCodeRepairService/PreparePipelineAttempt",
+  "/wise_code_repair_proto.WiseCodeRepairService/ExecutePipelineSlice",
+  "/wise_code_repair_proto.WiseCodeRepairService/RelayPipelineSlice",
+  "/wise_code_repair_proto.WiseCodeRepairService/FinalizePipelineAttempt",
+  "/wise_code_repair_proto.WiseCodeRepairService/GetPipelineAttemptStatus",
+  "/wise_code_repair_proto.WiseCodeRepairService/ReserveIngress",
+  "/wise_code_repair_proto.WiseCodeRepairService/PreparePipelineRelay",
+  "/wise_code_repair_proto.WiseCodeRepairService/PipelineFrameStream",
+  "/wise_code_repair_proto.WiseCodeRepairService/ReleasePipelineRelay",
 };
 
 std::unique_ptr< WiseCodeRepairService::Stub> WiseCodeRepairService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -39,6 +49,16 @@ WiseCodeRepairService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterfac
   , rpcmethod_WriteReplacement_(WiseCodeRepairService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_PrepareAttempt_(WiseCodeRepairService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_ReadReplacement_(WiseCodeRepairService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReadPipelineInputs_(WiseCodeRepairService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PreparePipelineAttempt_(WiseCodeRepairService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ExecutePipelineSlice_(WiseCodeRepairService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_RelayPipelineSlice_(WiseCodeRepairService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_FinalizePipelineAttempt_(WiseCodeRepairService_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_GetPipelineAttemptStatus_(WiseCodeRepairService_method_names[9], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReserveIngress_(WiseCodeRepairService_method_names[10], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PreparePipelineRelay_(WiseCodeRepairService_method_names[11], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PipelineFrameStream_(WiseCodeRepairService_method_names[12], options.suffix_for_stats(),::grpc::internal::RpcMethod::CLIENT_STREAMING, channel)
+  , rpcmethod_ReleasePipelineRelay_(WiseCodeRepairService_method_names[13], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status WiseCodeRepairService::Stub::ReadRanges(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadRangesRequest& request, ::wise_code_repair_proto::ReadRangesReply* response) {
@@ -133,6 +153,229 @@ void WiseCodeRepairService::Stub::async::ReadReplacement(::grpc::ClientContext* 
   return result;
 }
 
+::grpc::Status WiseCodeRepairService::Stub::ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::wise_code_repair_proto::ReadPipelineInputsReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ReadPipelineInputs_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReadPipelineInputs_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReadPipelineInputs_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>* WiseCodeRepairService::Stub::PrepareAsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::ReadPipelineInputsReply, ::wise_code_repair_proto::ReadPipelineInputsRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ReadPipelineInputs_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>* WiseCodeRepairService::Stub::AsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncReadPipelineInputsRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PreparePipelineAttempt_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PreparePipelineAttempt_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PreparePipelineAttempt_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>* WiseCodeRepairService::Stub::PrepareAsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PreparePipelineAttemptReply, ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PreparePipelineAttempt_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>* WiseCodeRepairService::Stub::AsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPreparePipelineAttemptRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ExecutePipelineSlice_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ExecutePipelineSlice_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ExecutePipelineSlice_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* WiseCodeRepairService::Stub::PrepareAsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PipelineSliceReply, ::wise_code_repair_proto::PipelineSliceRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ExecutePipelineSlice_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* WiseCodeRepairService::Stub::AsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncExecutePipelineSliceRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_RelayPipelineSlice_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RelayPipelineSlice_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RelayPipelineSlice_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* WiseCodeRepairService::Stub::PrepareAsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PipelineSliceReply, ::wise_code_repair_proto::PipelineSliceRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_RelayPipelineSlice_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* WiseCodeRepairService::Stub::AsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncRelayPipelineSliceRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_FinalizePipelineAttempt_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_FinalizePipelineAttempt_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_FinalizePipelineAttempt_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* WiseCodeRepairService::Stub::PrepareAsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::FinalizePipelineAttemptReply, ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_FinalizePipelineAttempt_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* WiseCodeRepairService::Stub::AsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncFinalizePipelineAttemptRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_GetPipelineAttemptStatus_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetPipelineAttemptStatus_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetPipelineAttemptStatus_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>* WiseCodeRepairService::Stub::PrepareAsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PipelineAttemptStatusReply, ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_GetPipelineAttemptStatus_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>* WiseCodeRepairService::Stub::AsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncGetPipelineAttemptStatusRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::wise_code_repair_proto::ReserveIngressReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ReserveIngress_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReserveIngress_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReserveIngress_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>* WiseCodeRepairService::Stub::PrepareAsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::ReserveIngressReply, ::wise_code_repair_proto::ReserveIngressRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ReserveIngress_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>* WiseCodeRepairService::Stub::AsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncReserveIngressRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::wise_code_repair_proto::PreparePipelineRelayReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PreparePipelineRelay_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PreparePipelineRelay_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PreparePipelineRelay_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>* WiseCodeRepairService::Stub::PrepareAsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::PreparePipelineRelayReply, ::wise_code_repair_proto::PreparePipelineRelayRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PreparePipelineRelay_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>* WiseCodeRepairService::Stub::AsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPreparePipelineRelayRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::ClientWriter< ::wise_code_repair_proto::PipelineFrame>* WiseCodeRepairService::Stub::PipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) {
+  return ::grpc::internal::ClientWriterFactory< ::wise_code_repair_proto::PipelineFrame>::Create(channel_.get(), rpcmethod_PipelineFrameStream_, context, response);
+}
+
+void WiseCodeRepairService::Stub::async::PipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::ClientWriteReactor< ::wise_code_repair_proto::PipelineFrame>* reactor) {
+  ::grpc::internal::ClientCallbackWriterFactory< ::wise_code_repair_proto::PipelineFrame>::Create(stub_->channel_.get(), stub_->rpcmethod_PipelineFrameStream_, context, response, reactor);
+}
+
+::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>* WiseCodeRepairService::Stub::AsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq, void* tag) {
+  return ::grpc::internal::ClientAsyncWriterFactory< ::wise_code_repair_proto::PipelineFrame>::Create(channel_.get(), cq, rpcmethod_PipelineFrameStream_, context, response, true, tag);
+}
+
+::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>* WiseCodeRepairService::Stub::PrepareAsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncWriterFactory< ::wise_code_repair_proto::PipelineFrame>::Create(channel_.get(), cq, rpcmethod_PipelineFrameStream_, context, response, false, nullptr);
+}
+
+::grpc::Status WiseCodeRepairService::Stub::ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ReleasePipelineRelay_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReleasePipelineRelay_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ReleasePipelineRelay_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>* WiseCodeRepairService::Stub::PrepareAsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::ReleasePipelineRelayReply, ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ReleasePipelineRelay_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>* WiseCodeRepairService::Stub::AsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncReleasePipelineRelayRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 WiseCodeRepairService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       WiseCodeRepairService_method_names[0],
@@ -174,6 +417,106 @@ WiseCodeRepairService::Service::Service() {
              ::wise_code_repair_proto::ReadReplacementReply* resp) {
                return service->ReadReplacement(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[4],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::ReadPipelineInputsRequest* req,
+             ::wise_code_repair_proto::ReadPipelineInputsReply* resp) {
+               return service->ReadPipelineInputs(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[5],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PreparePipelineAttemptRequest* req,
+             ::wise_code_repair_proto::PreparePipelineAttemptReply* resp) {
+               return service->PreparePipelineAttempt(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[6],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PipelineSliceRequest* req,
+             ::wise_code_repair_proto::PipelineSliceReply* resp) {
+               return service->ExecutePipelineSlice(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[7],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PipelineSliceRequest* req,
+             ::wise_code_repair_proto::PipelineSliceReply* resp) {
+               return service->RelayPipelineSlice(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[8],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* req,
+             ::wise_code_repair_proto::FinalizePipelineAttemptReply* resp) {
+               return service->FinalizePipelineAttempt(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[9],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PipelineAttemptStatusRequest* req,
+             ::wise_code_repair_proto::PipelineAttemptStatusReply* resp) {
+               return service->GetPipelineAttemptStatus(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[10],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::ReserveIngressRequest* req,
+             ::wise_code_repair_proto::ReserveIngressReply* resp) {
+               return service->ReserveIngress(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[11],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::PreparePipelineRelayRequest* req,
+             ::wise_code_repair_proto::PreparePipelineRelayReply* resp) {
+               return service->PreparePipelineRelay(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[12],
+      ::grpc::internal::RpcMethod::CLIENT_STREAMING,
+      new ::grpc::internal::ClientStreamingHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineFrame, ::wise_code_repair_proto::PipelineStreamReply>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             ::grpc::ServerReader<::wise_code_repair_proto::PipelineFrame>* reader,
+             ::wise_code_repair_proto::PipelineStreamReply* resp) {
+               return service->PipelineFrameStream(ctx, reader, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[13],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::ReleasePipelineRelayRequest* req,
+             ::wise_code_repair_proto::ReleasePipelineRelayReply* resp) {
+               return service->ReleasePipelineRelay(ctx, req, resp);
+             }, this)));
 }
 
 WiseCodeRepairService::Service::~Service() {
@@ -201,6 +544,76 @@ WiseCodeRepairService::Service::~Service() {
 }
 
 ::grpc::Status WiseCodeRepairService::Service::ReadReplacement(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::ReadPipelineInputs(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::PreparePipelineAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::ExecutePipelineSlice(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::RelayPipelineSlice(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::FinalizePipelineAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::GetPipelineAttemptStatus(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::ReserveIngress(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::PreparePipelineRelay(::grpc::ServerContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::PipelineFrameStream(::grpc::ServerContext* context, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* reader, ::wise_code_repair_proto::PipelineStreamReply* response) {
+  (void) context;
+  (void) reader;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::ReleasePipelineRelay(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response) {
   (void) context;
   (void) request;
   (void) response;

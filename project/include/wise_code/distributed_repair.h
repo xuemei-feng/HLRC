@@ -5,6 +5,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include "wise_code/single_repair.h"
 
 namespace ECProject::WiseCode::DistributedRepair {
 namespace fs = std::filesystem;
@@ -47,4 +48,18 @@ private:
 bool safe_relative_path(const fs::path&);
 fs::path resolve_beneath(const fs::path& root, const std::string& relative);
 std::string replacement_relative_path(std::uint32_t node, std::uint64_t stripe, std::uint32_t chunk);
+struct PipelineParticipant {
+    std::uint32_t logical_node{};
+    Endpoint endpoint;
+    bool target{};
+    std::vector<std::size_t> input_indices;
+};
+struct PipelineRoute {
+    std::vector<PipelineParticipant> participants;
+    std::string digest;
+};
+PipelineRoute build_pipeline_route(
+    const SingleRepair::Repairer&, std::size_t lost,
+    const DistributedPlacementCatalog&, const NodeCatalog&,
+    std::uint64_t stripe, std::uint32_t replacement_node);
 }  // namespace ECProject::WiseCode::DistributedRepair

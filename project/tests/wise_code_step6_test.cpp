@@ -349,6 +349,41 @@ void test_single_repair(R::Encoder& encoder, const R::CodewordChunks& codeword) 
             }, {S::BulkRecoveryKernel::Optimized, 0U}); },
         "zero bulk recovery workers accepted");
 
+    for (const auto lost : {0U, 4U}) {
+        const auto& inputs = repairer.pipeline_inputs(lost);
+        const auto symbols = 7U;
+        std::vector<std::size_t> all_indices;
+        std::vector<S::BulkByteView> all_views;
+        for (std::size_t index = 0; index < inputs.size(); ++index) {
+            all_indices.push_back(index);
+            const auto& value = bytes[inputs[index].chunk][inputs[index].subchunk];
+            all_views.push_back({value.data(), value.size()});
+        }
+        const auto direct = repairer.recover_bulk_bytes_with_reader(
+            lost, symbols, [&](std::size_t chunk, std::size_t subchunk) {
+                const auto& value = bytes[chunk][subchunk];
+                return S::BulkByteView{value.data(), value.size()};
+            }, {S::BulkRecoveryKernel::Scalar, 1U});
+        std::vector<std::uint8_t> sum(direct.size(), 0U);
+        const std::size_t participant_count =
+            (lost == 0U ? 12U : 11U) + 1U;
+        for (std::size_t owner = 0; owner < participant_count; ++owner) {
+            std::vector<std::size_t> indices;
+            std::vector<S::BulkByteView> views;
+            for (std::size_t index = owner; index < inputs.size(); index += participant_count) {
+                indices.push_back(index);
+                views.push_back(all_views[index]);
+            }
+            const auto partial = repairer.compute_partial_slice(
+                lost, indices, views, symbols, S::BulkRecoveryKernel::Scalar);
+            for (std::size_t i = 0; i < sum.size(); ++i) sum[i] ^= partial[i];
+        }
+        require(sum == direct, "pipeline partial XOR differs from direct recovery");
+        require(std::any_of(inputs.begin(), inputs.end(), [](const auto& input) {
+            return std::count_if(input.outputs.begin(), input.outputs.end(),
+                [](GF::Element coefficient) { return coefficient != GF::kZero; }) > 1;
+        }), "pipeline plan has no multi-output fanout input");
+    }
     require_throws<std::invalid_argument>(
         [&] { repairer.bulk_work_estimate(W::Structure::kN); },
         "out-of-range bulk estimate accepted");

@@ -63,6 +63,78 @@ class WiseCodeRepairService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadReplacementReply>> PrepareAsyncReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadReplacementReply>>(PrepareAsyncReadReplacementRaw(context, request, cq));
     }
+    virtual ::grpc::Status ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::wise_code_repair_proto::ReadPipelineInputsReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>> AsyncReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>>(AsyncReadPipelineInputsRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>> PrepareAsyncReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>>(PrepareAsyncReadPipelineInputsRaw(context, request, cq));
+    }
+    virtual ::grpc::Status PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>> AsyncPreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>>(AsyncPreparePipelineAttemptRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>> PrepareAsyncPreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>>(PrepareAsyncPreparePipelineAttemptRaw(context, request, cq));
+    }
+    virtual ::grpc::Status ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>> AsyncExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>>(AsyncExecutePipelineSliceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>> PrepareAsyncExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>>(PrepareAsyncExecutePipelineSliceRaw(context, request, cq));
+    }
+    virtual ::grpc::Status RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>> AsyncRelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>>(AsyncRelayPipelineSliceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>> PrepareAsyncRelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>>(PrepareAsyncRelayPipelineSliceRaw(context, request, cq));
+    }
+    virtual ::grpc::Status FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>> AsyncFinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>>(AsyncFinalizePipelineAttemptRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>> PrepareAsyncFinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>>(PrepareAsyncFinalizePipelineAttemptRaw(context, request, cq));
+    }
+    virtual ::grpc::Status GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>> AsyncGetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>>(AsyncGetPipelineAttemptStatusRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>> PrepareAsyncGetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>>(PrepareAsyncGetPipelineAttemptStatusRaw(context, request, cq));
+    }
+    virtual ::grpc::Status ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::wise_code_repair_proto::ReserveIngressReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>> AsyncReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>>(AsyncReserveIngressRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>> PrepareAsyncReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>>(PrepareAsyncReserveIngressRaw(context, request, cq));
+    }
+    virtual ::grpc::Status PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::wise_code_repair_proto::PreparePipelineRelayReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>> AsyncPreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>>(AsyncPreparePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>> PrepareAsyncPreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>>(PrepareAsyncPreparePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientWriterInterface< ::wise_code_repair_proto::PipelineFrame>> PipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) {
+      return std::unique_ptr< ::grpc::ClientWriterInterface< ::wise_code_repair_proto::PipelineFrame>>(PipelineFrameStreamRaw(context, response));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>> AsyncPipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>>(AsyncPipelineFrameStreamRaw(context, response, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>> PrepareAsyncPipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>>(PrepareAsyncPipelineFrameStreamRaw(context, response, cq));
+    }
+    virtual ::grpc::Status ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>> AsyncReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>>(AsyncReleasePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>> PrepareAsyncReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>>(PrepareAsyncReleasePipelineRelayRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
@@ -74,6 +146,25 @@ class WiseCodeRepairService final {
       virtual void PrepareAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, std::function<void(::grpc::Status)>) = 0;
       virtual void ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void PipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::ClientWriteReactor< ::wise_code_repair_proto::PipelineFrame>* reactor) = 0;
+      virtual void ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -87,6 +178,27 @@ class WiseCodeRepairService final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PrepareAttemptReply>* PrepareAsyncPrepareAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadReplacementReply>* AsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadReplacementReply>* PrepareAsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>* AsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReadPipelineInputsReply>* PrepareAsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>* AsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineAttemptReply>* PrepareAsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>* AsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>* PrepareAsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>* AsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineSliceReply>* PrepareAsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* AsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* PrepareAsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>* AsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PipelineAttemptStatusReply>* PrepareAsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>* AsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReserveIngressReply>* PrepareAsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>* AsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::PreparePipelineRelayReply>* PrepareAsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientWriterInterface< ::wise_code_repair_proto::PipelineFrame>* PipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) = 0;
+    virtual ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>* AsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncWriterInterface< ::wise_code_repair_proto::PipelineFrame>* PrepareAsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>* AsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::wise_code_repair_proto::ReleasePipelineRelayReply>* PrepareAsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -119,6 +231,78 @@ class WiseCodeRepairService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>> PrepareAsyncReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>>(PrepareAsyncReadReplacementRaw(context, request, cq));
     }
+    ::grpc::Status ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::wise_code_repair_proto::ReadPipelineInputsReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>> AsyncReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>>(AsyncReadPipelineInputsRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>> PrepareAsyncReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>>(PrepareAsyncReadPipelineInputsRaw(context, request, cq));
+    }
+    ::grpc::Status PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>> AsyncPreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>>(AsyncPreparePipelineAttemptRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>> PrepareAsyncPreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>>(PrepareAsyncPreparePipelineAttemptRaw(context, request, cq));
+    }
+    ::grpc::Status ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>> AsyncExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>>(AsyncExecutePipelineSliceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>> PrepareAsyncExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>>(PrepareAsyncExecutePipelineSliceRaw(context, request, cq));
+    }
+    ::grpc::Status RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::wise_code_repair_proto::PipelineSliceReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>> AsyncRelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>>(AsyncRelayPipelineSliceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>> PrepareAsyncRelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>>(PrepareAsyncRelayPipelineSliceRaw(context, request, cq));
+    }
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>> AsyncFinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>>(AsyncFinalizePipelineAttemptRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>> PrepareAsyncFinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>>(PrepareAsyncFinalizePipelineAttemptRaw(context, request, cq));
+    }
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>> AsyncGetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>>(AsyncGetPipelineAttemptStatusRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>> PrepareAsyncGetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>>(PrepareAsyncGetPipelineAttemptStatusRaw(context, request, cq));
+    }
+    ::grpc::Status ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::wise_code_repair_proto::ReserveIngressReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>> AsyncReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>>(AsyncReserveIngressRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>> PrepareAsyncReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>>(PrepareAsyncReserveIngressRaw(context, request, cq));
+    }
+    ::grpc::Status PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::wise_code_repair_proto::PreparePipelineRelayReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>> AsyncPreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>>(AsyncPreparePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>> PrepareAsyncPreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>>(PrepareAsyncPreparePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientWriter< ::wise_code_repair_proto::PipelineFrame>> PipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) {
+      return std::unique_ptr< ::grpc::ClientWriter< ::wise_code_repair_proto::PipelineFrame>>(PipelineFrameStreamRaw(context, response));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>> AsyncPipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>>(AsyncPipelineFrameStreamRaw(context, response, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>> PrepareAsyncPipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>>(PrepareAsyncPipelineFrameStreamRaw(context, response, cq));
+    }
+    ::grpc::Status ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>> AsyncReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>>(AsyncReleasePipelineRelayRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>> PrepareAsyncReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>>(PrepareAsyncReleasePipelineRelayRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
@@ -130,6 +314,25 @@ class WiseCodeRepairService final {
       void PrepareAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) override;
       void ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, std::function<void(::grpc::Status)>) override;
       void ReadReplacement(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, std::function<void(::grpc::Status)>) override;
+      void ReadPipelineInputs(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, std::function<void(::grpc::Status)>) override;
+      void PreparePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)>) override;
+      void ExecutePipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, std::function<void(::grpc::Status)>) override;
+      void RelayPipelineSlice(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, std::function<void(::grpc::Status)>) override;
+      void FinalizePipelineAttempt(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, std::function<void(::grpc::Status)>) override;
+      void GetPipelineAttemptStatus(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, std::function<void(::grpc::Status)>) override;
+      void ReserveIngress(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, std::function<void(::grpc::Status)>) override;
+      void PreparePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void PipelineFrameStream(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::ClientWriteReactor< ::wise_code_repair_proto::PipelineFrame>* reactor) override;
+      void ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, std::function<void(::grpc::Status)>) override;
+      void ReleasePipelineRelay(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -149,10 +352,41 @@ class WiseCodeRepairService final {
     ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PrepareAttemptReply>* PrepareAsyncPrepareAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>* AsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadReplacementReply>* PrepareAsyncReadReplacementRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadReplacementRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>* AsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadPipelineInputsReply>* PrepareAsyncReadPipelineInputsRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>* AsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineAttemptReply>* PrepareAsyncPreparePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* AsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* PrepareAsyncExecutePipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* AsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineSliceReply>* PrepareAsyncRelayPipelineSliceRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineSliceRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* AsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* PrepareAsyncFinalizePipelineAttemptRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>* AsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PipelineAttemptStatusReply>* PrepareAsyncGetPipelineAttemptStatusRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>* AsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReserveIngressReply>* PrepareAsyncReserveIngressRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReserveIngressRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>* AsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::PreparePipelineRelayReply>* PrepareAsyncPreparePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientWriter< ::wise_code_repair_proto::PipelineFrame>* PipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) override;
+    ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>* AsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncWriter< ::wise_code_repair_proto::PipelineFrame>* PrepareAsyncPipelineFrameStreamRaw(::grpc::ClientContext* context, ::wise_code_repair_proto::PipelineStreamReply* response, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>* AsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReleasePipelineRelayReply>* PrepareAsyncReleasePipelineRelayRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_ReadRanges_;
     const ::grpc::internal::RpcMethod rpcmethod_WriteReplacement_;
     const ::grpc::internal::RpcMethod rpcmethod_PrepareAttempt_;
     const ::grpc::internal::RpcMethod rpcmethod_ReadReplacement_;
+    const ::grpc::internal::RpcMethod rpcmethod_ReadPipelineInputs_;
+    const ::grpc::internal::RpcMethod rpcmethod_PreparePipelineAttempt_;
+    const ::grpc::internal::RpcMethod rpcmethod_ExecutePipelineSlice_;
+    const ::grpc::internal::RpcMethod rpcmethod_RelayPipelineSlice_;
+    const ::grpc::internal::RpcMethod rpcmethod_FinalizePipelineAttempt_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetPipelineAttemptStatus_;
+    const ::grpc::internal::RpcMethod rpcmethod_ReserveIngress_;
+    const ::grpc::internal::RpcMethod rpcmethod_PreparePipelineRelay_;
+    const ::grpc::internal::RpcMethod rpcmethod_PipelineFrameStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_ReleasePipelineRelay_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -164,6 +398,16 @@ class WiseCodeRepairService final {
     virtual ::grpc::Status WriteReplacement(::grpc::ServerContext* context, const ::wise_code_repair_proto::WriteReplacementRequest* request, ::wise_code_repair_proto::WriteReplacementReply* response);
     virtual ::grpc::Status PrepareAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::PrepareAttemptRequest* request, ::wise_code_repair_proto::PrepareAttemptReply* response);
     virtual ::grpc::Status ReadReplacement(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadReplacementRequest* request, ::wise_code_repair_proto::ReadReplacementReply* response);
+    virtual ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response);
+    virtual ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response);
+    virtual ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response);
+    virtual ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response);
+    virtual ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response);
+    virtual ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response);
+    virtual ::grpc::Status ReserveIngress(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response);
+    virtual ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response);
+    virtual ::grpc::Status PipelineFrameStream(::grpc::ServerContext* context, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* reader, ::wise_code_repair_proto::PipelineStreamReply* response);
+    virtual ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_ReadRanges : public BaseClass {
@@ -245,7 +489,207 @@ class WiseCodeRepairService final {
       ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_ReadRanges<WithAsyncMethod_WriteReplacement<WithAsyncMethod_PrepareAttempt<WithAsyncMethod_ReadReplacement<Service > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodAsync(4);
+    }
+    ~WithAsyncMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReadPipelineInputs(::grpc::ServerContext* context, ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::ReadPipelineInputsReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodAsync(5);
+    }
+    ~WithAsyncMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPreparePipelineAttempt(::grpc::ServerContext* context, ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::PreparePipelineAttemptReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodAsync(6);
+    }
+    ~WithAsyncMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestExecutePipelineSlice(::grpc::ServerContext* context, ::wise_code_repair_proto::PipelineSliceRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::PipelineSliceReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(6, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodAsync(7);
+    }
+    ~WithAsyncMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRelayPipelineSlice(::grpc::ServerContext* context, ::wise_code_repair_proto::PipelineSliceRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::PipelineSliceReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(7, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodAsync(8);
+    }
+    ~WithAsyncMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestFinalizePipelineAttempt(::grpc::ServerContext* context, ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::FinalizePipelineAttemptReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(8, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodAsync(9);
+    }
+    ~WithAsyncMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetPipelineAttemptStatus(::grpc::ServerContext* context, ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::PipelineAttemptStatusReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(9, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodAsync(10);
+    }
+    ~WithAsyncMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReserveIngress(::grpc::ServerContext* context, ::wise_code_repair_proto::ReserveIngressRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::ReserveIngressReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(10, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodAsync(11);
+    }
+    ~WithAsyncMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPreparePipelineRelay(::grpc::ServerContext* context, ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::PreparePipelineRelayReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_PipelineFrameStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_PipelineFrameStream() {
+      ::grpc::Service::MarkMethodAsync(12);
+    }
+    ~WithAsyncMethod_PipelineFrameStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PipelineFrameStream(::grpc::ServerContext* /*context*/, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* /*reader*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPipelineFrameStream(::grpc::ServerContext* context, ::grpc::ServerAsyncReader< ::wise_code_repair_proto::PipelineStreamReply, ::wise_code_repair_proto::PipelineFrame>* reader, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncClientStreaming(12, context, reader, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodAsync(13);
+    }
+    ~WithAsyncMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReleasePipelineRelay(::grpc::ServerContext* context, ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::grpc::ServerAsyncResponseWriter< ::wise_code_repair_proto::ReleasePipelineRelayReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(13, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_ReadRanges<WithAsyncMethod_WriteReplacement<WithAsyncMethod_PrepareAttempt<WithAsyncMethod_ReadReplacement<WithAsyncMethod_ReadPipelineInputs<WithAsyncMethod_PreparePipelineAttempt<WithAsyncMethod_ExecutePipelineSlice<WithAsyncMethod_RelayPipelineSlice<WithAsyncMethod_FinalizePipelineAttempt<WithAsyncMethod_GetPipelineAttemptStatus<WithAsyncMethod_ReserveIngress<WithAsyncMethod_PreparePipelineRelay<WithAsyncMethod_PipelineFrameStream<WithAsyncMethod_ReleasePipelineRelay<Service > > > > > > > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_ReadRanges : public BaseClass {
    private:
@@ -354,7 +798,272 @@ class WiseCodeRepairService final {
     virtual ::grpc::ServerUnaryReactor* ReadReplacement(
       ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::ReadReplacementRequest* /*request*/, ::wise_code_repair_proto::ReadReplacementReply* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_ReadRanges<WithCallbackMethod_WriteReplacement<WithCallbackMethod_PrepareAttempt<WithCallbackMethod_ReadReplacement<Service > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodCallback(4,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::ReadPipelineInputsRequest* request, ::wise_code_repair_proto::ReadPipelineInputsReply* response) { return this->ReadPipelineInputs(context, request, response); }));}
+    void SetMessageAllocatorFor_ReadPipelineInputs(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(4);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReadPipelineInputs(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodCallback(5,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* request, ::wise_code_repair_proto::PreparePipelineAttemptReply* response) { return this->PreparePipelineAttempt(context, request, response); }));}
+    void SetMessageAllocatorFor_PreparePipelineAttempt(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(5);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PreparePipelineAttempt(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodCallback(6,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response) { return this->ExecutePipelineSlice(context, request, response); }));}
+    void SetMessageAllocatorFor_ExecutePipelineSlice(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(6);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ExecutePipelineSlice(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodCallback(7,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::PipelineSliceRequest* request, ::wise_code_repair_proto::PipelineSliceReply* response) { return this->RelayPipelineSlice(context, request, response); }));}
+    void SetMessageAllocatorFor_RelayPipelineSlice(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(7);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RelayPipelineSlice(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodCallback(8,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* request, ::wise_code_repair_proto::FinalizePipelineAttemptReply* response) { return this->FinalizePipelineAttempt(context, request, response); }));}
+    void SetMessageAllocatorFor_FinalizePipelineAttempt(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(8);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* FinalizePipelineAttempt(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodCallback(9,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* request, ::wise_code_repair_proto::PipelineAttemptStatusReply* response) { return this->GetPipelineAttemptStatus(context, request, response); }));}
+    void SetMessageAllocatorFor_GetPipelineAttemptStatus(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(9);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetPipelineAttemptStatus(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodCallback(10,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::ReserveIngressRequest* request, ::wise_code_repair_proto::ReserveIngressReply* response) { return this->ReserveIngress(context, request, response); }));}
+    void SetMessageAllocatorFor_ReserveIngress(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(10);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReserveIngress(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodCallback(11,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::PreparePipelineRelayRequest* request, ::wise_code_repair_proto::PreparePipelineRelayReply* response) { return this->PreparePipelineRelay(context, request, response); }));}
+    void SetMessageAllocatorFor_PreparePipelineRelay(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(11);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PreparePipelineRelay(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_PipelineFrameStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_PipelineFrameStream() {
+      ::grpc::Service::MarkMethodCallback(12,
+          new ::grpc::internal::CallbackClientStreamingHandler< ::wise_code_repair_proto::PipelineFrame, ::wise_code_repair_proto::PipelineStreamReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, ::wise_code_repair_proto::PipelineStreamReply* response) { return this->PipelineFrameStream(context, response); }));
+    }
+    ~WithCallbackMethod_PipelineFrameStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PipelineFrameStream(::grpc::ServerContext* /*context*/, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* /*reader*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerReadReactor< ::wise_code_repair_proto::PipelineFrame>* PipelineFrameStream(
+      ::grpc::CallbackServerContext* /*context*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodCallback(13,
+          new ::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* request, ::wise_code_repair_proto::ReleasePipelineRelayReply* response) { return this->ReleasePipelineRelay(context, request, response); }));}
+    void SetMessageAllocatorFor_ReleasePipelineRelay(
+        ::grpc::MessageAllocator< ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(13);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReleasePipelineRelay(
+      ::grpc::CallbackServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_ReadRanges<WithCallbackMethod_WriteReplacement<WithCallbackMethod_PrepareAttempt<WithCallbackMethod_ReadReplacement<WithCallbackMethod_ReadPipelineInputs<WithCallbackMethod_PreparePipelineAttempt<WithCallbackMethod_ExecutePipelineSlice<WithCallbackMethod_RelayPipelineSlice<WithCallbackMethod_FinalizePipelineAttempt<WithCallbackMethod_GetPipelineAttemptStatus<WithCallbackMethod_ReserveIngress<WithCallbackMethod_PreparePipelineRelay<WithCallbackMethod_PipelineFrameStream<WithCallbackMethod_ReleasePipelineRelay<Service > > > > > > > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_ReadRanges : public BaseClass {
@@ -420,6 +1129,176 @@ class WiseCodeRepairService final {
     }
     // disable synchronous version of this method
     ::grpc::Status ReadReplacement(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadReplacementRequest* /*request*/, ::wise_code_repair_proto::ReadReplacementReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodGeneric(4);
+    }
+    ~WithGenericMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodGeneric(5);
+    }
+    ~WithGenericMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodGeneric(6);
+    }
+    ~WithGenericMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodGeneric(7);
+    }
+    ~WithGenericMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodGeneric(8);
+    }
+    ~WithGenericMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodGeneric(9);
+    }
+    ~WithGenericMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodGeneric(10);
+    }
+    ~WithGenericMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodGeneric(11);
+    }
+    ~WithGenericMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_PipelineFrameStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_PipelineFrameStream() {
+      ::grpc::Service::MarkMethodGeneric(12);
+    }
+    ~WithGenericMethod_PipelineFrameStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PipelineFrameStream(::grpc::ServerContext* /*context*/, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* /*reader*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodGeneric(13);
+    }
+    ~WithGenericMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -502,6 +1381,206 @@ class WiseCodeRepairService final {
     }
     void RequestReadReplacement(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodRaw(4);
+    }
+    ~WithRawMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReadPipelineInputs(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodRaw(5);
+    }
+    ~WithRawMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPreparePipelineAttempt(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodRaw(6);
+    }
+    ~WithRawMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestExecutePipelineSlice(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(6, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodRaw(7);
+    }
+    ~WithRawMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRelayPipelineSlice(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(7, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodRaw(8);
+    }
+    ~WithRawMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestFinalizePipelineAttempt(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(8, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodRaw(9);
+    }
+    ~WithRawMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetPipelineAttemptStatus(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(9, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodRaw(10);
+    }
+    ~WithRawMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReserveIngress(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(10, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodRaw(11);
+    }
+    ~WithRawMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPreparePipelineRelay(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_PipelineFrameStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_PipelineFrameStream() {
+      ::grpc::Service::MarkMethodRaw(12);
+    }
+    ~WithRawMethod_PipelineFrameStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PipelineFrameStream(::grpc::ServerContext* /*context*/, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* /*reader*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPipelineFrameStream(::grpc::ServerContext* context, ::grpc::ServerAsyncReader< ::grpc::ByteBuffer, ::grpc::ByteBuffer>* reader, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncClientStreaming(12, context, reader, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodRaw(13);
+    }
+    ~WithRawMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestReleasePipelineRelay(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(13, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -590,6 +1669,226 @@ class WiseCodeRepairService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     virtual ::grpc::ServerUnaryReactor* ReadReplacement(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodRawCallback(4,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ReadPipelineInputs(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReadPipelineInputs(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodRawCallback(5,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->PreparePipelineAttempt(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PreparePipelineAttempt(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodRawCallback(6,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ExecutePipelineSlice(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ExecutePipelineSlice(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodRawCallback(7,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->RelayPipelineSlice(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RelayPipelineSlice(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodRawCallback(8,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->FinalizePipelineAttempt(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* FinalizePipelineAttempt(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodRawCallback(9,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->GetPipelineAttemptStatus(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetPipelineAttemptStatus(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodRawCallback(10,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ReserveIngress(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReserveIngress(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodRawCallback(11,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->PreparePipelineRelay(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* PreparePipelineRelay(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_PipelineFrameStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_PipelineFrameStream() {
+      ::grpc::Service::MarkMethodRawCallback(12,
+          new ::grpc::internal::CallbackClientStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, ::grpc::ByteBuffer* response) { return this->PipelineFrameStream(context, response); }));
+    }
+    ~WithRawCallbackMethod_PipelineFrameStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PipelineFrameStream(::grpc::ServerContext* /*context*/, ::grpc::ServerReader< ::wise_code_repair_proto::PipelineFrame>* /*reader*/, ::wise_code_repair_proto::PipelineStreamReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerReadReactor< ::grpc::ByteBuffer>* PipelineFrameStream(
+      ::grpc::CallbackServerContext* /*context*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodRawCallback(13,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ReleasePipelineRelay(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ReleasePipelineRelay(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -700,9 +1999,252 @@ class WiseCodeRepairService final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedReadReplacement(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::ReadReplacementRequest,::wise_code_repair_proto::ReadReplacementReply>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_ReadRanges<WithStreamedUnaryMethod_WriteReplacement<WithStreamedUnaryMethod_PrepareAttempt<WithStreamedUnaryMethod_ReadReplacement<Service > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ReadPipelineInputs : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ReadPipelineInputs() {
+      ::grpc::Service::MarkMethodStreamed(4,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply>* streamer) {
+                       return this->StreamedReadPipelineInputs(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ReadPipelineInputs() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ReadPipelineInputs(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReadPipelineInputsRequest* /*request*/, ::wise_code_repair_proto::ReadPipelineInputsReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedReadPipelineInputs(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::ReadPipelineInputsRequest,::wise_code_repair_proto::ReadPipelineInputsReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_PreparePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_PreparePipelineAttempt() {
+      ::grpc::Service::MarkMethodStreamed(5,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply>* streamer) {
+                       return this->StreamedPreparePipelineAttempt(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_PreparePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status PreparePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedPreparePipelineAttempt(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::PreparePipelineAttemptRequest,::wise_code_repair_proto::PreparePipelineAttemptReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ExecutePipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ExecutePipelineSlice() {
+      ::grpc::Service::MarkMethodStreamed(6,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>* streamer) {
+                       return this->StreamedExecutePipelineSlice(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ExecutePipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ExecutePipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedExecutePipelineSlice(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::PipelineSliceRequest,::wise_code_repair_proto::PipelineSliceReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_RelayPipelineSlice : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_RelayPipelineSlice() {
+      ::grpc::Service::MarkMethodStreamed(7,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply>* streamer) {
+                       return this->StreamedRelayPipelineSlice(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_RelayPipelineSlice() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status RelayPipelineSlice(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineSliceRequest* /*request*/, ::wise_code_repair_proto::PipelineSliceReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedRelayPipelineSlice(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::PipelineSliceRequest,::wise_code_repair_proto::PipelineSliceReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_FinalizePipelineAttempt : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_FinalizePipelineAttempt() {
+      ::grpc::Service::MarkMethodStreamed(8,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply>* streamer) {
+                       return this->StreamedFinalizePipelineAttempt(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_FinalizePipelineAttempt() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status FinalizePipelineAttempt(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::FinalizePipelineAttemptRequest* /*request*/, ::wise_code_repair_proto::FinalizePipelineAttemptReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedFinalizePipelineAttempt(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::FinalizePipelineAttemptRequest,::wise_code_repair_proto::FinalizePipelineAttemptReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_GetPipelineAttemptStatus : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_GetPipelineAttemptStatus() {
+      ::grpc::Service::MarkMethodStreamed(9,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply>* streamer) {
+                       return this->StreamedGetPipelineAttemptStatus(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_GetPipelineAttemptStatus() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetPipelineAttemptStatus(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PipelineAttemptStatusRequest* /*request*/, ::wise_code_repair_proto::PipelineAttemptStatusReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedGetPipelineAttemptStatus(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::PipelineAttemptStatusRequest,::wise_code_repair_proto::PipelineAttemptStatusReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ReserveIngress : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ReserveIngress() {
+      ::grpc::Service::MarkMethodStreamed(10,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply>* streamer) {
+                       return this->StreamedReserveIngress(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ReserveIngress() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ReserveIngress(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReserveIngressRequest* /*request*/, ::wise_code_repair_proto::ReserveIngressReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedReserveIngress(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::ReserveIngressRequest,::wise_code_repair_proto::ReserveIngressReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_PreparePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_PreparePipelineRelay() {
+      ::grpc::Service::MarkMethodStreamed(11,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply>* streamer) {
+                       return this->StreamedPreparePipelineRelay(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_PreparePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status PreparePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::PreparePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::PreparePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedPreparePipelineRelay(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::PreparePipelineRelayRequest,::wise_code_repair_proto::PreparePipelineRelayReply>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ReleasePipelineRelay : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ReleasePipelineRelay() {
+      ::grpc::Service::MarkMethodStreamed(13,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply>* streamer) {
+                       return this->StreamedReleasePipelineRelay(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ReleasePipelineRelay() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ReleasePipelineRelay(::grpc::ServerContext* /*context*/, const ::wise_code_repair_proto::ReleasePipelineRelayRequest* /*request*/, ::wise_code_repair_proto::ReleasePipelineRelayReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedReleasePipelineRelay(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::wise_code_repair_proto::ReleasePipelineRelayRequest,::wise_code_repair_proto::ReleasePipelineRelayReply>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_ReadRanges<WithStreamedUnaryMethod_WriteReplacement<WithStreamedUnaryMethod_PrepareAttempt<WithStreamedUnaryMethod_ReadReplacement<WithStreamedUnaryMethod_ReadPipelineInputs<WithStreamedUnaryMethod_PreparePipelineAttempt<WithStreamedUnaryMethod_ExecutePipelineSlice<WithStreamedUnaryMethod_RelayPipelineSlice<WithStreamedUnaryMethod_FinalizePipelineAttempt<WithStreamedUnaryMethod_GetPipelineAttemptStatus<WithStreamedUnaryMethod_ReserveIngress<WithStreamedUnaryMethod_PreparePipelineRelay<WithStreamedUnaryMethod_ReleasePipelineRelay<Service > > > > > > > > > > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_ReadRanges<WithStreamedUnaryMethod_WriteReplacement<WithStreamedUnaryMethod_PrepareAttempt<WithStreamedUnaryMethod_ReadReplacement<Service > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_ReadRanges<WithStreamedUnaryMethod_WriteReplacement<WithStreamedUnaryMethod_PrepareAttempt<WithStreamedUnaryMethod_ReadReplacement<WithStreamedUnaryMethod_ReadPipelineInputs<WithStreamedUnaryMethod_PreparePipelineAttempt<WithStreamedUnaryMethod_ExecutePipelineSlice<WithStreamedUnaryMethod_RelayPipelineSlice<WithStreamedUnaryMethod_FinalizePipelineAttempt<WithStreamedUnaryMethod_GetPipelineAttemptStatus<WithStreamedUnaryMethod_ReserveIngress<WithStreamedUnaryMethod_PreparePipelineRelay<WithStreamedUnaryMethod_ReleasePipelineRelay<Service > > > > > > > > > > > > > StreamedService;
 };
 
 }  // namespace wise_code_repair_proto

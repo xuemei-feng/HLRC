@@ -37,4 +37,56 @@ void DistributedPlacementCatalog::validate()const{std::map<std::uint64_t,std::se
 void DistributedPlacementCatalog::commit(std::uint64_t s,std::uint32_t c,std::uint32_t old,std::uint64_t version,const NodeRecord& target,std::string path){auto i=records_.find({s,c});if(i==records_.end()||i->second.node_id!=old||i->second.version!=version)throw std::runtime_error("stale placement commit");for(auto&x:records_)if(x.second.stripe_id==s&&x.second.chunk_index!=c&&x.second.node_id==target.node_id)throw std::runtime_error("replacement node conflict");if(!safe_relative_path(path))throw std::runtime_error("unsafe replacement path");i->second.node_id=target.node_id;i->second.host=target.endpoint.host;i->second.port=target.endpoint.port;i->second.relative_path=std::move(path);++i->second.version;i->second.state=PlacementState::Healthy;validate();}
 void DistributedPlacementCatalog::export_atomic(const fs::path& path)const{auto tmp=fs::path(path.string()+".tmp."+std::to_string(::getpid()));{std::ofstream out(tmp,std::ios::trunc);if(!out)throw std::runtime_error("cannot write placement temp");out<<"stripe_id,chunk_index,node_id,host,port,relative_path,version,state\n";for(auto&r:snapshot())out<<r.stripe_id<<','<<r.chunk_index<<','<<r.node_id<<','<<r.host<<','<<r.port<<','<<r.relative_path<<','<<r.version<<','<<(r.state==PlacementState::Healthy?"HEALTHY":"FAILED")<<'\n';out.flush();if(!out)throw std::runtime_error("cannot flush placement temp");}int fd=::open(tmp.c_str(),O_RDONLY);if(fd<0||::fsync(fd)!=0){if(fd>=0)::close(fd);throw std::system_error(errno,std::generic_category(),"fsync placement");}::close(fd);fs::rename(tmp,path);}
 std::string replacement_relative_path(std::uint32_t node,std::uint64_t stripe,std::uint32_t chunk){std::ostringstream o;o<<"node_"<<std::setw(3)<<std::setfill('0')<<node<<"/stripe_"<<std::setw(6)<<stripe<<"_chunk_"<<std::setw(3)<<chunk<<".bin.replacement";return o.str();}
+
+PipelineRoute build_pipeline_route(
+    const SingleRepair::Repairer& repairer, std::size_t lost,
+    const DistributedPlacementCatalog& placement, const NodeCatalog& nodes,
+    std::uint64_t stripe, std::uint32_t replacement_node) {
+    PipelineRoute route;
+    const auto lost_position = Structure::chunk_position(lost);
+    for (std::size_t candidate = 0; candidate < Structure::kN; ++candidate) {
+        if (candidate == lost ||
+            Structure::chunk_position(candidate).template_position !=
+                lost_position.template_position) continue;
+        const auto record = placement.get(stripe, static_cast<std::uint32_t>(candidate));
+        if (record.state != PlacementState::Healthy) continue;
+        route.participants.push_back({record.node_id, {record.host, record.port}, false, {}});
+    }
+    const auto target = nodes.get(replacement_node);
+    route.participants.push_back({replacement_node, target.endpoint, true, {}});
+    const auto& inputs = repairer.pipeline_inputs(lost);
+    std::vector<std::size_t> loads(route.participants.size(), 0U);
+    std::size_t input = 0U;
+    while (input < inputs.size()) {
+        const auto chunk = inputs[input].chunk;
+        std::size_t end = input;
+        while (end < inputs.size() && inputs[end].chunk == chunk) ++end;
+        const auto owner = static_cast<std::size_t>(
+            std::min_element(loads.begin(), loads.end()) - loads.begin());
+        for (std::size_t index = input; index < end; ++index) {
+            route.participants[owner].input_indices.push_back(index);
+        }
+        loads[owner] += end - input;
+        input = end;
+    }
+    std::uint64_t hash = 1469598103934665603ULL;
+    const auto mix = [&](std::uint64_t value) {
+        for (unsigned i = 0; i < 8U; ++i) {
+            hash ^= static_cast<std::uint8_t>(value >> (i * 8U));
+            hash *= 1099511628211ULL;
+        }
+    };
+    mix(lost); mix(stripe); mix(replacement_node);
+    for (const auto& participant : route.participants) {
+        mix(participant.logical_node); mix(participant.target);
+        for (const auto input : participant.input_indices) {
+            mix(input); mix(inputs[input].chunk); mix(inputs[input].subchunk);
+            for (const auto coefficient : inputs[input].outputs) mix(coefficient);
+        }
+    }
+    std::ostringstream digest;
+    digest << std::hex << std::setw(16) << std::setfill('0') << hash;
+    route.digest = digest.str();
+    return route;
+}
 }  // namespace ECProject::WiseCode::DistributedRepair

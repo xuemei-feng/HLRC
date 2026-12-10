@@ -62,11 +62,22 @@ struct ByteRepairResult {
     RepairPlan plan;
 };
 
+struct PipelineInput {
+    std::size_t chunk;
+    std::size_t subchunk;
+    std::array<GF16::Element, Structure::kAlpha> outputs;
+};
+
 class Repairer {
 public:
     explicit Repairer(const std::string& artifact_path);
     RepairPlan plan(std::size_t lost) const;
     BulkWorkEstimate bulk_work_estimate(std::size_t lost) const;
+    const std::vector<PipelineInput>& pipeline_inputs(std::size_t lost) const;
+    std::vector<std::uint8_t> compute_partial_slice(
+        std::size_t lost, const std::vector<std::size_t>& input_indices,
+        const std::vector<BulkByteView>& inputs, std::size_t symbols,
+        BulkRecoveryKernel kernel = BulkRecoveryKernel::Simd) const;
     RepairResult repair(const ReferenceDecoder::PartialCodeword& partial,
                         std::size_t lost) const;
     RepairResult repair_with_reader(std::size_t lost, const HelperReader& reader) const;
@@ -86,11 +97,7 @@ private:
     RepairPlan build_plan(std::size_t lost) const;
 
     ParityCheck::NumericParityCheck parity_check_;
-    struct BulkCoefficient {
-        std::size_t chunk;
-        std::size_t subchunk;
-        std::array<GF16::Element, Structure::kAlpha> outputs;
-    };
+    using BulkCoefficient = PipelineInput;
     struct OutputCoefficient {
         std::size_t input_index;
         GF16::Element coefficient;

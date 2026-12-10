@@ -7,6 +7,16 @@ service WiseCodeRepairService {
   rpc WriteReplacement(WriteReplacementRequest) returns (WriteReplacementReply);
   rpc PrepareAttempt(PrepareAttemptRequest) returns (PrepareAttemptReply);
   rpc ReadReplacement(ReadReplacementRequest) returns (ReadReplacementReply);
+  rpc ReadPipelineInputs(ReadPipelineInputsRequest) returns (ReadPipelineInputsReply);
+  rpc PreparePipelineAttempt(PreparePipelineAttemptRequest) returns (PreparePipelineAttemptReply);
+  rpc ExecutePipelineSlice(PipelineSliceRequest) returns (PipelineSliceReply);
+  rpc RelayPipelineSlice(PipelineSliceRequest) returns (PipelineSliceReply);
+  rpc FinalizePipelineAttempt(FinalizePipelineAttemptRequest) returns (FinalizePipelineAttemptReply);
+  rpc GetPipelineAttemptStatus(PipelineAttemptStatusRequest) returns (PipelineAttemptStatusReply);
+  rpc ReserveIngress(ReserveIngressRequest) returns (ReserveIngressReply);
+  rpc PreparePipelineRelay(PreparePipelineRelayRequest) returns (PreparePipelineRelayReply);
+  rpc PipelineFrameStream(stream PipelineFrame) returns (PipelineStreamReply);
+  rpc ReleasePipelineRelay(ReleasePipelineRelayRequest) returns (ReleasePipelineRelayReply);
 }
 
 message Range {
@@ -19,6 +29,9 @@ message ReadRangesRequest {
   uint32 logical_node_id = 2;
   uint32 chunk_index = 3;
   repeated Range ranges = 4;
+  string requester_address = 5;
+  uint32 requester_node_id = 6;
+  string transfer_id = 7;
 }
 
 message ReadRangesReply {
@@ -69,3 +82,122 @@ message ReadReplacementReply {
   double storage_read_seconds = 3;
   string attempt_id = 4;
 }
+
+
+message PipelineIdentity {
+  uint64 stripe_id = 1;
+  uint32 lost_chunk = 2;
+  uint32 replacement_node_id = 3;
+  string attempt_id = 4;
+  string plan_digest = 5;
+  uint64 chunk_bytes = 6;
+  uint64 slice_bytes = 7;
+}
+message PipelineInputRef {
+  uint64 input_index = 1;
+  uint32 chunk_index = 2;
+  uint32 subchunk = 3;
+}
+message ReadPipelineInputsRequest {
+  PipelineIdentity identity = 1;
+  uint64 slice_offset = 2;
+  uint64 length = 3;
+  repeated PipelineInputRef inputs = 4;
+  string requester_address = 5;
+  uint32 requester_node_id = 6;
+  string transfer_id = 7;
+}
+message ReadPipelineInputsReply {
+  repeated bytes payloads = 1;
+  uint64 storage_read_bytes = 2;
+}
+message PreparePipelineAttemptRequest {
+  PipelineIdentity identity = 1;
+  uint64 expected_waves = 2;
+}
+message PreparePipelineAttemptReply { bool ok = 1; }
+message PipelineSliceRequest {
+  PipelineIdentity identity = 1;
+  uint64 wave_index = 2;
+  uint64 slice_offset = 3;
+  uint64 length = 4;
+  uint32 hop_index = 5;
+  bytes accumulator = 6;
+}
+message PipelineSliceReply {
+  bool ok = 1;
+  uint64 storage_read_bytes = 2;
+  uint64 local_helper_bytes = 3;
+  uint64 remote_helper_bytes = 4;
+  uint64 logical_chain_bytes = 5;
+  uint64 network_payload_bytes = 6;
+  uint64 hop_count = 7;
+  uint64 fanout_terms = 8;
+  uint64 duplicate_waves = 9;
+  uint64 peak_concurrent_waves = 10;
+  uint64 egress_paced_bytes = 11;
+}
+message FinalizePipelineAttemptRequest { PipelineIdentity identity = 1; }
+message FinalizePipelineAttemptReply {
+  bool ok = 1;
+  string path = 2;
+  string replacement_digest = 3;
+  uint64 storage_write_bytes = 4;
+}
+message PipelineAttemptStatusRequest { PipelineIdentity identity = 1; }
+message PipelineAttemptStatusReply {
+  bool prepared = 1;
+  bool finalized = 2;
+  uint64 received_waves = 3;
+  uint64 expected_waves = 4;
+  string replacement_digest = 5;
+  uint64 duplicate_waves = 6;
+}
+
+message ReserveIngressRequest {
+  string transfer_id = 1;
+  uint32 sender_node_id = 2;
+  uint32 receiver_node_id = 3;
+  uint64 payload_bytes = 4;
+  string attempt_id = 5;
+  string kind = 6;
+}
+message ReserveIngressReply {
+  bool ok = 1;
+  int64 deadline_unix_ns = 2;
+  bool duplicate = 3;
+}
+
+message PreparePipelineRelayRequest {
+  PipelineIdentity identity = 1;
+  uint32 participant_index = 2;
+}
+message PreparePipelineRelayReply {
+  bool ok = 1;
+  uint64 storage_read_bytes = 2;
+  uint64 local_helper_bytes = 3;
+  uint64 remote_helper_bytes = 4;
+  uint64 source_rpc_count = 5;
+  uint64 fanout_terms = 6;
+}
+message PipelineFrame {
+  PipelineIdentity identity = 1;
+  uint64 wave_index = 2;
+  uint64 slice_offset = 3;
+  uint64 length = 4;
+  uint32 hop_index = 5;
+  bytes accumulator = 6;
+}
+message PipelineStreamReply {
+  bool ok = 1;
+  uint64 waves = 2;
+  uint64 chain_stream_count = 3;
+  uint64 frame_count = 4;
+  uint64 logical_chain_bytes = 5;
+  uint64 network_payload_bytes = 6;
+  uint64 peak_queue_depth = 7;
+  uint64 egress_paced_bytes = 8;
+}
+
+message ReleasePipelineRelayRequest { PipelineIdentity identity = 1; }
+message ReleasePipelineRelayReply { bool ok = 1; }

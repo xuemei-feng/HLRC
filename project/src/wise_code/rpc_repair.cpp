@@ -51,22 +51,24 @@ void AggregateBandwidthLimiter::reset() {
     scheduled_bytes_ = 0;
     epoch_ = Clock::now();
 }
+std::chrono::system_clock::time_point AggregateBandwidthLimiter::reserve_system_deadline(std::uint64_t bytes) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (bytes_per_second_ == 0 || bytes == 0) return std::chrono::system_clock::now();
+    if (bytes > std::numeric_limits<std::uint64_t>::max() - scheduled_bytes_)
+        throw std::overflow_error("bandwidth limiter payload counter overflow");
+    const auto now_steady = Clock::now();
+    const auto now_system = std::chrono::system_clock::now();
+    if (scheduled_bytes_ == 0) epoch_ = now_steady;
+    scheduled_bytes_ += bytes;
+    const long double nanoseconds = static_cast<long double>(scheduled_bytes_) * 1000000000.0L /
+                                    static_cast<long double>(bytes_per_second_);
+    if (nanoseconds > static_cast<long double>(std::numeric_limits<std::int64_t>::max()))
+        throw std::overflow_error("bandwidth limiter schedule overflow");
+    const auto steady_deadline = epoch_ + std::chrono::nanoseconds(static_cast<std::int64_t>(nanoseconds));
+    return now_system + std::chrono::duration_cast<std::chrono::system_clock::duration>(steady_deadline - now_steady);
+}
 void AggregateBandwidthLimiter::pace(std::uint64_t bytes) {
-    Clock::time_point completion;
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (bytes_per_second_ == 0 || bytes == 0) return;
-        if (bytes > std::numeric_limits<std::uint64_t>::max() - scheduled_bytes_)
-            throw std::overflow_error("bandwidth limiter payload counter overflow");
-        if (scheduled_bytes_ == 0) epoch_ = Clock::now();
-        scheduled_bytes_ += bytes;
-        const long double nanoseconds = static_cast<long double>(scheduled_bytes_) * 1000000000.0L /
-                                        static_cast<long double>(bytes_per_second_);
-        if (nanoseconds > static_cast<long double>(std::numeric_limits<std::int64_t>::max()))
-            throw std::overflow_error("bandwidth limiter schedule overflow");
-        completion = epoch_ + std::chrono::nanoseconds(static_cast<std::int64_t>(nanoseconds));
-    }
-    std::this_thread::sleep_until(completion);
+    std::this_thread::sleep_until(reserve_system_deadline(bytes));
 }
 std::uint64_t AggregateBandwidthLimiter::configured_kbit_per_second() const { std::lock_guard<std::mutex> lock(mutex_); return kbit_per_second_; }
 std::uint64_t AggregateBandwidthLimiter::configured_bytes_per_second() const { std::lock_guard<std::mutex> lock(mutex_); return bytes_per_second_; }

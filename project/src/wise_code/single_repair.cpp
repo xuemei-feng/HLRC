@@ -517,6 +517,74 @@ BulkWorkEstimate Repairer::bulk_work_estimate(std::size_t lost) const {
     return {plans_[lost].total_elements, nonzero, nonzero};
 }
 
+const std::vector<PipelineInput>& Repairer::pipeline_inputs(std::size_t lost) const {
+    if (lost >= Structure::kN) throw std::invalid_argument("lost chunk index out of range");
+    return bulk_coefficients_[lost];
+}
+
+std::vector<std::uint8_t> Repairer::compute_partial_slice(
+    std::size_t lost, const std::vector<std::size_t>& input_indices,
+    const std::vector<BulkByteView>& inputs, std::size_t symbols,
+    BulkRecoveryKernel kernel) const {
+    if (lost >= Structure::kN || symbols == 0U || input_indices.size() != inputs.size()) {
+        throw std::invalid_argument("invalid pipeline partial request");
+    }
+    const std::size_t bytes = symbols * GF16::kSerializedElementSize;
+    std::vector<std::uint8_t> result(Structure::kAlpha * bytes, 0U);
+    const auto effective = effective_bulk_recovery_kernel(kernel);
+    for (std::size_t i = 0; i < input_indices.size(); ++i) {
+        const auto index = input_indices[i];
+        if (index >= bulk_coefficients_[lost].size() || inputs[i].data == nullptr ||
+            inputs[i].size != bytes) {
+            throw std::invalid_argument("invalid pipeline input view");
+        }
+        const auto& coefficients = bulk_coefficients_[lost][index].outputs;
+        for (std::size_t output = 0; output < Structure::kAlpha; ++output) {
+            if (coefficients[output] == GF16::kZero) continue;
+            auto* destination = result.data() + output * bytes;
+            if (effective == BulkRecoveryKernel::Simd ||
+                effective == BulkRecoveryKernel::SimdShift) {
+#if WISE_CODE_HAS_AVX2_TARGET
+                if (effective == BulkRecoveryKernel::Simd) {
+                    accumulate_table_avx2(inputs[i].data, destination, bytes,
+                                          coefficients[output],
+                                          nibble_tables()[coefficients[output]]);
+                } else {
+                    accumulate_avx2(inputs[i].data, destination, bytes,
+                                    coefficients[output]);
+                }
+#endif
+            } else {
+                for (std::size_t offset = 0; offset < bytes; offset += 2U) {
+                    const auto value = static_cast<GF16::Element>(
+                        (static_cast<GF16::Element>(inputs[i].data[offset]) << 8U) |
+                        inputs[i].data[offset + 1U]);
+                    GF16::Element current;
+                    std::memcpy(&current, destination + offset, sizeof(current));
+                    current = GF16::add(current, GF16::multiply(coefficients[output], value));
+                    std::memcpy(destination + offset, &current, sizeof(current));
+                }
+            }
+        }
+    }
+    if (effective == BulkRecoveryKernel::Simd ||
+        effective == BulkRecoveryKernel::SimdShift) {
+#if WISE_CODE_HAS_AVX2_TARGET
+        for (std::size_t output = 0; output < Structure::kAlpha; ++output) {
+            native_to_big_endian_avx2(result.data() + output * bytes, bytes);
+        }
+#endif
+    } else {
+        for (std::size_t offset = 0; offset < result.size(); offset += 2U) {
+            GF16::Element value;
+            std::memcpy(&value, result.data() + offset, sizeof(value));
+            result[offset] = static_cast<std::uint8_t>(value >> 8U);
+            result[offset + 1U] = static_cast<std::uint8_t>(value & 0xFFU);
+        }
+    }
+    return result;
+}
+
 ReferenceCodec::Chunk Repairer::recover_with_reader(
     std::size_t lost, const HelperReader& reader) const {
     if (!reader) throw std::invalid_argument("helper reader must not be empty");

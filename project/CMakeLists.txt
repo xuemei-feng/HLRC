@@ -1860,12 +1860,12 @@ target_include_directories(wise_code_distributed_repair PUBLIC ${CMAKE_CURRENT_S
 add_executable(wise_code_helper_server
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_helper_server.cpp)
 target_link_libraries(wise_code_helper_server PRIVATE
-    wise_code_distributed_repair wise_code_rpc_repair wise_code_repair_proto Threads::Threads)
+    wise_code_distributed_repair wise_code_rpc_repair wise_code_step6 wise_code_repair_proto Threads::Threads)
 
 add_executable(wise_code_multiprocess_dataset
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_multiprocess_dataset.cpp)
 target_link_libraries(wise_code_multiprocess_dataset PRIVATE
-    wise_code_distributed_repair wise_code_rpc_repair wise_code_reference_codec)
+    wise_code_distributed_repair wise_code_rpc_repair wise_code_step6 wise_code_reference_codec)
 target_compile_definitions(wise_code_multiprocess_dataset PRIVATE
     WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
 
@@ -1883,3 +1883,11 @@ add_test(NAME wise_code_multiprocess_repair_test
         $<TARGET_FILE:wise_code_repair_coordinator>
         ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
 set_tests_properties(wise_code_multiprocess_repair_test PROPERTIES TIMEOUT 120)
+add_test(NAME wise_code_one_proxy_per_node_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_one_proxy_per_node_test.py
+        $<TARGET_FILE:wise_code_multiprocess_dataset>
+        $<TARGET_FILE:wise_code_helper_server>
+        $<TARGET_FILE:wise_code_repair_coordinator>
+        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_multiprocess_demo.py)
+set_tests_properties(wise_code_one_proxy_per_node_test PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE)
