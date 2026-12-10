@@ -1,7 +1,22 @@
 cmake_minimum_required(VERSION 3.22)
+
 project(project)
 
 enable_testing()
+
+add_executable(repair_transport_strategy_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/repair_transport_strategy_test.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp)
+target_include_directories(repair_transport_strategy_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_test(NAME repair_transport_strategy_test COMMAND repair_transport_strategy_test)
+
+add_executable(rp_planner_test tests/rp_planner_test.cpp src/rp_planner.cpp src/rp_transport.cpp)
+target_include_directories(rp_planner_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_test(NAME rp_planner_test COMMAND rp_planner_test)
+
+add_executable(rp_transport_test tests/rp_transport_test.cpp src/rp_transport.cpp)
+target_include_directories(rp_transport_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_test(NAME rp_transport_test COMMAND rp_transport_test)
 
 # RepairBoost pure scheduler unit test (no gRPC dependency).
 add_executable(repair_worker_scheduler_test
@@ -161,13 +176,20 @@ foreach (_target
             ${CMAKE_CURRENT_SOURCE_DIR}/src/coordinator.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_planner.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_coordinator_executor.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/run_cpp/${_target}.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
@@ -214,6 +236,13 @@ target_include_directories(repair_node_planner_test PRIVATE ${CMAKE_CURRENT_SOUR
 target_link_libraries(repair_node_planner_test -lpthread -lJerasure -lgf_complete)
 add_test(NAME repair_node_planner_test COMMAND repair_node_planner_test)
 set_tests_properties(repair_node_planner_test PROPERTIES TIMEOUT 60)
+
+add_executable(rp_executor_test tests/rp_executor_test.cpp src/rp_executor.cpp
+    src/rp_planner.cpp src/rp_transport.cpp src/repair_partial_ops.cpp src/encoder.cpp
+    src/encoder_layout.cpp src/recovery_strategy.cpp ${ASM_SOURCES})
+target_include_directories(rp_executor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(rp_executor_test -lpthread -lJerasure -lgf_complete)
+add_test(NAME rp_executor_test COMMAND rp_executor_test)
 
 add_executable(ppr_planner_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_planner_test.cpp
@@ -275,6 +304,7 @@ add_test(NAME repair_benchmark_node_verify
 add_executable(encode_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/encode_benchmark.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
@@ -827,9 +857,14 @@ add_executable(proxy_gateway_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/proxy_gateway_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -848,9 +883,14 @@ add_executable(optimal_k64_quadruple_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k64_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -875,9 +915,14 @@ add_executable(optimal_k128_double_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_double_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -896,9 +941,14 @@ add_executable(olrc_k64_double_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/olrc_k64_double_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -917,9 +967,14 @@ add_executable(optimal_k128_triple_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_triple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -939,9 +994,14 @@ add_executable(optimal_k128_quadruple_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_k128_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -1323,9 +1383,14 @@ add_executable(nlrc_k64_quadruple_proxy_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/nlrc_k64_quadruple_proxy_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -1738,8 +1803,11 @@ add_executable(ppr_transport_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_transport_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -1757,12 +1825,15 @@ add_executable(ppr_executor_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_executor_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_planner.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_node_planner.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_worker_scheduler.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -1800,9 +1871,14 @@ add_executable(ppr_double_block_executor_integration
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/ppr_double_block_executor_integration.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/proxy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ppr_executor.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rp_transport.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_partial_ops.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/datanode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/repair_transport_strategy.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/toolbox.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/tinyxml2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lrc.cpp
@@ -1818,3 +1894,14 @@ add_test(NAME ppr_double_block_executor_integration
     COMMAND ppr_double_block_executor_integration)
 set_tests_properties(ppr_double_block_executor_integration PROPERTIES TIMEOUT 30)
 
+
+add_executable(rp_coordinator_executor_test tests/rp_coordinator_executor_test.cpp src/rp_coordinator_executor.cpp src/rp_planner.cpp src/rp_transport.cpp)
+target_include_directories(rp_coordinator_executor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(rp_coordinator_executor_test -lpthread)
+add_test(NAME rp_coordinator_executor_test COMMAND rp_coordinator_executor_test)
+
+add_executable(rp_pipeline_integration ${cn_proto_srcs} ${cn_grpc_srcs} ${pn_proto_srcs} ${pn_grpc_srcs} ${dn_proto_srcs} ${dn_grpc_srcs} ${ASM_SOURCES}
+ tests/rp_pipeline_integration.cpp src/proxy.cpp src/ppr_transport.cpp src/ppr_executor.cpp src/rp_transport.cpp src/repair_partial_ops.cpp src/rp_planner.cpp src/rp_coordinator_executor.cpp src/datanode.cpp src/config.cpp src/repair_transport_strategy.cpp src/toolbox.cpp src/tinyxml2.cpp src/lrc.cpp src/encoder.cpp src/encoder_layout.cpp src/recovery_strategy.cpp)
+target_link_libraries(rp_pipeline_integration ${_REFLECTION} ${_GRPC_GRPCPP} ${_PROTOBUF_LIBPROTOBUF} -lpthread -lJerasure -lgf_complete)
+add_test(NAME rp_pipeline_integration COMMAND rp_pipeline_integration)
+set_tests_properties(rp_pipeline_integration PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)

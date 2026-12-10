@@ -30,6 +30,8 @@ public:
   int NodeNum;
   int RepairConcurrency = 1;
   int RepairStripeCount = 30;
+  uint32_t RepairPipelineSliceSize = 32768;
+  std::string RepairTransport;
   std::string CoordinatorIP;
   std::string ClientIP;
   int CoordinatorPort;

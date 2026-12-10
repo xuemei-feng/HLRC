@@ -14,7 +14,9 @@
 #include <toolbox.h>
 #include "encoder.h"
 #include "repair_node_planner.h"
+#include "repair_transport_strategy.h"
 #include "ppr_coordinator_executor.h"
+#include "rp_coordinator_executor.h"
 #include <atomic>
 // #define IF_DEBUG true
 #define IF_DEBUG false
@@ -183,6 +185,8 @@ namespace ECProject
     void getStripeFromProxy(std::string client_ip, int client_port, std::string proxy_ip, int proxy_port, int stripe_id, int group_id, std::vector<int> block_ids);
     bool recovery_one_block(int stripe_id, int failed_block_id);
     grpc::Status execute_ppr_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id);
+    grpc::Status execute_rp_single_block_task(const RepairBoost::NodeRepairPlanTask &task, uint64_t session_id,
+        uint32_t slice_size);
     grpc::Status execute_ppr_double_block_plan(
         const RepairBoost::DoubleBlockPprPlan &plan, int stripe_id,
         uint64_t session_id);
@@ -260,7 +264,8 @@ namespace ECProject
     std::vector<std::vector<int>> m_merge_groups;
     std::vector<int> m_free_nodes;
     int m_agg_start_cid = 0;
-    std::atomic<uint64_t> m_ppr_session_counter{1};
+    grpc::Status allocate_repair_session(uint64_t &session_id);
+    std::atomic<uint64_t> m_repair_session_counter{1};
   };
 
   class Coordinator

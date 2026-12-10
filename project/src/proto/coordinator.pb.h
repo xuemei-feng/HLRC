@@ -29,6 +29,7 @@
 #include <google/protobuf/message.h>
 #include <google/protobuf/repeated_field.h>  // IWYU pragma: export
 #include <google/protobuf/extension_set.h>  // IWYU pragma: export
+#include <google/protobuf/generated_enum_reflection.h>
 #include <google/protobuf/unknown_field_set.h>
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
@@ -150,6 +151,33 @@ template<> ::coordinator_proto::TwoNodeIdsFromClient* Arena::CreateMaybeMessage<
 PROTOBUF_NAMESPACE_CLOSE
 namespace coordinator_proto {
 
+enum RepairTransport : int {
+  REPAIR_TRANSPORT_UNSPECIFIED = 0,
+  REPAIR_TRANSPORT_CENTRALIZED = 1,
+  REPAIR_TRANSPORT_PPR = 2,
+  REPAIR_TRANSPORT_RP = 3,
+  RepairTransport_INT_MIN_SENTINEL_DO_NOT_USE_ = std::numeric_limits<int32_t>::min(),
+  RepairTransport_INT_MAX_SENTINEL_DO_NOT_USE_ = std::numeric_limits<int32_t>::max()
+};
+bool RepairTransport_IsValid(int value);
+constexpr RepairTransport RepairTransport_MIN = REPAIR_TRANSPORT_UNSPECIFIED;
+constexpr RepairTransport RepairTransport_MAX = REPAIR_TRANSPORT_RP;
+constexpr int RepairTransport_ARRAYSIZE = RepairTransport_MAX + 1;
+
+const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* RepairTransport_descriptor();
+template<typename T>
+inline const std::string& RepairTransport_Name(T enum_t_value) {
+  static_assert(::std::is_same<T, RepairTransport>::value ||
+    ::std::is_integral<T>::value,
+    "Incorrect type passed to function RepairTransport_Name.");
+  return ::PROTOBUF_NAMESPACE_ID::internal::NameOfEnum(
+    RepairTransport_descriptor(), enum_t_value);
+}
+inline bool RepairTransport_Parse(
+    ::PROTOBUF_NAMESPACE_ID::ConstStringParam name, RepairTransport* value) {
+  return ::PROTOBUF_NAMESPACE_ID::internal::ParseNamedEnum<RepairTransport>(
+    RepairTransport_descriptor(), name, value);
+}
 // ===================================================================
 
 class RequestToCoordinator final :
@@ -2970,6 +2998,8 @@ class CustomRecoveryRequest final :
     kSourceBlockIdsFieldNumber = 3,
     kStripeIdFieldNumber = 1,
     kFailedBlockIdFieldNumber = 2,
+    kTransportFieldNumber = 4,
+    kRpSliceSizeFieldNumber = 5,
   };
   // repeated int32 source_block_ids = 3;
   int source_block_ids_size() const;
@@ -3011,6 +3041,24 @@ class CustomRecoveryRequest final :
   void _internal_set_failed_block_id(int32_t value);
   public:
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  void clear_transport();
+  ::coordinator_proto::RepairTransport transport() const;
+  void set_transport(::coordinator_proto::RepairTransport value);
+  private:
+  ::coordinator_proto::RepairTransport _internal_transport() const;
+  void _internal_set_transport(::coordinator_proto::RepairTransport value);
+  public:
+
+  // uint32 rp_slice_size = 5;
+  void clear_rp_slice_size();
+  uint32_t rp_slice_size() const;
+  void set_rp_slice_size(uint32_t value);
+  private:
+  uint32_t _internal_rp_slice_size() const;
+  void _internal_set_rp_slice_size(uint32_t value);
+  public:
+
   // @@protoc_insertion_point(class_scope:coordinator_proto.CustomRecoveryRequest)
  private:
   class _Internal;
@@ -3023,6 +3071,8 @@ class CustomRecoveryRequest final :
     mutable std::atomic<int> _source_block_ids_cached_byte_size_;
     int32_t stripe_id_;
     int32_t failed_block_id_;
+    int transport_;
+    uint32_t rp_slice_size_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
   union { Impl_ _impl_; };
@@ -3341,6 +3391,8 @@ class CustomDoubleRecoveryRequest final :
     kTasksFieldNumber = 2,
     kStripeIdFieldNumber = 1,
     kOptimalG0D0ChainFieldNumber = 3,
+    kTransportFieldNumber = 4,
+    kRpSliceSizeFieldNumber = 5,
   };
   // repeated .coordinator_proto.CustomRepairTask tasks = 2;
   int tasks_size() const;
@@ -3378,6 +3430,24 @@ class CustomDoubleRecoveryRequest final :
   void _internal_set_optimal_g0_d0_chain(bool value);
   public:
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  void clear_transport();
+  ::coordinator_proto::RepairTransport transport() const;
+  void set_transport(::coordinator_proto::RepairTransport value);
+  private:
+  ::coordinator_proto::RepairTransport _internal_transport() const;
+  void _internal_set_transport(::coordinator_proto::RepairTransport value);
+  public:
+
+  // uint32 rp_slice_size = 5;
+  void clear_rp_slice_size();
+  uint32_t rp_slice_size() const;
+  void set_rp_slice_size(uint32_t value);
+  private:
+  uint32_t _internal_rp_slice_size() const;
+  void _internal_set_rp_slice_size(uint32_t value);
+  public:
+
   // @@protoc_insertion_point(class_scope:coordinator_proto.CustomDoubleRecoveryRequest)
  private:
   class _Internal;
@@ -3389,6 +3459,8 @@ class CustomDoubleRecoveryRequest final :
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::coordinator_proto::CustomRepairTask > tasks_;
     int32_t stripe_id_;
     bool optimal_g0_d0_chain_;
+    int transport_;
+    uint32_t rp_slice_size_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
   union { Impl_ _impl_; };
@@ -3518,6 +3590,8 @@ class NodeIdFromClient final :
 
   enum : int {
     kNodeIdFieldNumber = 1,
+    kTransportFieldNumber = 2,
+    kRpSliceSizeFieldNumber = 3,
   };
   // int32 node_id = 1;
   void clear_node_id();
@@ -3526,6 +3600,24 @@ class NodeIdFromClient final :
   private:
   int32_t _internal_node_id() const;
   void _internal_set_node_id(int32_t value);
+  public:
+
+  // .coordinator_proto.RepairTransport transport = 2;
+  void clear_transport();
+  ::coordinator_proto::RepairTransport transport() const;
+  void set_transport(::coordinator_proto::RepairTransport value);
+  private:
+  ::coordinator_proto::RepairTransport _internal_transport() const;
+  void _internal_set_transport(::coordinator_proto::RepairTransport value);
+  public:
+
+  // uint32 rp_slice_size = 3;
+  void clear_rp_slice_size();
+  uint32_t rp_slice_size() const;
+  void set_rp_slice_size(uint32_t value);
+  private:
+  uint32_t _internal_rp_slice_size() const;
+  void _internal_set_rp_slice_size(uint32_t value);
   public:
 
   // @@protoc_insertion_point(class_scope:coordinator_proto.NodeIdFromClient)
@@ -3537,6 +3629,8 @@ class NodeIdFromClient final :
   typedef void DestructorSkippable_;
   struct Impl_ {
     int32_t node_id_;
+    int transport_;
+    uint32_t rp_slice_size_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
   union { Impl_ _impl_; };
@@ -4134,9 +4228,25 @@ class RepBlockNum final :
   // accessors -------------------------------------------------------
 
   enum : int {
+    kEffectiveTransportFieldNumber = 3,
     kCustomRecoveryTimeFieldNumber = 2,
     kBlockNumFieldNumber = 1,
+    kEffectiveRpSliceSizeFieldNumber = 4,
   };
+  // string effective_transport = 3;
+  void clear_effective_transport();
+  const std::string& effective_transport() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_effective_transport(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_effective_transport();
+  PROTOBUF_NODISCARD std::string* release_effective_transport();
+  void set_allocated_effective_transport(std::string* effective_transport);
+  private:
+  const std::string& _internal_effective_transport() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_effective_transport(const std::string& value);
+  std::string* _internal_mutable_effective_transport();
+  public:
+
   // double custom_recovery_time = 2;
   void clear_custom_recovery_time();
   double custom_recovery_time() const;
@@ -4155,6 +4265,15 @@ class RepBlockNum final :
   void _internal_set_block_num(int32_t value);
   public:
 
+  // uint32 effective_rp_slice_size = 4;
+  void clear_effective_rp_slice_size();
+  uint32_t effective_rp_slice_size() const;
+  void set_effective_rp_slice_size(uint32_t value);
+  private:
+  uint32_t _internal_effective_rp_slice_size() const;
+  void _internal_set_effective_rp_slice_size(uint32_t value);
+  public:
+
   // @@protoc_insertion_point(class_scope:coordinator_proto.RepBlockNum)
  private:
   class _Internal;
@@ -4163,8 +4282,10 @@ class RepBlockNum final :
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
   struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr effective_transport_;
     double custom_recovery_time_;
     int32_t block_num_;
+    uint32_t effective_rp_slice_size_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
   union { Impl_ _impl_; };
@@ -4477,6 +4598,7 @@ class RecoveryReply final :
     kCustomTaskRecoveryTimesFieldNumber = 9,
     kPerOutputWriteBackTimesFieldNumber = 13,
     kMaintenanceNoteFieldNumber = 7,
+    kEffectiveTransportFieldNumber = 14,
     kDiskReadTimeFieldNumber = 1,
     kNetworkTimeFieldNumber = 2,
     kDecodeTimeFieldNumber = 3,
@@ -4484,9 +4606,10 @@ class RecoveryReply final :
     kGrpcStartTimeFieldNumber = 5,
     kCustomRecoveryTimeFieldNumber = 8,
     kSourceReadTimeFieldNumber = 10,
+    kMaintenanceFellBackFieldNumber = 6,
+    kEffectiveRpSliceSizeFieldNumber = 15,
     kCoefficientSolveTimeFieldNumber = 11,
     kAvx2EncodeTimeFieldNumber = 12,
-    kMaintenanceFellBackFieldNumber = 6,
   };
   // repeated double custom_task_recovery_times = 9;
   int custom_task_recovery_times_size() const;
@@ -4544,6 +4667,20 @@ class RecoveryReply final :
   const std::string& _internal_maintenance_note() const;
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_maintenance_note(const std::string& value);
   std::string* _internal_mutable_maintenance_note();
+  public:
+
+  // string effective_transport = 14;
+  void clear_effective_transport();
+  const std::string& effective_transport() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_effective_transport(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_effective_transport();
+  PROTOBUF_NODISCARD std::string* release_effective_transport();
+  void set_allocated_effective_transport(std::string* effective_transport);
+  private:
+  const std::string& _internal_effective_transport() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_effective_transport(const std::string& value);
+  std::string* _internal_mutable_effective_transport();
   public:
 
   // double disk_read_time = 1;
@@ -4609,6 +4746,24 @@ class RecoveryReply final :
   void _internal_set_source_read_time(double value);
   public:
 
+  // bool maintenance_fell_back = 6;
+  void clear_maintenance_fell_back();
+  bool maintenance_fell_back() const;
+  void set_maintenance_fell_back(bool value);
+  private:
+  bool _internal_maintenance_fell_back() const;
+  void _internal_set_maintenance_fell_back(bool value);
+  public:
+
+  // uint32 effective_rp_slice_size = 15;
+  void clear_effective_rp_slice_size();
+  uint32_t effective_rp_slice_size() const;
+  void set_effective_rp_slice_size(uint32_t value);
+  private:
+  uint32_t _internal_effective_rp_slice_size() const;
+  void _internal_set_effective_rp_slice_size(uint32_t value);
+  public:
+
   // double coefficient_solve_time = 11;
   void clear_coefficient_solve_time();
   double coefficient_solve_time() const;
@@ -4627,15 +4782,6 @@ class RecoveryReply final :
   void _internal_set_avx2_encode_time(double value);
   public:
 
-  // bool maintenance_fell_back = 6;
-  void clear_maintenance_fell_back();
-  bool maintenance_fell_back() const;
-  void set_maintenance_fell_back(bool value);
-  private:
-  bool _internal_maintenance_fell_back() const;
-  void _internal_set_maintenance_fell_back(bool value);
-  public:
-
   // @@protoc_insertion_point(class_scope:coordinator_proto.RecoveryReply)
  private:
   class _Internal;
@@ -4647,6 +4793,7 @@ class RecoveryReply final :
     ::PROTOBUF_NAMESPACE_ID::RepeatedField< double > custom_task_recovery_times_;
     ::PROTOBUF_NAMESPACE_ID::RepeatedField< double > per_output_write_back_times_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr maintenance_note_;
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr effective_transport_;
     double disk_read_time_;
     double network_time_;
     double decode_time_;
@@ -4654,9 +4801,10 @@ class RecoveryReply final :
     double grpc_start_time_;
     double custom_recovery_time_;
     double source_read_time_;
+    bool maintenance_fell_back_;
+    uint32_t effective_rp_slice_size_;
     double coefficient_solve_time_;
     double avx2_encode_time_;
-    bool maintenance_fell_back_;
     mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   };
   union { Impl_ _impl_; };
@@ -4684,7 +4832,7 @@ inline const std::string& RequestToCoordinator::name() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void RequestToCoordinator::set_name(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.name_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.RequestToCoordinator.name)
 }
@@ -4697,11 +4845,11 @@ inline const std::string& RequestToCoordinator::_internal_name() const {
   return _impl_.name_.Get();
 }
 inline void RequestToCoordinator::_internal_set_name(const std::string& value) {
-  
+
   _impl_.name_.Set(value, GetArenaForAllocation());
 }
 inline std::string* RequestToCoordinator::_internal_mutable_name() {
-  
+
   return _impl_.name_.Mutable(GetArenaForAllocation());
 }
 inline std::string* RequestToCoordinator::release_name() {
@@ -4710,9 +4858,9 @@ inline std::string* RequestToCoordinator::release_name() {
 }
 inline void RequestToCoordinator::set_allocated_name(std::string* name) {
   if (name != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.name_.SetAllocated(name, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -4738,7 +4886,7 @@ inline const std::string& ReplyFromCoordinator::message() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void ReplyFromCoordinator::set_message(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.message_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.ReplyFromCoordinator.message)
 }
@@ -4751,11 +4899,11 @@ inline const std::string& ReplyFromCoordinator::_internal_message() const {
   return _impl_.message_.Get();
 }
 inline void ReplyFromCoordinator::_internal_set_message(const std::string& value) {
-  
+
   _impl_.message_.Set(value, GetArenaForAllocation());
 }
 inline std::string* ReplyFromCoordinator::_internal_mutable_message() {
-  
+
   return _impl_.message_.Mutable(GetArenaForAllocation());
 }
 inline std::string* ReplyFromCoordinator::release_message() {
@@ -4764,9 +4912,9 @@ inline std::string* ReplyFromCoordinator::release_message() {
 }
 inline void ReplyFromCoordinator::set_allocated_message(std::string* message) {
   if (message != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.message_.SetAllocated(message, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -4792,7 +4940,7 @@ inline const std::string& RequestProxyIPPort::key() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void RequestProxyIPPort::set_key(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.key_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.RequestProxyIPPort.key)
 }
@@ -4805,11 +4953,11 @@ inline const std::string& RequestProxyIPPort::_internal_key() const {
   return _impl_.key_.Get();
 }
 inline void RequestProxyIPPort::_internal_set_key(const std::string& value) {
-  
+
   _impl_.key_.Set(value, GetArenaForAllocation());
 }
 inline std::string* RequestProxyIPPort::_internal_mutable_key() {
-  
+
   return _impl_.key_.Mutable(GetArenaForAllocation());
 }
 inline std::string* RequestProxyIPPort::release_key() {
@@ -4818,9 +4966,9 @@ inline std::string* RequestProxyIPPort::release_key() {
 }
 inline void RequestProxyIPPort::set_allocated_key(std::string* key) {
   if (key != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.key_.SetAllocated(key, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -4843,7 +4991,7 @@ inline uint64_t RequestProxyIPPort::valuesizebytes() const {
   return _internal_valuesizebytes();
 }
 inline void RequestProxyIPPort::_internal_set_valuesizebytes(uint64_t value) {
-  
+
   _impl_.valuesizebytes_ = value;
 }
 inline void RequestProxyIPPort::set_valuesizebytes(uint64_t value) {
@@ -4862,7 +5010,7 @@ inline const std::string& RequestProxyIPPort::append_mode() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void RequestProxyIPPort::set_append_mode(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.append_mode_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.RequestProxyIPPort.append_mode)
 }
@@ -4875,11 +5023,11 @@ inline const std::string& RequestProxyIPPort::_internal_append_mode() const {
   return _impl_.append_mode_.Get();
 }
 inline void RequestProxyIPPort::_internal_set_append_mode(const std::string& value) {
-  
+
   _impl_.append_mode_.Set(value, GetArenaForAllocation());
 }
 inline std::string* RequestProxyIPPort::_internal_mutable_append_mode() {
-  
+
   return _impl_.append_mode_.Mutable(GetArenaForAllocation());
 }
 inline std::string* RequestProxyIPPort::release_append_mode() {
@@ -4888,9 +5036,9 @@ inline std::string* RequestProxyIPPort::release_append_mode() {
 }
 inline void RequestProxyIPPort::set_allocated_append_mode(std::string* append_mode) {
   if (append_mode != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.append_mode_.SetAllocated(append_mode, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -4916,7 +5064,7 @@ inline const std::string& ReplyProxyIPPort::proxyip() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void ReplyProxyIPPort::set_proxyip(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.proxyip_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.ReplyProxyIPPort.proxyip)
 }
@@ -4929,11 +5077,11 @@ inline const std::string& ReplyProxyIPPort::_internal_proxyip() const {
   return _impl_.proxyip_.Get();
 }
 inline void ReplyProxyIPPort::_internal_set_proxyip(const std::string& value) {
-  
+
   _impl_.proxyip_.Set(value, GetArenaForAllocation());
 }
 inline std::string* ReplyProxyIPPort::_internal_mutable_proxyip() {
-  
+
   return _impl_.proxyip_.Mutable(GetArenaForAllocation());
 }
 inline std::string* ReplyProxyIPPort::release_proxyip() {
@@ -4942,9 +5090,9 @@ inline std::string* ReplyProxyIPPort::release_proxyip() {
 }
 inline void ReplyProxyIPPort::set_allocated_proxyip(std::string* proxyip) {
   if (proxyip != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.proxyip_.SetAllocated(proxyip, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -4967,7 +5115,7 @@ inline int32_t ReplyProxyIPPort::proxyport() const {
   return _internal_proxyport();
 }
 inline void ReplyProxyIPPort::_internal_set_proxyport(int32_t value) {
-  
+
   _impl_.proxyport_ = value;
 }
 inline void ReplyProxyIPPort::set_proxyport(int32_t value) {
@@ -4990,7 +5138,7 @@ inline const std::string& CommitAbortKey::key() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void CommitAbortKey::set_key(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.key_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.CommitAbortKey.key)
 }
@@ -5003,11 +5151,11 @@ inline const std::string& CommitAbortKey::_internal_key() const {
   return _impl_.key_.Get();
 }
 inline void CommitAbortKey::_internal_set_key(const std::string& value) {
-  
+
   _impl_.key_.Set(value, GetArenaForAllocation());
 }
 inline std::string* CommitAbortKey::_internal_mutable_key() {
-  
+
   return _impl_.key_.Mutable(GetArenaForAllocation());
 }
 inline std::string* CommitAbortKey::release_key() {
@@ -5016,9 +5164,9 @@ inline std::string* CommitAbortKey::release_key() {
 }
 inline void CommitAbortKey::set_allocated_key(std::string* key) {
   if (key != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.key_.SetAllocated(key, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5041,7 +5189,7 @@ inline bool CommitAbortKey::ifcommitmetadata() const {
   return _internal_ifcommitmetadata();
 }
 inline void CommitAbortKey::_internal_set_ifcommitmetadata(bool value) {
-  
+
   _impl_.ifcommitmetadata_ = value;
 }
 inline void CommitAbortKey::set_ifcommitmetadata(bool value) {
@@ -5061,7 +5209,7 @@ inline int32_t CommitAbortKey::opp() const {
   return _internal_opp();
 }
 inline void CommitAbortKey::_internal_set_opp(int32_t value) {
-  
+
   _impl_.opp_ = value;
 }
 inline void CommitAbortKey::set_opp(int32_t value) {
@@ -5081,7 +5229,7 @@ inline int32_t CommitAbortKey::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void CommitAbortKey::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void CommitAbortKey::set_stripe_id(int32_t value) {
@@ -5105,7 +5253,7 @@ inline uint64_t ReplyProxyIPsPorts::sum_append_size() const {
   return _internal_sum_append_size();
 }
 inline void ReplyProxyIPsPorts::_internal_set_sum_append_size(uint64_t value) {
-  
+
   _impl_.sum_append_size_ = value;
 }
 inline void ReplyProxyIPsPorts::set_sum_append_size(uint64_t value) {
@@ -5419,7 +5567,7 @@ inline const std::string& AskIfSuccess::key() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void AskIfSuccess::set_key(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.key_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.AskIfSuccess.key)
 }
@@ -5432,11 +5580,11 @@ inline const std::string& AskIfSuccess::_internal_key() const {
   return _impl_.key_.Get();
 }
 inline void AskIfSuccess::_internal_set_key(const std::string& value) {
-  
+
   _impl_.key_.Set(value, GetArenaForAllocation());
 }
 inline std::string* AskIfSuccess::_internal_mutable_key() {
-  
+
   return _impl_.key_.Mutable(GetArenaForAllocation());
 }
 inline std::string* AskIfSuccess::release_key() {
@@ -5445,9 +5593,9 @@ inline std::string* AskIfSuccess::release_key() {
 }
 inline void AskIfSuccess::set_allocated_key(std::string* key) {
   if (key != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.key_.SetAllocated(key, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5470,7 +5618,7 @@ inline int32_t AskIfSuccess::opp() const {
   return _internal_opp();
 }
 inline void AskIfSuccess::_internal_set_opp(int32_t value) {
-  
+
   _impl_.opp_ = value;
 }
 inline void AskIfSuccess::set_opp(int32_t value) {
@@ -5490,7 +5638,7 @@ inline int32_t AskIfSuccess::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void AskIfSuccess::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void AskIfSuccess::set_stripe_id(int32_t value) {
@@ -5514,7 +5662,7 @@ inline bool RepIfSuccess::ifcommit() const {
   return _internal_ifcommit();
 }
 inline void RepIfSuccess::_internal_set_ifcommit(bool value) {
-  
+
   _impl_.ifcommit_ = value;
 }
 inline void RepIfSuccess::set_ifcommit(bool value) {
@@ -5537,7 +5685,7 @@ inline const std::string& KeyAndClientIP::key() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void KeyAndClientIP::set_key(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.key_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.KeyAndClientIP.key)
 }
@@ -5550,11 +5698,11 @@ inline const std::string& KeyAndClientIP::_internal_key() const {
   return _impl_.key_.Get();
 }
 inline void KeyAndClientIP::_internal_set_key(const std::string& value) {
-  
+
   _impl_.key_.Set(value, GetArenaForAllocation());
 }
 inline std::string* KeyAndClientIP::_internal_mutable_key() {
-  
+
   return _impl_.key_.Mutable(GetArenaForAllocation());
 }
 inline std::string* KeyAndClientIP::release_key() {
@@ -5563,9 +5711,9 @@ inline std::string* KeyAndClientIP::release_key() {
 }
 inline void KeyAndClientIP::set_allocated_key(std::string* key) {
   if (key != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.key_.SetAllocated(key, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5587,7 +5735,7 @@ inline const std::string& KeyAndClientIP::clientip() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void KeyAndClientIP::set_clientip(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.clientip_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.KeyAndClientIP.clientip)
 }
@@ -5600,11 +5748,11 @@ inline const std::string& KeyAndClientIP::_internal_clientip() const {
   return _impl_.clientip_.Get();
 }
 inline void KeyAndClientIP::_internal_set_clientip(const std::string& value) {
-  
+
   _impl_.clientip_.Set(value, GetArenaForAllocation());
 }
 inline std::string* KeyAndClientIP::_internal_mutable_clientip() {
-  
+
   return _impl_.clientip_.Mutable(GetArenaForAllocation());
 }
 inline std::string* KeyAndClientIP::release_clientip() {
@@ -5613,9 +5761,9 @@ inline std::string* KeyAndClientIP::release_clientip() {
 }
 inline void KeyAndClientIP::set_allocated_clientip(std::string* clientip) {
   if (clientip != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.clientip_.SetAllocated(clientip, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5638,7 +5786,7 @@ inline int32_t KeyAndClientIP::clientport() const {
   return _internal_clientport();
 }
 inline void KeyAndClientIP::_internal_set_clientport(int32_t value) {
-  
+
   _impl_.clientport_ = value;
 }
 inline void KeyAndClientIP::set_clientport(int32_t value) {
@@ -5662,7 +5810,7 @@ inline bool RepIfGetSuccess::ifgetsuccess() const {
   return _internal_ifgetsuccess();
 }
 inline void RepIfGetSuccess::_internal_set_ifgetsuccess(bool value) {
-  
+
   _impl_.ifgetsuccess_ = value;
 }
 inline void RepIfGetSuccess::set_ifgetsuccess(bool value) {
@@ -5682,7 +5830,7 @@ inline int32_t RepIfGetSuccess::valuesizebytes() const {
   return _internal_valuesizebytes();
 }
 inline void RepIfGetSuccess::_internal_set_valuesizebytes(int32_t value) {
-  
+
   _impl_.valuesizebytes_ = value;
 }
 inline void RepIfGetSuccess::set_valuesizebytes(int32_t value) {
@@ -5706,7 +5854,7 @@ inline int32_t BlockIDsAndClientIP::start_block_id() const {
   return _internal_start_block_id();
 }
 inline void BlockIDsAndClientIP::_internal_set_start_block_id(int32_t value) {
-  
+
   _impl_.start_block_id_ = value;
 }
 inline void BlockIDsAndClientIP::set_start_block_id(int32_t value) {
@@ -5726,7 +5874,7 @@ inline int32_t BlockIDsAndClientIP::end_block_id() const {
   return _internal_end_block_id();
 }
 inline void BlockIDsAndClientIP::_internal_set_end_block_id(int32_t value) {
-  
+
   _impl_.end_block_id_ = value;
 }
 inline void BlockIDsAndClientIP::set_end_block_id(int32_t value) {
@@ -5745,7 +5893,7 @@ inline const std::string& BlockIDsAndClientIP::clientip() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void BlockIDsAndClientIP::set_clientip(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.clientip_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.BlockIDsAndClientIP.clientip)
 }
@@ -5758,11 +5906,11 @@ inline const std::string& BlockIDsAndClientIP::_internal_clientip() const {
   return _impl_.clientip_.Get();
 }
 inline void BlockIDsAndClientIP::_internal_set_clientip(const std::string& value) {
-  
+
   _impl_.clientip_.Set(value, GetArenaForAllocation());
 }
 inline std::string* BlockIDsAndClientIP::_internal_mutable_clientip() {
-  
+
   return _impl_.clientip_.Mutable(GetArenaForAllocation());
 }
 inline std::string* BlockIDsAndClientIP::release_clientip() {
@@ -5771,9 +5919,9 @@ inline std::string* BlockIDsAndClientIP::release_clientip() {
 }
 inline void BlockIDsAndClientIP::set_allocated_clientip(std::string* clientip) {
   if (clientip != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.clientip_.SetAllocated(clientip, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5796,7 +5944,7 @@ inline int32_t BlockIDsAndClientIP::clientport() const {
   return _internal_clientport();
 }
 inline void BlockIDsAndClientIP::_internal_set_clientport(int32_t value) {
-  
+
   _impl_.clientport_ = value;
 }
 inline void BlockIDsAndClientIP::set_clientport(int32_t value) {
@@ -5816,7 +5964,7 @@ inline int32_t BlockIDsAndClientIP::failed_block_id() const {
   return _internal_failed_block_id();
 }
 inline void BlockIDsAndClientIP::_internal_set_failed_block_id(int32_t value) {
-  
+
   _impl_.failed_block_id_ = value;
 }
 inline void BlockIDsAndClientIP::set_failed_block_id(int32_t value) {
@@ -5839,7 +5987,7 @@ inline const std::string& KeyFromClient::key() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void KeyFromClient::set_key(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.key_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.KeyFromClient.key)
 }
@@ -5852,11 +6000,11 @@ inline const std::string& KeyFromClient::_internal_key() const {
   return _impl_.key_.Get();
 }
 inline void KeyFromClient::_internal_set_key(const std::string& value) {
-  
+
   _impl_.key_.Set(value, GetArenaForAllocation());
 }
 inline std::string* KeyFromClient::_internal_mutable_key() {
-  
+
   return _impl_.key_.Mutable(GetArenaForAllocation());
 }
 inline std::string* KeyFromClient::release_key() {
@@ -5865,9 +6013,9 @@ inline std::string* KeyFromClient::release_key() {
 }
 inline void KeyFromClient::set_allocated_key(std::string* key) {
   if (key != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.key_.SetAllocated(key, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -5894,7 +6042,7 @@ inline int32_t StripeIdFromClient::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void StripeIdFromClient::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void StripeIdFromClient::set_stripe_id(int32_t value) {
@@ -5918,7 +6066,7 @@ inline int32_t StripeIdAndBlockIDsFromClient::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void StripeIdAndBlockIDsFromClient::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void StripeIdAndBlockIDsFromClient::set_stripe_id(int32_t value) {
@@ -6036,7 +6184,7 @@ inline int32_t MaintenanceReadRequest::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void MaintenanceReadRequest::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void MaintenanceReadRequest::set_stripe_id(int32_t value) {
@@ -6149,7 +6297,7 @@ inline const std::string& MaintenanceReadRequest::clientip() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void MaintenanceReadRequest::set_clientip(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.clientip_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.MaintenanceReadRequest.clientip)
 }
@@ -6162,11 +6310,11 @@ inline const std::string& MaintenanceReadRequest::_internal_clientip() const {
   return _impl_.clientip_.Get();
 }
 inline void MaintenanceReadRequest::_internal_set_clientip(const std::string& value) {
-  
+
   _impl_.clientip_.Set(value, GetArenaForAllocation());
 }
 inline std::string* MaintenanceReadRequest::_internal_mutable_clientip() {
-  
+
   return _impl_.clientip_.Mutable(GetArenaForAllocation());
 }
 inline std::string* MaintenanceReadRequest::release_clientip() {
@@ -6175,9 +6323,9 @@ inline std::string* MaintenanceReadRequest::release_clientip() {
 }
 inline void MaintenanceReadRequest::set_allocated_clientip(std::string* clientip) {
   if (clientip != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.clientip_.SetAllocated(clientip, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -6200,7 +6348,7 @@ inline int32_t MaintenanceReadRequest::clientport() const {
   return _internal_clientport();
 }
 inline void MaintenanceReadRequest::_internal_set_clientport(int32_t value) {
-  
+
   _impl_.clientport_ = value;
 }
 inline void MaintenanceReadRequest::set_clientport(int32_t value) {
@@ -6224,7 +6372,7 @@ inline int32_t CustomRecoveryRequest::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void CustomRecoveryRequest::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void CustomRecoveryRequest::set_stripe_id(int32_t value) {
@@ -6244,7 +6392,7 @@ inline int32_t CustomRecoveryRequest::failed_block_id() const {
   return _internal_failed_block_id();
 }
 inline void CustomRecoveryRequest::_internal_set_failed_block_id(int32_t value) {
-  
+
   _impl_.failed_block_id_ = value;
 }
 inline void CustomRecoveryRequest::set_failed_block_id(int32_t value) {
@@ -6297,6 +6445,46 @@ inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< int32_t >*
 CustomRecoveryRequest::mutable_source_block_ids() {
   // @@protoc_insertion_point(field_mutable_list:coordinator_proto.CustomRecoveryRequest.source_block_ids)
   return _internal_mutable_source_block_ids();
+}
+
+// .coordinator_proto.RepairTransport transport = 4;
+inline void CustomRecoveryRequest::clear_transport() {
+  _impl_.transport_ = 0;
+}
+inline ::coordinator_proto::RepairTransport CustomRecoveryRequest::_internal_transport() const {
+  return static_cast< ::coordinator_proto::RepairTransport >(_impl_.transport_);
+}
+inline ::coordinator_proto::RepairTransport CustomRecoveryRequest::transport() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.CustomRecoveryRequest.transport)
+  return _internal_transport();
+}
+inline void CustomRecoveryRequest::_internal_set_transport(::coordinator_proto::RepairTransport value) {
+
+  _impl_.transport_ = value;
+}
+inline void CustomRecoveryRequest::set_transport(::coordinator_proto::RepairTransport value) {
+  _internal_set_transport(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.CustomRecoveryRequest.transport)
+}
+
+// uint32 rp_slice_size = 5;
+inline void CustomRecoveryRequest::clear_rp_slice_size() {
+  _impl_.rp_slice_size_ = 0u;
+}
+inline uint32_t CustomRecoveryRequest::_internal_rp_slice_size() const {
+  return _impl_.rp_slice_size_;
+}
+inline uint32_t CustomRecoveryRequest::rp_slice_size() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.CustomRecoveryRequest.rp_slice_size)
+  return _internal_rp_slice_size();
+}
+inline void CustomRecoveryRequest::_internal_set_rp_slice_size(uint32_t value) {
+
+  _impl_.rp_slice_size_ = value;
+}
+inline void CustomRecoveryRequest::set_rp_slice_size(uint32_t value) {
+  _internal_set_rp_slice_size(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.CustomRecoveryRequest.rp_slice_size)
 }
 
 // -------------------------------------------------------------------
@@ -6413,7 +6601,7 @@ inline int32_t CustomDoubleRecoveryRequest::stripe_id() const {
   return _internal_stripe_id();
 }
 inline void CustomDoubleRecoveryRequest::_internal_set_stripe_id(int32_t value) {
-  
+
   _impl_.stripe_id_ = value;
 }
 inline void CustomDoubleRecoveryRequest::set_stripe_id(int32_t value) {
@@ -6473,12 +6661,52 @@ inline bool CustomDoubleRecoveryRequest::optimal_g0_d0_chain() const {
   return _internal_optimal_g0_d0_chain();
 }
 inline void CustomDoubleRecoveryRequest::_internal_set_optimal_g0_d0_chain(bool value) {
-  
+
   _impl_.optimal_g0_d0_chain_ = value;
 }
 inline void CustomDoubleRecoveryRequest::set_optimal_g0_d0_chain(bool value) {
   _internal_set_optimal_g0_d0_chain(value);
   // @@protoc_insertion_point(field_set:coordinator_proto.CustomDoubleRecoveryRequest.optimal_g0_d0_chain)
+}
+
+// .coordinator_proto.RepairTransport transport = 4;
+inline void CustomDoubleRecoveryRequest::clear_transport() {
+  _impl_.transport_ = 0;
+}
+inline ::coordinator_proto::RepairTransport CustomDoubleRecoveryRequest::_internal_transport() const {
+  return static_cast< ::coordinator_proto::RepairTransport >(_impl_.transport_);
+}
+inline ::coordinator_proto::RepairTransport CustomDoubleRecoveryRequest::transport() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.CustomDoubleRecoveryRequest.transport)
+  return _internal_transport();
+}
+inline void CustomDoubleRecoveryRequest::_internal_set_transport(::coordinator_proto::RepairTransport value) {
+
+  _impl_.transport_ = value;
+}
+inline void CustomDoubleRecoveryRequest::set_transport(::coordinator_proto::RepairTransport value) {
+  _internal_set_transport(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.CustomDoubleRecoveryRequest.transport)
+}
+
+// uint32 rp_slice_size = 5;
+inline void CustomDoubleRecoveryRequest::clear_rp_slice_size() {
+  _impl_.rp_slice_size_ = 0u;
+}
+inline uint32_t CustomDoubleRecoveryRequest::_internal_rp_slice_size() const {
+  return _impl_.rp_slice_size_;
+}
+inline uint32_t CustomDoubleRecoveryRequest::rp_slice_size() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.CustomDoubleRecoveryRequest.rp_slice_size)
+  return _internal_rp_slice_size();
+}
+inline void CustomDoubleRecoveryRequest::_internal_set_rp_slice_size(uint32_t value) {
+
+  _impl_.rp_slice_size_ = value;
+}
+inline void CustomDoubleRecoveryRequest::set_rp_slice_size(uint32_t value) {
+  _internal_set_rp_slice_size(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.CustomDoubleRecoveryRequest.rp_slice_size)
 }
 
 // -------------------------------------------------------------------
@@ -6497,12 +6725,52 @@ inline int32_t NodeIdFromClient::node_id() const {
   return _internal_node_id();
 }
 inline void NodeIdFromClient::_internal_set_node_id(int32_t value) {
-  
+
   _impl_.node_id_ = value;
 }
 inline void NodeIdFromClient::set_node_id(int32_t value) {
   _internal_set_node_id(value);
   // @@protoc_insertion_point(field_set:coordinator_proto.NodeIdFromClient.node_id)
+}
+
+// .coordinator_proto.RepairTransport transport = 2;
+inline void NodeIdFromClient::clear_transport() {
+  _impl_.transport_ = 0;
+}
+inline ::coordinator_proto::RepairTransport NodeIdFromClient::_internal_transport() const {
+  return static_cast< ::coordinator_proto::RepairTransport >(_impl_.transport_);
+}
+inline ::coordinator_proto::RepairTransport NodeIdFromClient::transport() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.NodeIdFromClient.transport)
+  return _internal_transport();
+}
+inline void NodeIdFromClient::_internal_set_transport(::coordinator_proto::RepairTransport value) {
+
+  _impl_.transport_ = value;
+}
+inline void NodeIdFromClient::set_transport(::coordinator_proto::RepairTransport value) {
+  _internal_set_transport(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.NodeIdFromClient.transport)
+}
+
+// uint32 rp_slice_size = 3;
+inline void NodeIdFromClient::clear_rp_slice_size() {
+  _impl_.rp_slice_size_ = 0u;
+}
+inline uint32_t NodeIdFromClient::_internal_rp_slice_size() const {
+  return _impl_.rp_slice_size_;
+}
+inline uint32_t NodeIdFromClient::rp_slice_size() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.NodeIdFromClient.rp_slice_size)
+  return _internal_rp_slice_size();
+}
+inline void NodeIdFromClient::_internal_set_rp_slice_size(uint32_t value) {
+
+  _impl_.rp_slice_size_ = value;
+}
+inline void NodeIdFromClient::set_rp_slice_size(uint32_t value) {
+  _internal_set_rp_slice_size(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.NodeIdFromClient.rp_slice_size)
 }
 
 // -------------------------------------------------------------------
@@ -6521,7 +6789,7 @@ inline int32_t TwoNodeIdsFromClient::node_id_0() const {
   return _internal_node_id_0();
 }
 inline void TwoNodeIdsFromClient::_internal_set_node_id_0(int32_t value) {
-  
+
   _impl_.node_id_0_ = value;
 }
 inline void TwoNodeIdsFromClient::set_node_id_0(int32_t value) {
@@ -6541,7 +6809,7 @@ inline int32_t TwoNodeIdsFromClient::node_id_1() const {
   return _internal_node_id_1();
 }
 inline void TwoNodeIdsFromClient::_internal_set_node_id_1(int32_t value) {
-  
+
   _impl_.node_id_1_ = value;
 }
 inline void TwoNodeIdsFromClient::set_node_id_1(int32_t value) {
@@ -6565,7 +6833,7 @@ inline bool RepIfDeling::ifdeling() const {
   return _internal_ifdeling();
 }
 inline void RepIfDeling::_internal_set_ifdeling(bool value) {
-  
+
   _impl_.ifdeling_ = value;
 }
 inline void RepIfDeling::set_ifdeling(bool value) {
@@ -6640,7 +6908,7 @@ inline int32_t RepBlockNum::block_num() const {
   return _internal_block_num();
 }
 inline void RepBlockNum::_internal_set_block_num(int32_t value) {
-  
+
   _impl_.block_num_ = value;
 }
 inline void RepBlockNum::set_block_num(int32_t value) {
@@ -6660,12 +6928,82 @@ inline double RepBlockNum::custom_recovery_time() const {
   return _internal_custom_recovery_time();
 }
 inline void RepBlockNum::_internal_set_custom_recovery_time(double value) {
-  
+
   _impl_.custom_recovery_time_ = value;
 }
 inline void RepBlockNum::set_custom_recovery_time(double value) {
   _internal_set_custom_recovery_time(value);
   // @@protoc_insertion_point(field_set:coordinator_proto.RepBlockNum.custom_recovery_time)
+}
+
+// string effective_transport = 3;
+inline void RepBlockNum::clear_effective_transport() {
+  _impl_.effective_transport_.ClearToEmpty();
+}
+inline const std::string& RepBlockNum::effective_transport() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.RepBlockNum.effective_transport)
+  return _internal_effective_transport();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void RepBlockNum::set_effective_transport(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.effective_transport_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:coordinator_proto.RepBlockNum.effective_transport)
+}
+inline std::string* RepBlockNum::mutable_effective_transport() {
+  std::string* _s = _internal_mutable_effective_transport();
+  // @@protoc_insertion_point(field_mutable:coordinator_proto.RepBlockNum.effective_transport)
+  return _s;
+}
+inline const std::string& RepBlockNum::_internal_effective_transport() const {
+  return _impl_.effective_transport_.Get();
+}
+inline void RepBlockNum::_internal_set_effective_transport(const std::string& value) {
+
+  _impl_.effective_transport_.Set(value, GetArenaForAllocation());
+}
+inline std::string* RepBlockNum::_internal_mutable_effective_transport() {
+
+  return _impl_.effective_transport_.Mutable(GetArenaForAllocation());
+}
+inline std::string* RepBlockNum::release_effective_transport() {
+  // @@protoc_insertion_point(field_release:coordinator_proto.RepBlockNum.effective_transport)
+  return _impl_.effective_transport_.Release();
+}
+inline void RepBlockNum::set_allocated_effective_transport(std::string* effective_transport) {
+  if (effective_transport != nullptr) {
+
+  } else {
+
+  }
+  _impl_.effective_transport_.SetAllocated(effective_transport, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.effective_transport_.IsDefault()) {
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:coordinator_proto.RepBlockNum.effective_transport)
+}
+
+// uint32 effective_rp_slice_size = 4;
+inline void RepBlockNum::clear_effective_rp_slice_size() {
+  _impl_.effective_rp_slice_size_ = 0u;
+}
+inline uint32_t RepBlockNum::_internal_effective_rp_slice_size() const {
+  return _impl_.effective_rp_slice_size_;
+}
+inline uint32_t RepBlockNum::effective_rp_slice_size() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.RepBlockNum.effective_rp_slice_size)
+  return _internal_effective_rp_slice_size();
+}
+inline void RepBlockNum::_internal_set_effective_rp_slice_size(uint32_t value) {
+
+  _impl_.effective_rp_slice_size_ = value;
+}
+inline void RepBlockNum::set_effective_rp_slice_size(uint32_t value) {
+  _internal_set_effective_rp_slice_size(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.RepBlockNum.effective_rp_slice_size)
 }
 
 // -------------------------------------------------------------------
@@ -6684,7 +7022,7 @@ inline double DegradedReadReply::disk_io_time() const {
   return _internal_disk_io_time();
 }
 inline void DegradedReadReply::_internal_set_disk_io_time(double value) {
-  
+
   _impl_.disk_io_time_ = value;
 }
 inline void DegradedReadReply::set_disk_io_time(double value) {
@@ -6704,7 +7042,7 @@ inline double DegradedReadReply::network_time() const {
   return _internal_network_time();
 }
 inline void DegradedReadReply::_internal_set_network_time(double value) {
-  
+
   _impl_.network_time_ = value;
 }
 inline void DegradedReadReply::set_network_time(double value) {
@@ -6724,7 +7062,7 @@ inline double DegradedReadReply::decode_time() const {
   return _internal_decode_time();
 }
 inline void DegradedReadReply::_internal_set_decode_time(double value) {
-  
+
   _impl_.decode_time_ = value;
 }
 inline void DegradedReadReply::set_decode_time(double value) {
@@ -6744,7 +7082,7 @@ inline double DegradedReadReply::grpc_start_time() const {
   return _internal_grpc_start_time();
 }
 inline void DegradedReadReply::_internal_set_grpc_start_time(double value) {
-  
+
   _impl_.grpc_start_time_ = value;
 }
 inline void DegradedReadReply::set_grpc_start_time(double value) {
@@ -6768,7 +7106,7 @@ inline double RecoveryReply::disk_read_time() const {
   return _internal_disk_read_time();
 }
 inline void RecoveryReply::_internal_set_disk_read_time(double value) {
-  
+
   _impl_.disk_read_time_ = value;
 }
 inline void RecoveryReply::set_disk_read_time(double value) {
@@ -6788,7 +7126,7 @@ inline double RecoveryReply::network_time() const {
   return _internal_network_time();
 }
 inline void RecoveryReply::_internal_set_network_time(double value) {
-  
+
   _impl_.network_time_ = value;
 }
 inline void RecoveryReply::set_network_time(double value) {
@@ -6808,7 +7146,7 @@ inline double RecoveryReply::decode_time() const {
   return _internal_decode_time();
 }
 inline void RecoveryReply::_internal_set_decode_time(double value) {
-  
+
   _impl_.decode_time_ = value;
 }
 inline void RecoveryReply::set_decode_time(double value) {
@@ -6828,7 +7166,7 @@ inline double RecoveryReply::disk_write_time() const {
   return _internal_disk_write_time();
 }
 inline void RecoveryReply::_internal_set_disk_write_time(double value) {
-  
+
   _impl_.disk_write_time_ = value;
 }
 inline void RecoveryReply::set_disk_write_time(double value) {
@@ -6848,7 +7186,7 @@ inline double RecoveryReply::grpc_start_time() const {
   return _internal_grpc_start_time();
 }
 inline void RecoveryReply::_internal_set_grpc_start_time(double value) {
-  
+
   _impl_.grpc_start_time_ = value;
 }
 inline void RecoveryReply::set_grpc_start_time(double value) {
@@ -6868,7 +7206,7 @@ inline bool RecoveryReply::maintenance_fell_back() const {
   return _internal_maintenance_fell_back();
 }
 inline void RecoveryReply::_internal_set_maintenance_fell_back(bool value) {
-  
+
   _impl_.maintenance_fell_back_ = value;
 }
 inline void RecoveryReply::set_maintenance_fell_back(bool value) {
@@ -6887,7 +7225,7 @@ inline const std::string& RecoveryReply::maintenance_note() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void RecoveryReply::set_maintenance_note(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.maintenance_note_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:coordinator_proto.RecoveryReply.maintenance_note)
 }
@@ -6900,11 +7238,11 @@ inline const std::string& RecoveryReply::_internal_maintenance_note() const {
   return _impl_.maintenance_note_.Get();
 }
 inline void RecoveryReply::_internal_set_maintenance_note(const std::string& value) {
-  
+
   _impl_.maintenance_note_.Set(value, GetArenaForAllocation());
 }
 inline std::string* RecoveryReply::_internal_mutable_maintenance_note() {
-  
+
   return _impl_.maintenance_note_.Mutable(GetArenaForAllocation());
 }
 inline std::string* RecoveryReply::release_maintenance_note() {
@@ -6913,9 +7251,9 @@ inline std::string* RecoveryReply::release_maintenance_note() {
 }
 inline void RecoveryReply::set_allocated_maintenance_note(std::string* maintenance_note) {
   if (maintenance_note != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.maintenance_note_.SetAllocated(maintenance_note, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -6938,7 +7276,7 @@ inline double RecoveryReply::custom_recovery_time() const {
   return _internal_custom_recovery_time();
 }
 inline void RecoveryReply::_internal_set_custom_recovery_time(double value) {
-  
+
   _impl_.custom_recovery_time_ = value;
 }
 inline void RecoveryReply::set_custom_recovery_time(double value) {
@@ -7005,7 +7343,7 @@ inline double RecoveryReply::source_read_time() const {
   return _internal_source_read_time();
 }
 inline void RecoveryReply::_internal_set_source_read_time(double value) {
-  
+
   _impl_.source_read_time_ = value;
 }
 inline void RecoveryReply::set_source_read_time(double value) {
@@ -7025,7 +7363,7 @@ inline double RecoveryReply::coefficient_solve_time() const {
   return _internal_coefficient_solve_time();
 }
 inline void RecoveryReply::_internal_set_coefficient_solve_time(double value) {
-  
+
   _impl_.coefficient_solve_time_ = value;
 }
 inline void RecoveryReply::set_coefficient_solve_time(double value) {
@@ -7045,7 +7383,7 @@ inline double RecoveryReply::avx2_encode_time() const {
   return _internal_avx2_encode_time();
 }
 inline void RecoveryReply::_internal_set_avx2_encode_time(double value) {
-  
+
   _impl_.avx2_encode_time_ = value;
 }
 inline void RecoveryReply::set_avx2_encode_time(double value) {
@@ -7098,6 +7436,76 @@ inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< double >*
 RecoveryReply::mutable_per_output_write_back_times() {
   // @@protoc_insertion_point(field_mutable_list:coordinator_proto.RecoveryReply.per_output_write_back_times)
   return _internal_mutable_per_output_write_back_times();
+}
+
+// string effective_transport = 14;
+inline void RecoveryReply::clear_effective_transport() {
+  _impl_.effective_transport_.ClearToEmpty();
+}
+inline const std::string& RecoveryReply::effective_transport() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.RecoveryReply.effective_transport)
+  return _internal_effective_transport();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void RecoveryReply::set_effective_transport(ArgT0&& arg0, ArgT... args) {
+
+ _impl_.effective_transport_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:coordinator_proto.RecoveryReply.effective_transport)
+}
+inline std::string* RecoveryReply::mutable_effective_transport() {
+  std::string* _s = _internal_mutable_effective_transport();
+  // @@protoc_insertion_point(field_mutable:coordinator_proto.RecoveryReply.effective_transport)
+  return _s;
+}
+inline const std::string& RecoveryReply::_internal_effective_transport() const {
+  return _impl_.effective_transport_.Get();
+}
+inline void RecoveryReply::_internal_set_effective_transport(const std::string& value) {
+
+  _impl_.effective_transport_.Set(value, GetArenaForAllocation());
+}
+inline std::string* RecoveryReply::_internal_mutable_effective_transport() {
+
+  return _impl_.effective_transport_.Mutable(GetArenaForAllocation());
+}
+inline std::string* RecoveryReply::release_effective_transport() {
+  // @@protoc_insertion_point(field_release:coordinator_proto.RecoveryReply.effective_transport)
+  return _impl_.effective_transport_.Release();
+}
+inline void RecoveryReply::set_allocated_effective_transport(std::string* effective_transport) {
+  if (effective_transport != nullptr) {
+
+  } else {
+
+  }
+  _impl_.effective_transport_.SetAllocated(effective_transport, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.effective_transport_.IsDefault()) {
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:coordinator_proto.RecoveryReply.effective_transport)
+}
+
+// uint32 effective_rp_slice_size = 15;
+inline void RecoveryReply::clear_effective_rp_slice_size() {
+  _impl_.effective_rp_slice_size_ = 0u;
+}
+inline uint32_t RecoveryReply::_internal_effective_rp_slice_size() const {
+  return _impl_.effective_rp_slice_size_;
+}
+inline uint32_t RecoveryReply::effective_rp_slice_size() const {
+  // @@protoc_insertion_point(field_get:coordinator_proto.RecoveryReply.effective_rp_slice_size)
+  return _internal_effective_rp_slice_size();
+}
+inline void RecoveryReply::_internal_set_effective_rp_slice_size(uint32_t value) {
+
+  _impl_.effective_rp_slice_size_ = value;
+}
+inline void RecoveryReply::set_effective_rp_slice_size(uint32_t value) {
+  _internal_set_effective_rp_slice_size(value);
+  // @@protoc_insertion_point(field_set:coordinator_proto.RecoveryReply.effective_rp_slice_size)
 }
 
 #ifdef __GNUC__
@@ -7155,6 +7563,16 @@ RecoveryReply::mutable_per_output_write_back_times() {
 // @@protoc_insertion_point(namespace_scope)
 
 }  // namespace coordinator_proto
+
+PROTOBUF_NAMESPACE_OPEN
+
+template <> struct is_proto_enum< ::coordinator_proto::RepairTransport> : ::std::true_type {};
+template <>
+inline const EnumDescriptor* GetEnumDescriptor< ::coordinator_proto::RepairTransport>() {
+  return ::coordinator_proto::RepairTransport_descriptor();
+}
+
+PROTOBUF_NAMESPACE_CLOSE
 
 // @@protoc_insertion_point(global_scope)
 

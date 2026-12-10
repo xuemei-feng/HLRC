@@ -1,6 +1,8 @@
 #include "coordinator.h"
+#include "rp_coordinator_executor.h"
 #include "encoder.h"
 #include "lrc.h"
+#include "repair_transport_strategy.h"
 #include "tinyxml2.h"
 #include <atomic>
 #include <chrono>
@@ -56,6 +58,44 @@ inline bool get_legacy_encode_type(const std::string &code_type,
   }
   return false;
 }
+
+
+namespace {
+std::string request_transport_value(coordinator_proto::RepairTransport value) {
+  switch (value) {
+  case coordinator_proto::REPAIR_TRANSPORT_UNSPECIFIED:
+    return "";
+  case coordinator_proto::REPAIR_TRANSPORT_CENTRALIZED:
+    return "centralized";
+  case coordinator_proto::REPAIR_TRANSPORT_PPR:
+    return "ppr";
+  case coordinator_proto::REPAIR_TRANSPORT_RP:
+    return "rp";
+  default:
+    throw std::invalid_argument("Invalid repair transport from request: value='" +
+                                std::to_string(static_cast<int>(value)) + "'");
+  }
+}
+
+ECProject::RepairTransport selected_transport(
+    coordinator_proto::RepairTransport request_value,
+    const ECProject::Config *config,
+    ECProject::RepairTransport compatibility_default) {
+  const char *environment = std::getenv("HLRC_REPAIR_TRANSPORT");
+  return ECProject::select_repair_transport(
+      request_transport_value(request_value), environment ? environment : "",
+      config == nullptr ? "" : config->RepairTransport, compatibility_default);
+}
+
+grpc::Status unsupported_transport(ECProject::RepairTransport transport,
+                                   ECProject::RepairOperationShape shape) {
+  if (!ECProject::repair_transport_supports(transport, shape))
+    return {grpc::StatusCode::UNIMPLEMENTED,
+            ECProject::to_string(transport) +
+                " transport does not support this repair operation shape"};
+  return grpc::Status::OK;
+}
+} // namespace
 
 namespace ECProject {
 grpc::Status CoordinatorImpl::sayHelloToCoordinator(
@@ -2262,6 +2302,17 @@ grpc::Status CoordinatorImpl::getRecoveryBreakdown(
   return grpc::Status(grpc::StatusCode::INTERNAL, "Recovery failed!");
 }
 
+grpc::Status CoordinatorImpl::allocate_repair_session(uint64_t &session_id) {
+  session_id = m_repair_session_counter.load(std::memory_order_relaxed);
+  while (session_id != std::numeric_limits<uint64_t>::max() &&
+         !m_repair_session_counter.compare_exchange_weak(
+             session_id, session_id + 1, std::memory_order_relaxed)) {
+  }
+  if (session_id == std::numeric_limits<uint64_t>::max())
+    return {grpc::StatusCode::RESOURCE_EXHAUSTED, "repair session exhausted"};
+  return grpc::Status::OK;
+}
+
 grpc::Status CoordinatorImpl::customRecovery(
     grpc::ServerContext *context,
     const coordinator_proto::CustomRecoveryRequest *request,
@@ -2275,6 +2326,28 @@ grpc::Status CoordinatorImpl::customRecovery(
             .count());
     return status;
   };
+
+  RepairTransport transport;
+  try {
+    transport = selected_transport(request->transport(), m_sys_config,
+                                   RepairTransport::Centralized);
+  } catch (const std::invalid_argument &error) {
+    return finish({grpc::StatusCode::INVALID_ARGUMENT, error.what()});
+  }
+  recoveryReply->set_effective_transport(to_string(transport));
+  uint32_t rp_slice_size = 0;
+  try {
+    rp_slice_size = resolve_repair_pipeline_slice_size(
+        transport, request->rp_slice_size(),
+        m_sys_config->RepairPipelineSliceSize);
+  } catch (const std::invalid_argument &error) {
+    return finish({grpc::StatusCode::INVALID_ARGUMENT, error.what()});
+  }
+  recoveryReply->set_effective_rp_slice_size(rp_slice_size);
+  const grpc::Status support = unsupported_transport(
+      transport, RepairOperationShape::SingleBlock);
+  if (!support.ok())
+    return finish(support);
 
   const int stripe_id = request->stripe_id();
   const int failed_block_id = request->failed_block_id();
@@ -2332,6 +2405,28 @@ grpc::Status CoordinatorImpl::customRecovery(
   const int failed_node_id = failed_block->map2node;
   const std::string failed_proxy_ip = m_node_table[failed_node_id].proxy_ip;
   const int failed_proxy_port = m_node_table[failed_node_id].proxy_port;
+
+  if (transport == RepairTransport::Ppr || transport == RepairTransport::Rp) {
+    RepairBoost::NodeRepairPlanTask task;
+    task.task_id = 0;
+    task.stripe_id = stripe_id;
+    task.failed_block_id = failed_block_id;
+    task.failed_node_id = failed_node_id;
+    task.worker_node_id = failed_node_id;
+    task.selected_parity_block_id = -1;
+    task.source_block_ids = custom_sources;
+    task.coefficients = coefficients;
+    task.source_node_ids.reserve(custom_sources.size());
+    for (int source_id : custom_sources)
+      task.source_node_ids.push_back(stripe.blocks[source_id]->map2node);
+    uint64_t session = 0;
+    grpc::Status session_status = allocate_repair_session(session);
+    if (!session_status.ok())
+      return finish(session_status);
+    return finish(transport == RepairTransport::Rp
+                      ? execute_rp_single_block_task(task, session, rp_slice_size)
+                      : execute_ppr_single_block_task(task, session));
+  }
 
   int receiver_node_id = failed_node_id;
   if (automatic_repair_boost) {
@@ -2407,6 +2502,28 @@ grpc::Status CoordinatorImpl::customDoubleRecovery(
     return status;
   };
 
+  RepairTransport transport;
+  try {
+    transport = selected_transport(request->transport(), m_sys_config,
+                                   RepairTransport::Ppr);
+  } catch (const std::invalid_argument &error) {
+    return finish({grpc::StatusCode::INVALID_ARGUMENT, error.what()});
+  }
+  recoveryReply->set_effective_transport(to_string(transport));
+  uint32_t rp_slice_size = 0;
+  try {
+    rp_slice_size = resolve_repair_pipeline_slice_size(
+        transport, request->rp_slice_size(),
+        m_sys_config->RepairPipelineSliceSize);
+  } catch (const std::invalid_argument &error) {
+    return finish({grpc::StatusCode::INVALID_ARGUMENT, error.what()});
+  }
+  recoveryReply->set_effective_rp_slice_size(rp_slice_size);
+  const grpc::Status support = unsupported_transport(
+      transport, RepairOperationShape::DoubleBlock);
+  if (!support.ok())
+    return finish(support);
+
   auto stripe_it = m_stripe_table.find(request->stripe_id());
   if (stripe_it == m_stripe_table.end())
     return finish(
@@ -2476,13 +2593,7 @@ grpc::Status CoordinatorImpl::customDoubleRecovery(
     }
   }
 
-  const char *transport_env = std::getenv("HLRC_REPAIR_TRANSPORT");
-  const std::string transport = transport_env ? transport_env : "ppr";
-  if (transport != "ppr" && transport != "centralized")
-    return finish(grpc::Status(
-        grpc::StatusCode::INVALID_ARGUMENT,
-        "HLRC_REPAIR_TRANSPORT must be ppr or centralized"));
-  if (transport == "ppr") {
+  if (transport == RepairTransport::Ppr) {
     std::vector<int> placement;
     placement.reserve(stripe.blocks.size());
     for (int block_id = 0; block_id < stripe.n; ++block_id) {
@@ -2524,13 +2635,10 @@ grpc::Status CoordinatorImpl::customDoubleRecovery(
             m_sys_config->z, request->stripe_id(), m_sys_config->BlockSize,
             placement, repair_case);
       }();
-      uint64_t session = m_ppr_session_counter.load(std::memory_order_relaxed);
-      while (session != std::numeric_limits<uint64_t>::max() &&
-             !m_ppr_session_counter.compare_exchange_weak(
-                 session, session + 1, std::memory_order_relaxed)) {}
-      if (session == std::numeric_limits<uint64_t>::max())
-        return finish(grpc::Status(grpc::StatusCode::RESOURCE_EXHAUSTED,
-                                   "PPR session exhausted"));
+      uint64_t session = 0;
+      grpc::Status session_status = allocate_repair_session(session);
+      if (!session_status.ok())
+        return finish(session_status);
       return finish(execute_ppr_double_block_plan(plan, request->stripe_id(),
                                                   session));
     } catch (const std::invalid_argument &error) {
@@ -3618,6 +3726,98 @@ grpc::Status CoordinatorImpl::twoNodeRecovery(
   return grpc::Status::OK;
 }
 
+grpc::Status CoordinatorImpl::execute_rp_single_block_task(
+    const RepairBoost::NodeRepairPlanTask &task, uint64_t session,
+    uint32_t slice_size) {
+  auto stripe = m_stripe_table.find(task.stripe_id);
+  if (stripe == m_stripe_table.end())
+    return {grpc::StatusCode::NOT_FOUND, "stripe missing"};
+
+  std::map<int, RepairBoost::PprNodeEndpoint> nodes;
+  for (const auto &entry : m_node_table)
+    nodes.emplace(entry.first, RepairBoost::PprNodeEndpoint{
+                                   entry.second.proxy_ip, entry.second.proxy_port,
+                                   entry.second.node_ip, entry.second.node_port});
+
+  std::map<int, RepairBoost::PprBlockMetadata> blocks;
+  for (auto *block : stripe->second.blocks)
+    if (block)
+      blocks.emplace(block->block_id, RepairBoost::PprBlockMetadata{
+                                          block->block_key,
+                                          static_cast<uint64_t>(block->block_size)});
+
+  auto invoke = [&](int node_id, const RepairBoost::RpControlCommand &command) {
+    auto node = nodes.find(node_id);
+    if (node == nodes.end())
+      return RepairBoost::RpControlResult{false, "node missing"};
+    auto stub = m_proxy_ptrs.find(node->second.ip + ":" +
+                                  std::to_string(node->second.port));
+    if (stub == m_proxy_ptrs.end())
+      return RepairBoost::RpControlResult{false, "stub missing"};
+
+    proxy_proto::RpControlRequest request;
+    request.set_session_id(command.session_id);
+    request.set_task_id(command.task_id);
+    request.set_attempt_id(command.attempt_id);
+    request.set_stripe_id(command.stripe_id);
+    request.set_stage_index(command.stage_index);
+    request.set_stage_count(command.stage_count);
+    request.set_node_id(command.node_id);
+    request.set_source_block_id(command.source_block_id);
+    request.set_source_key(command.source_key);
+    request.set_coefficient(command.coefficient);
+    request.set_logical_block_size(command.logical_block_size);
+    request.set_slice_size(command.slice_size);
+    request.set_slice_count(command.slice_count);
+    request.set_upstream_node_id(command.upstream_node_id);
+    request.set_upstream_ip(command.upstream_ip);
+    request.set_upstream_port(command.upstream_port);
+    request.set_downstream_node_id(command.downstream_node_id);
+    request.set_downstream_ip(command.downstream_ip);
+    request.set_downstream_port(command.downstream_port);
+    request.set_failed_block_id(command.failed_block_id);
+    request.set_failed_block_key(command.failed_block_key);
+    request.set_target_datanode_ip(command.target_datanode_ip);
+    request.set_target_datanode_port(command.target_datanode_port);
+    if (command.timeout.count() <= 0)
+      return RepairBoost::RpControlResult{false, "invalid timeout"};
+    request.set_timeout_ms(static_cast<uint64_t>(command.timeout.count()));
+    request.set_window(command.window);
+    switch (command.operation) {
+    case RepairBoost::RpControlOperation::PrepareStage:
+      request.set_operation(proxy_proto::RP_PREPARE_STAGE);
+      break;
+    case RepairBoost::RpControlOperation::PrepareTarget:
+      request.set_operation(proxy_proto::RP_PREPARE_TARGET);
+      break;
+    case RepairBoost::RpControlOperation::Start:
+      request.set_operation(proxy_proto::RP_START);
+      break;
+    case RepairBoost::RpControlOperation::Abort:
+      request.set_operation(proxy_proto::RP_ABORT);
+      break;
+    case RepairBoost::RpControlOperation::Clear:
+      request.set_operation(proxy_proto::RP_CLEAR);
+      break;
+    }
+
+    grpc::ClientContext context;
+    context.set_deadline(std::chrono::system_clock::now() + command.timeout +
+                         std::chrono::seconds(5));
+    proxy_proto::RpControlReply reply;
+    grpc::Status status = stub->second->rpControl(&context, request, &reply);
+    return RepairBoost::RpControlResult{
+        status.ok() && reply.success(),
+        status.ok() ? reply.error() : status.error_message()};
+  };
+
+  auto result = RepairBoost::execute_rp_single_block_task(
+      task, session, session, nodes, blocks, slice_size, invoke);
+  return result.success
+             ? grpc::Status::OK
+             : grpc::Status(grpc::StatusCode::INTERNAL, result.error);
+}
+
 grpc::Status CoordinatorImpl::execute_ppr_single_block_task(
     const RepairBoost::NodeRepairPlanTask &task, uint64_t session) {
   auto si = m_stripe_table.find(task.stripe_id);
@@ -3888,6 +4088,28 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
               .count());
     }
   } recovery_timer{std::chrono::steady_clock::now(), response};
+  RepairTransport transport;
+  try {
+    transport = selected_transport(request->transport(), m_sys_config,
+                                   RepairTransport::Ppr);
+  } catch (const std::invalid_argument &error) {
+    return {grpc::StatusCode::INVALID_ARGUMENT, error.what()};
+  }
+  response->set_effective_transport(to_string(transport));
+  uint32_t rp_slice_size = 0;
+  try {
+    rp_slice_size = resolve_repair_pipeline_slice_size(
+        transport, request->rp_slice_size(),
+        m_sys_config->RepairPipelineSliceSize);
+  } catch (const std::invalid_argument &error) {
+    return {grpc::StatusCode::INVALID_ARGUMENT, error.what()};
+  }
+  response->set_effective_rp_slice_size(rp_slice_size);
+  const grpc::Status support = unsupported_transport(
+      transport, RepairOperationShape::FullNode);
+  if (!support.ok())
+    return support;
+
   const int failed_node_id = request->node_id();
   const auto failed_node_it = m_node_table.find(failed_node_id);
   if (failed_node_it == m_node_table.end())
@@ -3979,26 +4201,19 @@ grpc::Status CoordinatorImpl::fullNodeRecovery(
             << ": " << plan.tasks.size() << " tasks, concurrency "
             << thread_count << std::endl;
 
-  const char *transport_env = std::getenv("HLRC_REPAIR_TRANSPORT");
-  const std::string transport = transport_env ? transport_env : "ppr";
-  if (transport != "ppr" && transport != "centralized") {
-    return {grpc::StatusCode::INVALID_ARGUMENT,
-            "HLRC_REPAIR_TRANSPORT must be ppr or centralized"};
-  }
-  std::cout << "[Coordinator] full-node repair transport: " << transport
-            << std::endl;
+  std::cout << "[Coordinator] full-node repair transport: "
+            << to_string(transport) << std::endl;
   auto execute_task = [&](size_t index) -> grpc::Status {
     const auto &task = plan.tasks[index];
-    if (transport == "centralized")
+    if (transport == RepairTransport::Centralized)
       return execute_legacy_single_block_task(task);
-    uint64_t session = m_ppr_session_counter.load(std::memory_order_relaxed);
-    while (session != std::numeric_limits<uint64_t>::max() &&
-           !m_ppr_session_counter.compare_exchange_weak(
-               session, session + 1, std::memory_order_relaxed)) {
-    }
-    if (session == std::numeric_limits<uint64_t>::max())
-      return {grpc::StatusCode::RESOURCE_EXHAUSTED, "PPR session exhausted"};
-    return execute_ppr_single_block_task(task, session);
+    uint64_t session = 0;
+    grpc::Status session_status = allocate_repair_session(session);
+    if (!session_status.ok())
+      return session_status;
+    return transport == RepairTransport::Rp
+               ? execute_rp_single_block_task(task, session, rp_slice_size)
+               : execute_ppr_single_block_task(task, session);
   };
 
   std::atomic<size_t> next{0};

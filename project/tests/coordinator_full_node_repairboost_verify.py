@@ -42,10 +42,9 @@ def main() -> None:
     assert "plan.tasks.size()" in body and "response->set_block_num" in body
 
     assert "execute_ppr_single_block_task" in body
-    assert "HLRC_REPAIR_TRANSPORT" in body
-    assert '"ppr"' in body and '"centralized"' in body
-    assert "m_ppr_session_counter" in body
-    assert "compare_exchange_weak" in body
+    assert "selected_transport(request->transport()" in body
+    assert "RepairOperationShape::FullNode" in body
+    assert "allocate_repair_session" in body
     assert "execute_legacy_single_block_task" in body
     assert "recovery_one_block(" not in body
     assert re.search(r"if\s*\(has_failure\).*?return first_failure", body, re.S)

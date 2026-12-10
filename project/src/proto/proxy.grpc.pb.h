@@ -171,6 +171,13 @@ class proxyService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::PprControlReply>> PrepareAsyncpprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::PprControlReply>>(PrepareAsyncpprControlRaw(context, request, cq));
     }
+    virtual ::grpc::Status rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::proxy_proto::RpControlReply* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>> AsyncrpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>>(AsyncrpControlRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>> PrepareAsyncrpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>>(PrepareAsyncrpControlRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
@@ -214,6 +221,8 @@ class proxyService final {
       virtual void getBlocks(::grpc::ClientContext* context, const ::proxy_proto::StripeAndBlockIDs* request, ::proxy_proto::GetReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void pprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response, std::function<void(::grpc::Status)>) = 0;
       virtual void pprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -251,6 +260,8 @@ class proxyService final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::GetReply>* PrepareAsyncgetBlocksRaw(::grpc::ClientContext* context, const ::proxy_proto::StripeAndBlockIDs& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::PprControlReply>* AsyncpprControlRaw(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::PprControlReply>* PrepareAsyncpprControlRaw(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>* AsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::proxy_proto::RpControlReply>* PrepareAsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -367,6 +378,13 @@ class proxyService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::PprControlReply>> PrepareAsyncpprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::PprControlReply>>(PrepareAsyncpprControlRaw(context, request, cq));
     }
+    ::grpc::Status rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::proxy_proto::RpControlReply* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>> AsyncrpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>>(AsyncrpControlRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>> PrepareAsyncrpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>>(PrepareAsyncrpControlRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
@@ -402,6 +420,8 @@ class proxyService final {
       void getBlocks(::grpc::ClientContext* context, const ::proxy_proto::StripeAndBlockIDs* request, ::proxy_proto::GetReply* response, ::grpc::ClientUnaryReactor* reactor) override;
       void pprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response, std::function<void(::grpc::Status)>) override;
       void pprControl(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, std::function<void(::grpc::Status)>) override;
+      void rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -445,6 +465,8 @@ class proxyService final {
     ::grpc::ClientAsyncResponseReader< ::proxy_proto::GetReply>* PrepareAsyncgetBlocksRaw(::grpc::ClientContext* context, const ::proxy_proto::StripeAndBlockIDs& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::proxy_proto::PprControlReply>* AsyncpprControlRaw(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::proxy_proto::PprControlReply>* PrepareAsyncpprControlRaw(::grpc::ClientContext* context, const ::proxy_proto::PprControlRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>* AsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>* PrepareAsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_checkalive_;
     const ::grpc::internal::RpcMethod rpcmethod_encodeAndSetObject_;
     const ::grpc::internal::RpcMethod rpcmethod_decodeAndGetObject_;
@@ -461,6 +483,7 @@ class proxyService final {
     const ::grpc::internal::RpcMethod rpcmethod_scheduleAppend2Datanode_;
     const ::grpc::internal::RpcMethod rpcmethod_getBlocks_;
     const ::grpc::internal::RpcMethod rpcmethod_pprControl_;
+    const ::grpc::internal::RpcMethod rpcmethod_rpControl_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -492,6 +515,7 @@ class proxyService final {
     // get stripe
     virtual ::grpc::Status getBlocks(::grpc::ServerContext* context, const ::proxy_proto::StripeAndBlockIDs* request, ::proxy_proto::GetReply* response);
     virtual ::grpc::Status pprControl(::grpc::ServerContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response);
+    virtual ::grpc::Status rpControl(::grpc::ServerContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_checkalive : public BaseClass {
@@ -813,7 +837,27 @@ class proxyService final {
       ::grpc::Service::RequestAsyncUnary(15, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_checkalive<WithAsyncMethod_encodeAndSetObject<WithAsyncMethod_decodeAndGetObject<WithAsyncMethod_degradedRead<WithAsyncMethod_degradedRead2Client<WithAsyncMethod_degradedReadBreakdown<WithAsyncMethod_degradedRead2ClientBreakdown<WithAsyncMethod_degradedReadWithBlockStripeID<WithAsyncMethod_partialDecoding<WithAsyncMethod_recovery<WithAsyncMethod_recoveryBreakdown<WithAsyncMethod_multipleRecovery<WithAsyncMethod_deleteBlock<WithAsyncMethod_scheduleAppend2Datanode<WithAsyncMethod_getBlocks<WithAsyncMethod_pprControl<Service > > > > > > > > > > > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_rpControl() {
+      ::grpc::Service::MarkMethodAsync(16);
+    }
+    ~WithAsyncMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestrpControl(::grpc::ServerContext* context, ::proxy_proto::RpControlRequest* request, ::grpc::ServerAsyncResponseWriter< ::proxy_proto::RpControlReply>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(16, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_checkalive<WithAsyncMethod_encodeAndSetObject<WithAsyncMethod_decodeAndGetObject<WithAsyncMethod_degradedRead<WithAsyncMethod_degradedRead2Client<WithAsyncMethod_degradedReadBreakdown<WithAsyncMethod_degradedRead2ClientBreakdown<WithAsyncMethod_degradedReadWithBlockStripeID<WithAsyncMethod_partialDecoding<WithAsyncMethod_recovery<WithAsyncMethod_recoveryBreakdown<WithAsyncMethod_multipleRecovery<WithAsyncMethod_deleteBlock<WithAsyncMethod_scheduleAppend2Datanode<WithAsyncMethod_getBlocks<WithAsyncMethod_pprControl<WithAsyncMethod_rpControl<Service > > > > > > > > > > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_checkalive : public BaseClass {
    private:
@@ -1246,7 +1290,34 @@ class proxyService final {
     virtual ::grpc::ServerUnaryReactor* pprControl(
       ::grpc::CallbackServerContext* /*context*/, const ::proxy_proto::PprControlRequest* /*request*/, ::proxy_proto::PprControlReply* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_checkalive<WithCallbackMethod_encodeAndSetObject<WithCallbackMethod_decodeAndGetObject<WithCallbackMethod_degradedRead<WithCallbackMethod_degradedRead2Client<WithCallbackMethod_degradedReadBreakdown<WithCallbackMethod_degradedRead2ClientBreakdown<WithCallbackMethod_degradedReadWithBlockStripeID<WithCallbackMethod_partialDecoding<WithCallbackMethod_recovery<WithCallbackMethod_recoveryBreakdown<WithCallbackMethod_multipleRecovery<WithCallbackMethod_deleteBlock<WithCallbackMethod_scheduleAppend2Datanode<WithCallbackMethod_getBlocks<WithCallbackMethod_pprControl<Service > > > > > > > > > > > > > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_rpControl() {
+      ::grpc::Service::MarkMethodCallback(16,
+          new ::grpc::internal::CallbackUnaryHandler< ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response) { return this->rpControl(context, request, response); }));}
+    void SetMessageAllocatorFor_rpControl(
+        ::grpc::MessageAllocator< ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(16);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* rpControl(
+      ::grpc::CallbackServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_checkalive<WithCallbackMethod_encodeAndSetObject<WithCallbackMethod_decodeAndGetObject<WithCallbackMethod_degradedRead<WithCallbackMethod_degradedRead2Client<WithCallbackMethod_degradedReadBreakdown<WithCallbackMethod_degradedRead2ClientBreakdown<WithCallbackMethod_degradedReadWithBlockStripeID<WithCallbackMethod_partialDecoding<WithCallbackMethod_recovery<WithCallbackMethod_recoveryBreakdown<WithCallbackMethod_multipleRecovery<WithCallbackMethod_deleteBlock<WithCallbackMethod_scheduleAppend2Datanode<WithCallbackMethod_getBlocks<WithCallbackMethod_pprControl<WithCallbackMethod_rpControl<Service > > > > > > > > > > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_checkalive : public BaseClass {
@@ -1516,6 +1587,23 @@ class proxyService final {
     }
     // disable synchronous version of this method
     ::grpc::Status pprControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::PprControlRequest* /*request*/, ::proxy_proto::PprControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_rpControl() {
+      ::grpc::Service::MarkMethodGeneric(16);
+    }
+    ~WithGenericMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -1838,6 +1926,26 @@ class proxyService final {
     }
     void RequestpprControl(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(15, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_rpControl() {
+      ::grpc::Service::MarkMethodRaw(16);
+    }
+    ~WithRawMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestrpControl(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(16, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -2190,6 +2298,28 @@ class proxyService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     virtual ::grpc::ServerUnaryReactor* pprControl(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_rpControl() {
+      ::grpc::Service::MarkMethodRawCallback(16,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->rpControl(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* rpControl(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -2624,9 +2754,36 @@ class proxyService final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedpprControl(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::proxy_proto::PprControlRequest,::proxy_proto::PprControlReply>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_checkalive<WithStreamedUnaryMethod_encodeAndSetObject<WithStreamedUnaryMethod_decodeAndGetObject<WithStreamedUnaryMethod_degradedRead<WithStreamedUnaryMethod_degradedRead2Client<WithStreamedUnaryMethod_degradedReadBreakdown<WithStreamedUnaryMethod_degradedRead2ClientBreakdown<WithStreamedUnaryMethod_degradedReadWithBlockStripeID<WithStreamedUnaryMethod_partialDecoding<WithStreamedUnaryMethod_recovery<WithStreamedUnaryMethod_recoveryBreakdown<WithStreamedUnaryMethod_multipleRecovery<WithStreamedUnaryMethod_deleteBlock<WithStreamedUnaryMethod_scheduleAppend2Datanode<WithStreamedUnaryMethod_getBlocks<WithStreamedUnaryMethod_pprControl<Service > > > > > > > > > > > > > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_rpControl : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_rpControl() {
+      ::grpc::Service::MarkMethodStreamed(16,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply>* streamer) {
+                       return this->StreamedrpControl(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_rpControl() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status rpControl(::grpc::ServerContext* /*context*/, const ::proxy_proto::RpControlRequest* /*request*/, ::proxy_proto::RpControlReply* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedrpControl(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::proxy_proto::RpControlRequest,::proxy_proto::RpControlReply>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_checkalive<WithStreamedUnaryMethod_encodeAndSetObject<WithStreamedUnaryMethod_decodeAndGetObject<WithStreamedUnaryMethod_degradedRead<WithStreamedUnaryMethod_degradedRead2Client<WithStreamedUnaryMethod_degradedReadBreakdown<WithStreamedUnaryMethod_degradedRead2ClientBreakdown<WithStreamedUnaryMethod_degradedReadWithBlockStripeID<WithStreamedUnaryMethod_partialDecoding<WithStreamedUnaryMethod_recovery<WithStreamedUnaryMethod_recoveryBreakdown<WithStreamedUnaryMethod_multipleRecovery<WithStreamedUnaryMethod_deleteBlock<WithStreamedUnaryMethod_scheduleAppend2Datanode<WithStreamedUnaryMethod_getBlocks<WithStreamedUnaryMethod_pprControl<WithStreamedUnaryMethod_rpControl<Service > > > > > > > > > > > > > > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_checkalive<WithStreamedUnaryMethod_encodeAndSetObject<WithStreamedUnaryMethod_decodeAndGetObject<WithStreamedUnaryMethod_degradedRead<WithStreamedUnaryMethod_degradedRead2Client<WithStreamedUnaryMethod_degradedReadBreakdown<WithStreamedUnaryMethod_degradedRead2ClientBreakdown<WithStreamedUnaryMethod_degradedReadWithBlockStripeID<WithStreamedUnaryMethod_partialDecoding<WithStreamedUnaryMethod_recovery<WithStreamedUnaryMethod_recoveryBreakdown<WithStreamedUnaryMethod_multipleRecovery<WithStreamedUnaryMethod_deleteBlock<WithStreamedUnaryMethod_scheduleAppend2Datanode<WithStreamedUnaryMethod_getBlocks<WithStreamedUnaryMethod_pprControl<Service > > > > > > > > > > > > > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_checkalive<WithStreamedUnaryMethod_encodeAndSetObject<WithStreamedUnaryMethod_decodeAndGetObject<WithStreamedUnaryMethod_degradedRead<WithStreamedUnaryMethod_degradedRead2Client<WithStreamedUnaryMethod_degradedReadBreakdown<WithStreamedUnaryMethod_degradedRead2ClientBreakdown<WithStreamedUnaryMethod_degradedReadWithBlockStripeID<WithStreamedUnaryMethod_partialDecoding<WithStreamedUnaryMethod_recovery<WithStreamedUnaryMethod_recoveryBreakdown<WithStreamedUnaryMethod_multipleRecovery<WithStreamedUnaryMethod_deleteBlock<WithStreamedUnaryMethod_scheduleAppend2Datanode<WithStreamedUnaryMethod_getBlocks<WithStreamedUnaryMethod_pprControl<WithStreamedUnaryMethod_rpControl<Service > > > > > > > > > > > > > > > > > StreamedService;
 };
 
 }  // namespace proxy_proto

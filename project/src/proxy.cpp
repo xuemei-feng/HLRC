@@ -1,4 +1,5 @@
 #include "proxy.h"
+#include "repair_partial_ops.h"
 #include <limits>
 #include "jerasure.h"
 #include "reed_sol.h"
@@ -120,7 +121,7 @@ namespace ECProject
   {
     constexpr uint32_t kPeerMagic = 0x484c5243;
     constexpr uint16_t kPeerVersion = 1;
-    enum class PeerOperation : uint16_t { Put = 1, Get = 2, Delete = 3, RecoveryPut = 4, Append = 5, PprPartial = 6 };
+    enum class PeerOperation : uint16_t { Put = 1, Get = 2, Delete = 3, RecoveryPut = 4, Append = 5, PprPartial = 6, RpFrame = 7 };
 
     struct PeerFrameHeader
     {
@@ -252,6 +253,32 @@ namespace ECProject
         if (ok) m_ppr_inbox_cv.notify_all();
         return ok;
       }
+      if (operation == PeerOperation::RpFrame)
+      {
+        bool ok = key == "rp-frame" && header.payload_size == 0;
+        std::array<uint8_t, kRpFrameHeaderSize> encoded{};
+        RpFrameMetadata metadata;
+        uint32_t payload_length = 0;
+        uint32_t checksum = 0;
+        std::string error;
+        if (ok)
+        {
+          read_all(socket, encoded.data(), encoded.size());
+          ok = DecodeRpFrameHeader(encoded.data(), encoded.size(), metadata,
+              payload_length, checksum, &error);
+        }
+        std::vector<uint8_t> payload;
+        if (ok)
+        {
+          payload.resize(payload_length);
+          if (payload_length) read_all(socket, payload.data(), payload.size());
+          ok = RpPayloadChecksum(payload.data(), payload.size()) == checksum;
+        }
+        if (ok) ok = enqueue_rp_frame(metadata, std::move(payload));
+        uint8_t status = ok ? 1 : 0;
+        write_all(socket, &status, sizeof(status));
+        return ok;
+      }
       const auto local = paired_datanode_endpoint();
       bool ok = false;
       std::lock_guard<std::mutex> lock(m_datanode_io_mutex);
@@ -341,6 +368,286 @@ namespace ECProject
       return false;
     }
   }
+
+bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
+                            const RpFrameMetadata &metadata,
+                            const std::vector<uint8_t> &payload) {
+  if (payload.size() > kRpMaxSliceSize)
+    return false;
+  const uint32_t checksum =
+      payload.empty() ? 0 : RpPayloadChecksum(payload.data(), payload.size());
+  std::string error;
+  if (!ValidateRpFrameShape(metadata, static_cast<uint32_t>(payload.size()),
+                            checksum, &error))
+    return false;
+  try {
+    asio::io_context context;
+    asio::ip::tcp::socket socket(context);
+    asio::ip::tcp::resolver resolver(context);
+    asio::connect(
+        socket,
+        resolver.resolve(ip, std::to_string(port + PROXY_PEER_PORT_SHIFT)));
+    const std::string key = "rp-frame";
+    PeerFrameHeader dispatch{kPeerMagic,
+                             kPeerVersion,
+                             static_cast<uint16_t>(PeerOperation::RpFrame),
+                             static_cast<uint32_t>(key.size()),
+                             0,
+                             -1};
+    auto encoded = EncodeRpFrameHeader(
+        metadata, static_cast<uint32_t>(payload.size()), checksum);
+    write_all(socket, &dispatch, sizeof(dispatch));
+    write_all(socket, key.data(), key.size());
+    write_all(socket, encoded.data(), encoded.size());
+    if (!payload.empty())
+      write_all(socket, payload.data(), payload.size());
+    uint8_t status = 0;
+    read_all(socket, &status, sizeof(status));
+    return status == 1;
+  } catch (const std::exception &e) {
+    std::cerr << "RP frame send failed: " << e.what() << std::endl;
+    return false;
+  }
+}
+
+bool ProxyImpl::enqueue_rp_frame(const RpFrameMetadata &m,
+                                 std::vector<uint8_t> payload) {
+  std::shared_ptr<RpTaskState> state;
+  {
+    std::lock_guard<std::mutex> lock(m_rp_mutex);
+    auto it = m_rp_tasks.find({m.session_id, m.task_id, m.attempt_id});
+    if (it == m_rp_tasks.end() || m_rp_shutdown)
+      return false;
+    state = it->second;
+  }
+  std::unique_lock<std::mutex> lock(state->mutex);
+  if (state->aborted || state->done || m.stripe_id != state->stripe_id ||
+      m.logical_block_size != state->logical_size ||
+      m.slice_count != state->slice_count ||
+      m.sender_node_id != state->upstream_node_id ||
+      m.stage_index + 1 != state->stage_index)
+    return false;
+  if (m.type == RpFrameType::Data) {
+    if (state->end_received || m.slice_index != state->next_slice ||
+        m.slice_offset != uint64_t(m.slice_index) * state->slice_size)
+      return false;
+    const uint64_t expected = std::min<uint64_t>(
+        state->slice_size, state->logical_size - m.slice_offset);
+    if (payload.size() != expected)
+      return false;
+    state->cv_not_full.wait(lock, [&] {
+      return state->aborted || state->queue.size() < state->window;
+    });
+    if (state->aborted)
+      return false;
+    state->next_slice++;
+    state->queue.push_back({m, std::move(payload)});
+    state->cv_not_empty.notify_one();
+    return true;
+  }
+  if (state->end_received || state->next_slice != state->slice_count ||
+      m.slice_index != state->slice_count ||
+      m.slice_offset != state->logical_size)
+    return false;
+  state->cv_not_full.wait(lock, [&] {
+    return state->aborted || state->queue.size() < state->window;
+  });
+  if (state->aborted)
+    return false;
+  state->end_received = true;
+  state->queue.push_back({m, {}});
+  state->cv_not_empty.notify_one();
+  state->cv_done.wait(lock, [&] { return state->done || state->aborted; });
+  return state->done && state->success;
+}
+
+void ProxyImpl::run_rp_stage(const std::shared_ptr<RpTaskState> &s) {
+  auto fail = [&](std::string e) {
+    std::lock_guard<std::mutex> l(s->mutex);
+    s->error = std::move(e);
+    s->done = true;
+    s->success = false;
+    s->cv_done.notify_all();
+    s->cv_not_full.notify_all();
+  };
+  if (s->stage_index == 0) {
+    for (uint32_t i = 0; i < s->slice_count; ++i) {
+      {
+        std::lock_guard<std::mutex> l(s->mutex);
+        if (s->aborted)
+          return;
+      }
+      uint64_t off = uint64_t(i) * s->slice_size;
+      size_t n = std::min<uint64_t>(s->slice_size, s->logical_size - off);
+      std::vector<uint8_t> out(n);
+      RepairGfMultiplyBuffer(s->source.data() + off, n, s->coefficient,
+                             out.data());
+      RpFrameMetadata m{RpFrameType::Data,
+                        s->key.session_id,
+                        s->key.task_id,
+                        s->key.attempt_id,
+                        s->stripe_id,
+                        s->logical_size,
+                        off,
+                        s->stage_index,
+                        s->node_id,
+                        i,
+                        s->slice_count};
+      if (!SendRpFrame(s->downstream_ip, s->downstream_port, m, out)) {
+        fail("downstream rejected data");
+        return;
+      }
+      std::lock_guard<std::mutex> l(s->mutex);
+      ++s->processed;
+    }
+  } else {
+    for (;;) {
+      RpQueuedFrame f;
+      {
+        std::unique_lock<std::mutex> l(s->mutex);
+        s->cv_not_empty.wait(l,
+                             [&] { return s->aborted || !s->queue.empty(); });
+        if (s->aborted)
+          return;
+        f = std::move(s->queue.front());
+        s->queue.pop_front();
+        s->cv_not_full.notify_one();
+      }
+      if (f.metadata.type == RpFrameType::End)
+        break;
+      RepairGfMultiplyXorAccumulate(s->source.data() + f.metadata.slice_offset,
+                                    f.payload.size(), s->coefficient,
+                                    f.payload.data());
+      f.metadata.stage_index = s->stage_index;
+      f.metadata.sender_node_id = s->node_id;
+      if (!SendRpFrame(s->downstream_ip, s->downstream_port, f.metadata,
+                       f.payload)) {
+        fail("downstream rejected data");
+        return;
+      }
+      std::lock_guard<std::mutex> l(s->mutex);
+      ++s->processed;
+    }
+  }
+  {
+    std::lock_guard<std::mutex> lock(s->mutex);
+    if (s->processed != s->slice_count) {
+      s->error = "source stage ended before all slices were processed";
+      s->done = true;
+      s->success = false;
+      s->cv_done.notify_all();
+      return;
+    }
+  }
+  RpFrameMetadata end{RpFrameType::End,  s->key.session_id, s->key.task_id,
+                      s->key.attempt_id, s->stripe_id,      s->logical_size,
+                      s->logical_size,   s->stage_index,    s->node_id,
+                      s->slice_count,    s->slice_count};
+  if (!SendRpFrame(s->downstream_ip, s->downstream_port, end, {})) {
+    fail("downstream rejected END");
+    return;
+  }
+  std::lock_guard<std::mutex> l(s->mutex);
+  s->done = true;
+  s->success = true;
+  s->cv_done.notify_all();
+}
+
+void ProxyImpl::run_rp_target(const std::shared_ptr<RpTaskState> &s) {
+  for (;;) {
+    RpQueuedFrame f;
+    {
+      std::unique_lock<std::mutex> l(s->mutex);
+      s->cv_not_empty.wait(l, [&] { return s->aborted || !s->queue.empty(); });
+      if (s->aborted)
+        return;
+      f = std::move(s->queue.front());
+      s->queue.pop_front();
+      s->cv_not_full.notify_one();
+    }
+    if (f.metadata.type == RpFrameType::End)
+      break;
+    std::copy(f.payload.begin(), f.payload.end(),
+              s->output.begin() + f.metadata.slice_offset);
+    bool first = false;
+    {
+      std::lock_guard<std::mutex> l(s->mutex);
+      first = s->processed++ == 0;
+    }
+    if (first) {
+      std::function<void()> hook;
+      {
+        std::lock_guard<std::mutex> lock(m_rp_hook_mutex);
+        hook = m_rp_first_slice_hook;
+      }
+      if (hook)
+        hook();
+    }
+  }
+  {
+    std::lock_guard<std::mutex> lock(s->mutex);
+    if (!s->end_received || s->processed != s->slice_count) {
+      s->error = "target END received before all slices were processed";
+      s->done = true;
+      s->success = false;
+      s->cv_done.notify_all();
+      return;
+    }
+  }
+  bool ok = RecoveryToDatanode(s->failed_key.c_str(), s->failed_block_id,
+                               reinterpret_cast<const char *>(s->output.data()),
+                               s->target_ip.c_str(), s->target_port);
+  std::lock_guard<std::mutex> l(s->mutex);
+  s->done = true;
+  s->success = ok;
+  if (!ok)
+    s->error = "write back failed";
+  s->cv_done.notify_all();
+}
+
+void ProxyImpl::stop_all_rp_tasks() {
+  std::vector<std::shared_ptr<RpTaskState>> states;
+  {
+    std::lock_guard<std::mutex> l(m_rp_mutex);
+    m_rp_shutdown = true;
+    for (auto &p : m_rp_tasks)
+      states.push_back(p.second);
+    m_rp_tasks.clear();
+  }
+  for (auto &s : states) {
+    {
+      std::lock_guard<std::mutex> l(s->mutex);
+      s->aborted = true;
+      s->cv_not_empty.notify_all();
+      s->cv_not_full.notify_all();
+      s->cv_done.notify_all();
+    }
+    if (s->worker.joinable())
+      s->worker.join();
+  }
+}
+size_t ProxyImpl::RpTaskCountForTest() const {
+  std::lock_guard<std::mutex> l(m_rp_mutex);
+  return m_rp_tasks.size();
+}
+uint32_t ProxyImpl::RpProcessedSlicesForTest(uint64_t a, uint64_t b,
+                                             uint64_t c) const {
+  std::shared_ptr<RpTaskState> s;
+  {
+    std::lock_guard<std::mutex> l(m_rp_mutex);
+    auto i = m_rp_tasks.find({a, b, c});
+    if (i == m_rp_tasks.end())
+      return 0;
+    s = i->second;
+  }
+  std::lock_guard<std::mutex> l(s->mutex);
+  return s->processed;
+}
+
+void ProxyImpl::SetRpFirstSliceHookForTest(std::function<void()> hook) {
+  std::lock_guard<std::mutex> lock(m_rp_hook_mutex);
+  m_rp_first_slice_hook = std::move(hook);
+}
 
   bool ProxyImpl::TakePprPartial(const PprPartialKey &key, PprPartial &partial)
   {
@@ -600,6 +907,149 @@ namespace ECProject
               : grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, r->error());
   }
   
+
+grpc::Status ProxyImpl::rpControl(grpc::ServerContext *,
+                                  const proxy_proto::RpControlRequest *q,
+                                  proxy_proto::RpControlReply *r) {
+  auto reject = [&](const std::string &e) {
+    r->set_success(false);
+    r->set_error(e);
+    return grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, e);
+  };
+  if (!q || !q->session_id() || !q->task_id() || !q->attempt_id())
+    return reject("RP IDs must be non-zero");
+  if (q->timeout_ms() == 0 ||
+      q->timeout_ms() > static_cast<uint64_t>(
+          std::chrono::milliseconds::max().count()))
+    return reject("RP timeout must fit a positive millisecond duration");
+  RpTaskKey key{q->session_id(), q->task_id(), q->attempt_id()};
+  if (q->operation() == proxy_proto::RP_ABORT ||
+      q->operation() == proxy_proto::RP_CLEAR) {
+    std::shared_ptr<RpTaskState> state;
+    {
+      std::lock_guard<std::mutex> l(m_rp_mutex);
+      auto i = m_rp_tasks.find(key);
+      if (i != m_rp_tasks.end()) {
+        state = i->second;
+        if (q->operation() == proxy_proto::RP_CLEAR)
+          m_rp_tasks.erase(i);
+      }
+    }
+    if (state) {
+      {
+        std::lock_guard<std::mutex> l(state->mutex);
+        state->aborted = true;
+        state->cv_not_empty.notify_all();
+        state->cv_not_full.notify_all();
+        state->cv_done.notify_all();
+      }
+      if (q->operation() == proxy_proto::RP_CLEAR && state->worker.joinable())
+        state->worker.join();
+    }
+    r->set_success(true);
+    return grpc::Status::OK;
+  }
+  if (q->operation() == proxy_proto::RP_START) {
+    std::shared_ptr<RpTaskState> state;
+    {
+      std::lock_guard<std::mutex> l(m_rp_mutex);
+      auto i = m_rp_tasks.find(key);
+      if (i == m_rp_tasks.end())
+        return reject("RP task not prepared");
+      state = i->second;
+    }
+    std::unique_lock<std::mutex> l(state->mutex);
+    if (state->target || state->stage_index != 0)
+      return reject("START only allowed on stage zero");
+    if (!state->started) {
+      state->started = true;
+      state->worker = std::thread(&ProxyImpl::run_rp_stage, this, state);
+    }
+    state->cv_done.wait_for(l, std::chrono::milliseconds(q->timeout_ms()),
+                            [&] { return state->done || state->aborted; });
+    bool ok = state->done && state->success;
+    r->set_success(ok);
+    if (!ok)
+      r->set_error(state->error.empty() ? "RP start timeout or abort"
+                                        : state->error);
+    return ok ? grpc::Status::OK
+              : grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, r->error());
+  }
+  if (q->logical_block_size() == 0 ||
+      q->logical_block_size() > std::numeric_limits<size_t>::max() ||
+      q->slice_size() == 0 || q->slice_size() > kRpMaxSliceSize ||
+      q->slice_count() == 0 ||
+      q->window() == 0 || q->window() > 32 || q->stage_count() == 0 ||
+      q->node_id() != m_self_node_id)
+    return reject("invalid RP plan shape");
+  uint64_t expected = q->logical_block_size() / q->slice_size() +
+                      (q->logical_block_size() % q->slice_size() != 0);
+  if (expected != q->slice_count())
+    return reject("invalid RP slice count");
+  auto state = std::make_shared<RpTaskState>();
+  state->key = key;
+  state->stripe_id = q->stripe_id();
+  state->logical_size = q->logical_block_size();
+  state->stage_index = q->stage_index();
+  state->stage_count = q->stage_count();
+  state->slice_size = q->slice_size();
+  state->slice_count = q->slice_count();
+  state->window = q->window();
+  state->node_id = q->node_id();
+  state->upstream_node_id = q->upstream_node_id();
+  state->downstream_node_id = q->downstream_node_id();
+  state->downstream_ip = q->downstream_ip();
+  state->downstream_port = q->downstream_port();
+  state->failed_block_id = q->failed_block_id();
+  state->failed_key = q->failed_block_key();
+  if (q->operation() == proxy_proto::RP_PREPARE_STAGE) {
+    if (q->stage_index() >= q->stage_count() || q->source_key().empty() ||
+        q->source_block_id() < 0 || q->coefficient() == 0 ||
+        q->coefficient() > 255 || q->downstream_ip().empty() ||
+        q->downstream_port() <= 0)
+      return reject("invalid RP source stage");
+    state->source_key = q->source_key();
+    state->source_block_id = q->source_block_id();
+    state->coefficient = static_cast<uint8_t>(q->coefficient());
+    state->source.resize(state->logical_size);
+    auto local = paired_datanode_endpoint();
+    if (!GetFromDatanode(
+            state->source_key, reinterpret_cast<char *>(state->source.data()),
+            state->source.size(), local.first.c_str(), local.second))
+      return reject("RP source read failed");
+  } else if (q->operation() == proxy_proto::RP_PREPARE_TARGET) {
+    state->target = true;
+    state->stage_index = q->stage_count();
+    state->target_ip = q->target_datanode_ip();
+    state->target_port = q->target_datanode_port();
+    state->output.assign(state->logical_size, 0);
+    if (state->upstream_node_id < 0 || state->target_ip.empty() ||
+        state->target_port <= 0 || state->failed_key.empty() ||
+        state->failed_block_id < 0)
+      return reject("invalid RP target");
+  } else
+    return reject("unknown RP operation");
+  {
+    std::lock_guard<std::mutex> l(m_rp_mutex);
+    if (m_rp_shutdown || m_rp_tasks.count(key)) {
+      {
+        std::lock_guard<std::mutex> x(state->mutex);
+        state->aborted = true;
+        state->cv_not_empty.notify_all();
+      }
+      if (state->worker.joinable())
+        state->worker.join();
+      return reject("conflicting RP prepare");
+    }
+    m_rp_tasks.emplace(key, state);
+    if (state->target)
+      state->worker = std::thread(&ProxyImpl::run_rp_target, this, state);
+    else if (state->stage_index > 0)
+      state->worker = std::thread(&ProxyImpl::run_rp_stage, this, state);
+  }
+  r->set_success(true);
+  return grpc::Status::OK;
+}
 
   bool ProxyImpl::PreparePprLeaf(const PprLeafRequest &request)
   {

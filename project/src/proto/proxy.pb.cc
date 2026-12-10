@@ -616,9 +616,61 @@ struct PprControlReplyDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PprControlReplyDefaultTypeInternal _PprControlReply_default_instance_;
+PROTOBUF_CONSTEXPR RpControlRequest::RpControlRequest(
+    ::_pbi::ConstantInitialized): _impl_{
+    /*decltype(_impl_.source_key_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.upstream_ip_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.downstream_ip_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.failed_block_key_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.target_datanode_ip_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.session_id_)*/uint64_t{0u}
+  , /*decltype(_impl_.task_id_)*/uint64_t{0u}
+  , /*decltype(_impl_.operation_)*/0
+  , /*decltype(_impl_.stage_index_)*/0u
+  , /*decltype(_impl_.attempt_id_)*/uint64_t{0u}
+  , /*decltype(_impl_.stripe_id_)*/uint64_t{0u}
+  , /*decltype(_impl_.stage_count_)*/0u
+  , /*decltype(_impl_.node_id_)*/0
+  , /*decltype(_impl_.source_block_id_)*/0
+  , /*decltype(_impl_.coefficient_)*/0u
+  , /*decltype(_impl_.logical_block_size_)*/uint64_t{0u}
+  , /*decltype(_impl_.slice_size_)*/0u
+  , /*decltype(_impl_.slice_count_)*/0u
+  , /*decltype(_impl_.upstream_node_id_)*/0
+  , /*decltype(_impl_.upstream_port_)*/0
+  , /*decltype(_impl_.downstream_node_id_)*/0
+  , /*decltype(_impl_.downstream_port_)*/0
+  , /*decltype(_impl_.failed_block_id_)*/0
+  , /*decltype(_impl_.target_datanode_port_)*/0
+  , /*decltype(_impl_.timeout_ms_)*/uint64_t{0u}
+  , /*decltype(_impl_.window_)*/0u
+  , /*decltype(_impl_._cached_size_)*/{}} {}
+struct RpControlRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RpControlRequestDefaultTypeInternal()
+      : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RpControlRequestDefaultTypeInternal() {}
+  union {
+    RpControlRequest _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RpControlRequestDefaultTypeInternal _RpControlRequest_default_instance_;
+PROTOBUF_CONSTEXPR RpControlReply::RpControlReply(
+    ::_pbi::ConstantInitialized): _impl_{
+    /*decltype(_impl_.error_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.success_)*/false
+  , /*decltype(_impl_._cached_size_)*/{}} {}
+struct RpControlReplyDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RpControlReplyDefaultTypeInternal()
+      : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RpControlReplyDefaultTypeInternal() {}
+  union {
+    RpControlReply _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RpControlReplyDefaultTypeInternal _RpControlReply_default_instance_;
 }  // namespace proxy_proto
-static ::_pb::Metadata file_level_metadata_proxy_2eproto[26];
-static const ::_pb::EnumDescriptor* file_level_enum_descriptors_proxy_2eproto[1];
+static ::_pb::Metadata file_level_metadata_proxy_2eproto[28];
+static const ::_pb::EnumDescriptor* file_level_enum_descriptors_proxy_2eproto[2];
 static constexpr ::_pb::ServiceDescriptor const** file_level_service_descriptors_proxy_2eproto = nullptr;
 
 const uint32_t TableStruct_proxy_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
@@ -1009,6 +1061,46 @@ const uint32_t TableStruct_proxy_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(pr
   PROTOBUF_FIELD_OFFSET(::proxy_proto::PprControlReply, _impl_.success_),
   PROTOBUF_FIELD_OFFSET(::proxy_proto::PprControlReply, _impl_.wait_result_),
   PROTOBUF_FIELD_OFFSET(::proxy_proto::PprControlReply, _impl_.error_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  ~0u,  // no _inlined_string_donated_
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.operation_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.session_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.task_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.attempt_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.stripe_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.stage_index_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.stage_count_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.node_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.source_block_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.source_key_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.coefficient_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.logical_block_size_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.slice_size_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.slice_count_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.upstream_node_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.upstream_ip_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.upstream_port_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.downstream_node_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.downstream_ip_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.downstream_port_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.failed_block_id_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.failed_block_key_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.target_datanode_ip_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.target_datanode_port_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.timeout_ms_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlRequest, _impl_.window_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlReply, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  ~0u,  // no _inlined_string_donated_
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlReply, _impl_.success_),
+  PROTOBUF_FIELD_OFFSET(::proxy_proto::RpControlReply, _impl_.error_),
 };
 static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, -1, sizeof(::proxy_proto::locationInfo)},
@@ -1037,6 +1129,8 @@ static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protode
   { 334, -1, -1, sizeof(::proxy_proto::PprDoubleFinalizeTarget)},
   { 345, -1, -1, sizeof(::proxy_proto::PprControlRequest)},
   { 378, -1, -1, sizeof(::proxy_proto::PprControlReply)},
+  { 387, -1, -1, sizeof(::proxy_proto::RpControlRequest)},
+  { 419, -1, -1, sizeof(::proxy_proto::RpControlReply)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
@@ -1066,6 +1160,8 @@ static const ::_pb::Message* const file_default_instances[] = {
   &::proxy_proto::_PprDoubleFinalizeTarget_default_instance_._instance,
   &::proxy_proto::_PprControlRequest_default_instance_._instance,
   &::proxy_proto::_PprControlReply_default_instance_._instance,
+  &::proxy_proto::_RpControlRequest_default_instance_._instance,
+  &::proxy_proto::_RpControlReply_default_instance_._instance,
 };
 
 const char descriptor_table_protodef_proxy_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
@@ -1220,51 +1316,73 @@ const char descriptor_table_protodef_proxy_2eproto[] PROTOBUF_SECTION_VARIABLE(p
   "5\n\007targets\030\033 \003(\0132$.proxy_proto.PprDouble"
   "FinalizeTarget\"F\n\017PprControlReply\022\017\n\007suc"
   "cess\030\001 \001(\010\022\023\n\013wait_result\030\002 \001(\t\022\r\n\005error"
-  "\030\003 \001(\t*\326\001\n\023PprControlOperation\022\033\n\027PPR_CO"
-  "NTROL_UNSPECIFIED\020\000\022\020\n\014PREPARE_LEAF\020\001\022\013\n"
-  "\007FORWARD\020\002\022\n\n\006REDUCE\020\003\022\014\n\010FINALIZE\020\004\022\t\n\005"
-  "ABORT\020\005\022\t\n\005CLEAR\020\006\022\027\n\023PREPARE_DOUBLE_LEA"
-  "F\020\007\022\022\n\016FORWARD_DOUBLE\020\010\022\021\n\rREDUCE_DOUBLE"
-  "\020\t\022\023\n\017FINALIZE_DOUBLE\020\n2\223\n\n\014proxyService"
-  "\022D\n\ncheckalive\022\032.proxy_proto.CheckaliveC"
-  "MD\032\032.proxy_proto.RequestResult\022L\n\022encode"
-  "AndSetObject\022\037.proxy_proto.ObjectAndPlac"
-  "ement\032\025.proxy_proto.SetReply\022L\n\022decodeAn"
-  "dGetObject\022\037.proxy_proto.ObjectAndPlacem"
-  "ent\032\025.proxy_proto.GetReply\022P\n\014degradedRe"
-  "ad\022 .proxy_proto.DegradedReadRequest\032\036.p"
-  "roxy_proto.DegradedReadReply\022S\n\023degraded"
-  "Read2Client\022\034.proxy_proto.RecoveryReques"
-  "t\032\036.proxy_proto.DegradedReadReply\022Y\n\025deg"
-  "radedReadBreakdown\022 .proxy_proto.Degrade"
-  "dReadRequest\032\036.proxy_proto.DegradedReadR"
-  "eply\022\\\n\034degradedRead2ClientBreakdown\022\034.p"
-  "roxy_proto.RecoveryRequest\032\036.proxy_proto"
-  ".DegradedReadReply\022X\n\035degradedReadWithBl"
-  "ockStripeID\022 .proxy_proto.DegradedReadRe"
-  "quest\032\025.proxy_proto.GetReply\022V\n\017partialD"
-  "ecoding\022#.proxy_proto.PartialDecodingReq"
-  "uest\032\036.proxy_proto.DegradedReadReply\022D\n\010"
-  "recovery\022\034.proxy_proto.RecoveryRequest\032\032"
-  ".proxy_proto.RecoveryReply\022M\n\021recoveryBr"
-  "eakdown\022\034.proxy_proto.RecoveryRequest\032\032."
-  "proxy_proto.RecoveryReply\022O\n\020multipleRec"
-  "overy\022$.proxy_proto.MultipleRecoveryRequ"
-  "est\032\025.proxy_proto.GetReply\022\?\n\013deleteBloc"
-  "k\022\031.proxy_proto.NodeAndBlock\032\025.proxy_pro"
-  "to.DelReply\022X\n\027scheduleAppend2Datanode\022&"
-  ".proxy_proto.AppendStripeDataPlacement\032\025"
-  ".proxy_proto.SetReply\022B\n\tgetBlocks\022\036.pro"
-  "xy_proto.StripeAndBlockIDs\032\025.proxy_proto"
-  ".GetReply\022J\n\npprControl\022\036.proxy_proto.Pp"
-  "rControlRequest\032\034.proxy_proto.PprControl"
-  "Replyb\006proto3"
+  "\030\003 \001(\t\"\367\004\n\020RpControlRequest\0222\n\toperation"
+  "\030\001 \001(\0162\037.proxy_proto.RpControlOperation\022"
+  "\022\n\nsession_id\030\002 \001(\004\022\017\n\007task_id\030\003 \001(\004\022\022\n\n"
+  "attempt_id\030\004 \001(\004\022\021\n\tstripe_id\030\005 \001(\004\022\023\n\013s"
+  "tage_index\030\006 \001(\r\022\023\n\013stage_count\030\007 \001(\r\022\017\n"
+  "\007node_id\030\010 \001(\005\022\027\n\017source_block_id\030\t \001(\005\022"
+  "\022\n\nsource_key\030\n \001(\t\022\023\n\013coefficient\030\013 \001(\r"
+  "\022\032\n\022logical_block_size\030\014 \001(\004\022\022\n\nslice_si"
+  "ze\030\r \001(\r\022\023\n\013slice_count\030\016 \001(\r\022\030\n\020upstrea"
+  "m_node_id\030\017 \001(\005\022\023\n\013upstream_ip\030\020 \001(\t\022\025\n\r"
+  "upstream_port\030\021 \001(\005\022\032\n\022downstream_node_i"
+  "d\030\022 \001(\005\022\025\n\rdownstream_ip\030\023 \001(\t\022\027\n\017downst"
+  "ream_port\030\024 \001(\005\022\027\n\017failed_block_id\030\025 \001(\005"
+  "\022\030\n\020failed_block_key\030\026 \001(\t\022\032\n\022target_dat"
+  "anode_ip\030\027 \001(\t\022\034\n\024target_datanode_port\030\030"
+  " \001(\005\022\022\n\ntimeout_ms\030\031 \001(\004\022\016\n\006window\030\032 \001(\r"
+  "\"0\n\016RpControlReply\022\017\n\007success\030\001 \001(\010\022\r\n\005e"
+  "rror\030\002 \001(\t*\326\001\n\023PprControlOperation\022\033\n\027PP"
+  "R_CONTROL_UNSPECIFIED\020\000\022\020\n\014PREPARE_LEAF\020"
+  "\001\022\013\n\007FORWARD\020\002\022\n\n\006REDUCE\020\003\022\014\n\010FINALIZE\020\004"
+  "\022\t\n\005ABORT\020\005\022\t\n\005CLEAR\020\006\022\027\n\023PREPARE_DOUBLE"
+  "_LEAF\020\007\022\022\n\016FORWARD_DOUBLE\020\010\022\021\n\rREDUCE_DO"
+  "UBLE\020\t\022\023\n\017FINALIZE_DOUBLE\020\n*\207\001\n\022RpContro"
+  "lOperation\022\032\n\026RP_CONTROL_UNSPECIFIED\020\000\022\024"
+  "\n\020RP_PREPARE_STAGE\020\001\022\025\n\021RP_PREPARE_TARGE"
+  "T\020\002\022\014\n\010RP_START\020\003\022\014\n\010RP_ABORT\020\004\022\014\n\010RP_CL"
+  "EAR\020\0052\334\n\n\014proxyService\022D\n\ncheckalive\022\032.p"
+  "roxy_proto.CheckaliveCMD\032\032.proxy_proto.R"
+  "equestResult\022L\n\022encodeAndSetObject\022\037.pro"
+  "xy_proto.ObjectAndPlacement\032\025.proxy_prot"
+  "o.SetReply\022L\n\022decodeAndGetObject\022\037.proxy"
+  "_proto.ObjectAndPlacement\032\025.proxy_proto."
+  "GetReply\022P\n\014degradedRead\022 .proxy_proto.D"
+  "egradedReadRequest\032\036.proxy_proto.Degrade"
+  "dReadReply\022S\n\023degradedRead2Client\022\034.prox"
+  "y_proto.RecoveryRequest\032\036.proxy_proto.De"
+  "gradedReadReply\022Y\n\025degradedReadBreakdown"
+  "\022 .proxy_proto.DegradedReadRequest\032\036.pro"
+  "xy_proto.DegradedReadReply\022\\\n\034degradedRe"
+  "ad2ClientBreakdown\022\034.proxy_proto.Recover"
+  "yRequest\032\036.proxy_proto.DegradedReadReply"
+  "\022X\n\035degradedReadWithBlockStripeID\022 .prox"
+  "y_proto.DegradedReadRequest\032\025.proxy_prot"
+  "o.GetReply\022V\n\017partialDecoding\022#.proxy_pr"
+  "oto.PartialDecodingRequest\032\036.proxy_proto"
+  ".DegradedReadReply\022D\n\010recovery\022\034.proxy_p"
+  "roto.RecoveryRequest\032\032.proxy_proto.Recov"
+  "eryReply\022M\n\021recoveryBreakdown\022\034.proxy_pr"
+  "oto.RecoveryRequest\032\032.proxy_proto.Recove"
+  "ryReply\022O\n\020multipleRecovery\022$.proxy_prot"
+  "o.MultipleRecoveryRequest\032\025.proxy_proto."
+  "GetReply\022\?\n\013deleteBlock\022\031.proxy_proto.No"
+  "deAndBlock\032\025.proxy_proto.DelReply\022X\n\027sch"
+  "eduleAppend2Datanode\022&.proxy_proto.Appen"
+  "dStripeDataPlacement\032\025.proxy_proto.SetRe"
+  "ply\022B\n\tgetBlocks\022\036.proxy_proto.StripeAnd"
+  "BlockIDs\032\025.proxy_proto.GetReply\022J\n\npprCo"
+  "ntrol\022\036.proxy_proto.PprControlRequest\032\034."
+  "proxy_proto.PprControlReply\022G\n\trpControl"
+  "\022\035.proxy_proto.RpControlRequest\032\033.proxy_"
+  "proto.RpControlReplyb\006proto3"
   ;
 static ::_pbi::once_flag descriptor_table_proxy_2eproto_once;
 const ::_pbi::DescriptorTable descriptor_table_proxy_2eproto = {
-    false, false, 7573, descriptor_table_protodef_proxy_2eproto,
+    false, false, 8468, descriptor_table_protodef_proxy_2eproto,
     "proxy.proto",
-    &descriptor_table_proxy_2eproto_once, nullptr, 0, 26,
+    &descriptor_table_proxy_2eproto_once, nullptr, 0, 28,
     schemas, file_default_instances, TableStruct_proxy_2eproto::offsets,
     file_level_metadata_proxy_2eproto, file_level_enum_descriptors_proxy_2eproto,
     file_level_service_descriptors_proxy_2eproto,
@@ -1293,6 +1411,24 @@ bool PprControlOperation_IsValid(int value) {
     case 8:
     case 9:
     case 10:
+      return true;
+    default:
+      return false;
+  }
+}
+
+const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* RpControlOperation_descriptor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&descriptor_table_proxy_2eproto);
+  return file_level_enum_descriptors_proxy_2eproto[1];
+}
+bool RpControlOperation_IsValid(int value) {
+  switch (value) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
       return true;
     default:
       return false;
@@ -1333,7 +1469,7 @@ locationInfo::locationInfo(const locationInfo& from)
     _impl_.proxy_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_proxy_ip().empty()) {
-    _this->_impl_.proxy_ip_.Set(from._internal_proxy_ip(), 
+    _this->_impl_.proxy_ip_.Set(from._internal_proxy_ip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.node_id_, &from._impl_.node_id_,
@@ -2283,7 +2419,7 @@ RecalReply::RecalReply(const RecalReply& from)
     _impl_.result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_result().empty()) {
-    _this->_impl_.result_.Set(from._internal_result(), 
+    _this->_impl_.result_.Set(from._internal_result(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.RecalReply)
@@ -2499,7 +2635,7 @@ helpRecalPlan::helpRecalPlan(const helpRecalPlan& from)
     _impl_.mainproxyip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_mainproxyip().empty()) {
-    _this->_impl_.mainproxyip_.Set(from._internal_mainproxyip(), 
+    _this->_impl_.mainproxyip_.Set(from._internal_mainproxyip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.type_, &from._impl_.type_,
@@ -3410,7 +3546,7 @@ blockRelocReply::blockRelocReply(const blockRelocReply& from)
     _impl_.result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_result().empty()) {
-    _this->_impl_.result_.Set(from._internal_result(), 
+    _this->_impl_.result_.Set(from._internal_result(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.blockRelocReply)
@@ -3979,7 +4115,7 @@ NodeAndBlock::NodeAndBlock(const NodeAndBlock& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   _this->_impl_.stripe_id_ = from._impl_.stripe_id_;
@@ -4620,7 +4756,7 @@ CheckaliveCMD::CheckaliveCMD(const CheckaliveCMD& from)
     _impl_.name_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_name().empty()) {
-    _this->_impl_.name_.Set(from._internal_name(), 
+    _this->_impl_.name_.Set(from._internal_name(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:proxy_proto.CheckaliveCMD)
@@ -5021,7 +5157,7 @@ ObjectAndPlacement::ObjectAndPlacement(const ObjectAndPlacement& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.clientip_.InitDefault();
@@ -5029,7 +5165,7 @@ ObjectAndPlacement::ObjectAndPlacement(const ObjectAndPlacement& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.valuesizebyte_, &from._impl_.valuesizebyte_,
@@ -5768,7 +5904,7 @@ DegradedReadRequest::DegradedReadRequest(const DegradedReadRequest& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -5776,7 +5912,7 @@ DegradedReadRequest::DegradedReadRequest(const DegradedReadRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.clientport_, &from._impl_.clientport_,
@@ -6570,7 +6706,7 @@ PartialDecodingRequest::PartialDecodingRequest(const PartialDecodingRequest& fro
     _impl_.dest_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_dest_ip().empty()) {
-    _this->_impl_.dest_ip_.Set(from._internal_dest_ip(), 
+    _this->_impl_.dest_ip_.Set(from._internal_dest_ip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.dest_port_, &from._impl_.dest_port_,
@@ -7647,7 +7783,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.replaced_node_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replaced_node_ip().empty()) {
-    _this->_impl_.replaced_node_ip_.Set(from._internal_replaced_node_ip(), 
+    _this->_impl_.replaced_node_ip_.Set(from._internal_replaced_node_ip(),
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -7655,7 +7791,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.replaced_proxy_ip_.InitDefault();
@@ -7663,7 +7799,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.replaced_proxy_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replaced_proxy_ip().empty()) {
-    _this->_impl_.replaced_proxy_ip_.Set(from._internal_replaced_proxy_ip(), 
+    _this->_impl_.replaced_proxy_ip_.Set(from._internal_replaced_proxy_ip(),
       _this->GetArenaForAllocation());
   }
   _impl_.custom_intermediate_data_.InitDefault();
@@ -7671,7 +7807,7 @@ RecoveryRequest::RecoveryRequest(const RecoveryRequest& from)
     _impl_.custom_intermediate_data_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_custom_intermediate_data().empty()) {
-    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(), 
+    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.replaced_node_port_, &from._impl_.replaced_node_port_,
@@ -9404,7 +9540,7 @@ MultipleRecoveryRequest::MultipleRecoveryRequest(const MultipleRecoveryRequest& 
     _impl_.replacing_node_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_replacing_node_ip().empty()) {
-    _this->_impl_.replacing_node_ip_.Set(from._internal_replacing_node_ip(), 
+    _this->_impl_.replacing_node_ip_.Set(from._internal_replacing_node_ip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.replacing_node_port_, &from._impl_.replacing_node_port_,
@@ -9760,7 +9896,7 @@ RecoveryReply::RecoveryReply(const RecoveryReply& from)
     _impl_.custom_intermediate_data_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_custom_intermediate_data().empty()) {
-    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(), 
+    _this->_impl_.custom_intermediate_data_.Set(from._internal_custom_intermediate_data(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.disk_io_start_time_, &from._impl_.disk_io_start_time_,
@@ -10578,7 +10714,7 @@ AppendStripeDataPlacement::AppendStripeDataPlacement(const AppendStripeDataPlace
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.append_mode_.InitDefault();
@@ -10586,7 +10722,7 @@ AppendStripeDataPlacement::AppendStripeDataPlacement(const AppendStripeDataPlace
     _impl_.append_mode_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_append_mode().empty()) {
-    _this->_impl_.append_mode_.Set(from._internal_append_mode(), 
+    _this->_impl_.append_mode_.Set(from._internal_append_mode(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.node_id_, &from._impl_.node_id_,
@@ -11558,7 +11694,7 @@ StripeAndBlockIDs::StripeAndBlockIDs(const StripeAndBlockIDs& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
@@ -12002,7 +12138,7 @@ PprDoubleFinalizeTarget::PprDoubleFinalizeTarget(const PprDoubleFinalizeTarget& 
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.owner_ip_.InitDefault();
@@ -12010,7 +12146,7 @@ PprDoubleFinalizeTarget::PprDoubleFinalizeTarget(const PprDoubleFinalizeTarget& 
     _impl_.owner_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_owner_ip().empty()) {
-    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(), 
+    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.failed_block_id_, &from._impl_.failed_block_id_,
@@ -12362,7 +12498,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.source_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_source_key().empty()) {
-    _this->_impl_.source_key_.Set(from._internal_source_key(), 
+    _this->_impl_.source_key_.Set(from._internal_source_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.receiver_ip_.InitDefault();
@@ -12370,7 +12506,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.receiver_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_receiver_ip().empty()) {
-    _this->_impl_.receiver_ip_.Set(from._internal_receiver_ip(), 
+    _this->_impl_.receiver_ip_.Set(from._internal_receiver_ip(),
       _this->GetArenaForAllocation());
   }
   _impl_.failed_block_key_.InitDefault();
@@ -12378,7 +12514,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.failed_block_key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_failed_block_key().empty()) {
-    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(), 
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.owner_ip_.InitDefault();
@@ -12386,7 +12522,7 @@ PprControlRequest::PprControlRequest(const PprControlRequest& from)
     _impl_.owner_ip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_owner_ip().empty()) {
-    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(), 
+    _this->_impl_.owner_ip_.Set(from._internal_owner_ip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.session_id_, &from._impl_.session_id_,
@@ -13299,7 +13435,7 @@ PprControlReply::PprControlReply(const PprControlReply& from)
     _impl_.wait_result_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_wait_result().empty()) {
-    _this->_impl_.wait_result_.Set(from._internal_wait_result(), 
+    _this->_impl_.wait_result_.Set(from._internal_wait_result(),
       _this->GetArenaForAllocation());
   }
   _impl_.error_.InitDefault();
@@ -13307,7 +13443,7 @@ PprControlReply::PprControlReply(const PprControlReply& from)
     _impl_.error_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_error().empty()) {
-    _this->_impl_.error_.Set(from._internal_error(), 
+    _this->_impl_.error_.Set(from._internal_error(),
       _this->GetArenaForAllocation());
   }
   _this->_impl_.success_ = from._impl_.success_;
@@ -13552,6 +13688,1172 @@ void PprControlReply::InternalSwap(PprControlReply* other) {
       file_level_metadata_proxy_2eproto[25]);
 }
 
+// ===================================================================
+
+class RpControlRequest::_Internal {
+ public:
+};
+
+RpControlRequest::RpControlRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  SharedCtor(arena, is_message_owned);
+  // @@protoc_insertion_point(arena_constructor:proxy_proto.RpControlRequest)
+}
+RpControlRequest::RpControlRequest(const RpControlRequest& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  RpControlRequest* const _this = this; (void)_this;
+  new (&_impl_) Impl_{
+      decltype(_impl_.source_key_){}
+    , decltype(_impl_.upstream_ip_){}
+    , decltype(_impl_.downstream_ip_){}
+    , decltype(_impl_.failed_block_key_){}
+    , decltype(_impl_.target_datanode_ip_){}
+    , decltype(_impl_.session_id_){}
+    , decltype(_impl_.task_id_){}
+    , decltype(_impl_.operation_){}
+    , decltype(_impl_.stage_index_){}
+    , decltype(_impl_.attempt_id_){}
+    , decltype(_impl_.stripe_id_){}
+    , decltype(_impl_.stage_count_){}
+    , decltype(_impl_.node_id_){}
+    , decltype(_impl_.source_block_id_){}
+    , decltype(_impl_.coefficient_){}
+    , decltype(_impl_.logical_block_size_){}
+    , decltype(_impl_.slice_size_){}
+    , decltype(_impl_.slice_count_){}
+    , decltype(_impl_.upstream_node_id_){}
+    , decltype(_impl_.upstream_port_){}
+    , decltype(_impl_.downstream_node_id_){}
+    , decltype(_impl_.downstream_port_){}
+    , decltype(_impl_.failed_block_id_){}
+    , decltype(_impl_.target_datanode_port_){}
+    , decltype(_impl_.timeout_ms_){}
+    , decltype(_impl_.window_){}
+    , /*decltype(_impl_._cached_size_)*/{}};
+
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  _impl_.source_key_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.source_key_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_source_key().empty()) {
+    _this->_impl_.source_key_.Set(from._internal_source_key(),
+      _this->GetArenaForAllocation());
+  }
+  _impl_.upstream_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.upstream_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_upstream_ip().empty()) {
+    _this->_impl_.upstream_ip_.Set(from._internal_upstream_ip(),
+      _this->GetArenaForAllocation());
+  }
+  _impl_.downstream_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.downstream_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_downstream_ip().empty()) {
+    _this->_impl_.downstream_ip_.Set(from._internal_downstream_ip(),
+      _this->GetArenaForAllocation());
+  }
+  _impl_.failed_block_key_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.failed_block_key_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_failed_block_key().empty()) {
+    _this->_impl_.failed_block_key_.Set(from._internal_failed_block_key(),
+      _this->GetArenaForAllocation());
+  }
+  _impl_.target_datanode_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.target_datanode_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_target_datanode_ip().empty()) {
+    _this->_impl_.target_datanode_ip_.Set(from._internal_target_datanode_ip(),
+      _this->GetArenaForAllocation());
+  }
+  ::memcpy(&_impl_.session_id_, &from._impl_.session_id_,
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.window_) -
+    reinterpret_cast<char*>(&_impl_.session_id_)) + sizeof(_impl_.window_));
+  // @@protoc_insertion_point(copy_constructor:proxy_proto.RpControlRequest)
+}
+
+inline void RpControlRequest::SharedCtor(
+    ::_pb::Arena* arena, bool is_message_owned) {
+  (void)arena;
+  (void)is_message_owned;
+  new (&_impl_) Impl_{
+      decltype(_impl_.source_key_){}
+    , decltype(_impl_.upstream_ip_){}
+    , decltype(_impl_.downstream_ip_){}
+    , decltype(_impl_.failed_block_key_){}
+    , decltype(_impl_.target_datanode_ip_){}
+    , decltype(_impl_.session_id_){uint64_t{0u}}
+    , decltype(_impl_.task_id_){uint64_t{0u}}
+    , decltype(_impl_.operation_){0}
+    , decltype(_impl_.stage_index_){0u}
+    , decltype(_impl_.attempt_id_){uint64_t{0u}}
+    , decltype(_impl_.stripe_id_){uint64_t{0u}}
+    , decltype(_impl_.stage_count_){0u}
+    , decltype(_impl_.node_id_){0}
+    , decltype(_impl_.source_block_id_){0}
+    , decltype(_impl_.coefficient_){0u}
+    , decltype(_impl_.logical_block_size_){uint64_t{0u}}
+    , decltype(_impl_.slice_size_){0u}
+    , decltype(_impl_.slice_count_){0u}
+    , decltype(_impl_.upstream_node_id_){0}
+    , decltype(_impl_.upstream_port_){0}
+    , decltype(_impl_.downstream_node_id_){0}
+    , decltype(_impl_.downstream_port_){0}
+    , decltype(_impl_.failed_block_id_){0}
+    , decltype(_impl_.target_datanode_port_){0}
+    , decltype(_impl_.timeout_ms_){uint64_t{0u}}
+    , decltype(_impl_.window_){0u}
+    , /*decltype(_impl_._cached_size_)*/{}
+  };
+  _impl_.source_key_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.source_key_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.upstream_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.upstream_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.downstream_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.downstream_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.failed_block_key_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.failed_block_key_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.target_datanode_ip_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.target_datanode_ip_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+}
+
+RpControlRequest::~RpControlRequest() {
+  // @@protoc_insertion_point(destructor:proxy_proto.RpControlRequest)
+  if (auto *arena = _internal_metadata_.DeleteReturnArena<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>()) {
+  (void)arena;
+    return;
+  }
+  SharedDtor();
+}
+
+inline void RpControlRequest::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  _impl_.source_key_.Destroy();
+  _impl_.upstream_ip_.Destroy();
+  _impl_.downstream_ip_.Destroy();
+  _impl_.failed_block_key_.Destroy();
+  _impl_.target_datanode_ip_.Destroy();
+}
+
+void RpControlRequest::SetCachedSize(int size) const {
+  _impl_._cached_size_.Set(size);
+}
+
+void RpControlRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:proxy_proto.RpControlRequest)
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.source_key_.ClearToEmpty();
+  _impl_.upstream_ip_.ClearToEmpty();
+  _impl_.downstream_ip_.ClearToEmpty();
+  _impl_.failed_block_key_.ClearToEmpty();
+  _impl_.target_datanode_ip_.ClearToEmpty();
+  ::memset(&_impl_.session_id_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&_impl_.window_) -
+      reinterpret_cast<char*>(&_impl_.session_id_)) + sizeof(_impl_.window_));
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* RpControlRequest::_InternalParse(const char* ptr, ::_pbi::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    uint32_t tag;
+    ptr = ::_pbi::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // .proxy_proto.RpControlOperation operation = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
+          uint64_t val = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+          _internal_set_operation(static_cast<::proxy_proto::RpControlOperation>(val));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 session_id = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 16)) {
+          _impl_.session_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 task_id = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 24)) {
+          _impl_.task_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 attempt_id = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 32)) {
+          _impl_.attempt_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 stripe_id = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 40)) {
+          _impl_.stripe_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 stage_index = 6;
+      case 6:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 48)) {
+          _impl_.stage_index_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 stage_count = 7;
+      case 7:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 56)) {
+          _impl_.stage_count_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 node_id = 8;
+      case 8:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 64)) {
+          _impl_.node_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 source_block_id = 9;
+      case 9:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 72)) {
+          _impl_.source_block_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string source_key = 10;
+      case 10:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 82)) {
+          auto str = _internal_mutable_source_key();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlRequest.source_key"));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 coefficient = 11;
+      case 11:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 88)) {
+          _impl_.coefficient_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 logical_block_size = 12;
+      case 12:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 96)) {
+          _impl_.logical_block_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 slice_size = 13;
+      case 13:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 104)) {
+          _impl_.slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 slice_count = 14;
+      case 14:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 112)) {
+          _impl_.slice_count_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 upstream_node_id = 15;
+      case 15:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 120)) {
+          _impl_.upstream_node_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string upstream_ip = 16;
+      case 16:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 130)) {
+          auto str = _internal_mutable_upstream_ip();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlRequest.upstream_ip"));
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 upstream_port = 17;
+      case 17:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 136)) {
+          _impl_.upstream_port_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 downstream_node_id = 18;
+      case 18:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 144)) {
+          _impl_.downstream_node_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string downstream_ip = 19;
+      case 19:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 154)) {
+          auto str = _internal_mutable_downstream_ip();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlRequest.downstream_ip"));
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 downstream_port = 20;
+      case 20:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 160)) {
+          _impl_.downstream_port_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 failed_block_id = 21;
+      case 21:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 168)) {
+          _impl_.failed_block_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string failed_block_key = 22;
+      case 22:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 178)) {
+          auto str = _internal_mutable_failed_block_key();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlRequest.failed_block_key"));
+        } else
+          goto handle_unusual;
+        continue;
+      // string target_datanode_ip = 23;
+      case 23:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 186)) {
+          auto str = _internal_mutable_target_datanode_ip();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlRequest.target_datanode_ip"));
+        } else
+          goto handle_unusual;
+        continue;
+      // int32 target_datanode_port = 24;
+      case 24:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 192)) {
+          _impl_.target_datanode_port_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 timeout_ms = 25;
+      case 25:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 200)) {
+          _impl_.timeout_ms_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 window = 26;
+      case 26:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 208)) {
+          _impl_.window_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      default:
+        goto handle_unusual;
+    }  // switch
+  handle_unusual:
+    if ((tag == 0) || ((tag & 7) == 4)) {
+      CHK_(ptr);
+      ctx->SetLastTag(tag);
+      goto message_done;
+    }
+    ptr = UnknownFieldParse(
+        tag,
+        _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+        ptr, ctx);
+    CHK_(ptr != nullptr);
+  }  // while
+message_done:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto message_done;
+#undef CHK_
+}
+
+uint8_t* RpControlRequest::_InternalSerialize(
+    uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:proxy_proto.RpControlRequest)
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // .proxy_proto.RpControlOperation operation = 1;
+  if (this->_internal_operation() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteEnumToArray(
+      1, this->_internal_operation(), target);
+  }
+
+  // uint64 session_id = 2;
+  if (this->_internal_session_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(2, this->_internal_session_id(), target);
+  }
+
+  // uint64 task_id = 3;
+  if (this->_internal_task_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(3, this->_internal_task_id(), target);
+  }
+
+  // uint64 attempt_id = 4;
+  if (this->_internal_attempt_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(4, this->_internal_attempt_id(), target);
+  }
+
+  // uint64 stripe_id = 5;
+  if (this->_internal_stripe_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(5, this->_internal_stripe_id(), target);
+  }
+
+  // uint32 stage_index = 6;
+  if (this->_internal_stage_index() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(6, this->_internal_stage_index(), target);
+  }
+
+  // uint32 stage_count = 7;
+  if (this->_internal_stage_count() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(7, this->_internal_stage_count(), target);
+  }
+
+  // int32 node_id = 8;
+  if (this->_internal_node_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(8, this->_internal_node_id(), target);
+  }
+
+  // int32 source_block_id = 9;
+  if (this->_internal_source_block_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(9, this->_internal_source_block_id(), target);
+  }
+
+  // string source_key = 10;
+  if (!this->_internal_source_key().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_source_key().data(), static_cast<int>(this->_internal_source_key().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlRequest.source_key");
+    target = stream->WriteStringMaybeAliased(
+        10, this->_internal_source_key(), target);
+  }
+
+  // uint32 coefficient = 11;
+  if (this->_internal_coefficient() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(11, this->_internal_coefficient(), target);
+  }
+
+  // uint64 logical_block_size = 12;
+  if (this->_internal_logical_block_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(12, this->_internal_logical_block_size(), target);
+  }
+
+  // uint32 slice_size = 13;
+  if (this->_internal_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(13, this->_internal_slice_size(), target);
+  }
+
+  // uint32 slice_count = 14;
+  if (this->_internal_slice_count() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(14, this->_internal_slice_count(), target);
+  }
+
+  // int32 upstream_node_id = 15;
+  if (this->_internal_upstream_node_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(15, this->_internal_upstream_node_id(), target);
+  }
+
+  // string upstream_ip = 16;
+  if (!this->_internal_upstream_ip().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_upstream_ip().data(), static_cast<int>(this->_internal_upstream_ip().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlRequest.upstream_ip");
+    target = stream->WriteStringMaybeAliased(
+        16, this->_internal_upstream_ip(), target);
+  }
+
+  // int32 upstream_port = 17;
+  if (this->_internal_upstream_port() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(17, this->_internal_upstream_port(), target);
+  }
+
+  // int32 downstream_node_id = 18;
+  if (this->_internal_downstream_node_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(18, this->_internal_downstream_node_id(), target);
+  }
+
+  // string downstream_ip = 19;
+  if (!this->_internal_downstream_ip().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_downstream_ip().data(), static_cast<int>(this->_internal_downstream_ip().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlRequest.downstream_ip");
+    target = stream->WriteStringMaybeAliased(
+        19, this->_internal_downstream_ip(), target);
+  }
+
+  // int32 downstream_port = 20;
+  if (this->_internal_downstream_port() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(20, this->_internal_downstream_port(), target);
+  }
+
+  // int32 failed_block_id = 21;
+  if (this->_internal_failed_block_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(21, this->_internal_failed_block_id(), target);
+  }
+
+  // string failed_block_key = 22;
+  if (!this->_internal_failed_block_key().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_failed_block_key().data(), static_cast<int>(this->_internal_failed_block_key().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlRequest.failed_block_key");
+    target = stream->WriteStringMaybeAliased(
+        22, this->_internal_failed_block_key(), target);
+  }
+
+  // string target_datanode_ip = 23;
+  if (!this->_internal_target_datanode_ip().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_target_datanode_ip().data(), static_cast<int>(this->_internal_target_datanode_ip().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlRequest.target_datanode_ip");
+    target = stream->WriteStringMaybeAliased(
+        23, this->_internal_target_datanode_ip(), target);
+  }
+
+  // int32 target_datanode_port = 24;
+  if (this->_internal_target_datanode_port() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteInt32ToArray(24, this->_internal_target_datanode_port(), target);
+  }
+
+  // uint64 timeout_ms = 25;
+  if (this->_internal_timeout_ms() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(25, this->_internal_timeout_ms(), target);
+  }
+
+  // uint32 window = 26;
+  if (this->_internal_window() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(26, this->_internal_window(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:proxy_proto.RpControlRequest)
+  return target;
+}
+
+size_t RpControlRequest::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:proxy_proto.RpControlRequest)
+  size_t total_size = 0;
+
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string source_key = 10;
+  if (!this->_internal_source_key().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_source_key());
+  }
+
+  // string upstream_ip = 16;
+  if (!this->_internal_upstream_ip().empty()) {
+    total_size += 2 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_upstream_ip());
+  }
+
+  // string downstream_ip = 19;
+  if (!this->_internal_downstream_ip().empty()) {
+    total_size += 2 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_downstream_ip());
+  }
+
+  // string failed_block_key = 22;
+  if (!this->_internal_failed_block_key().empty()) {
+    total_size += 2 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_failed_block_key());
+  }
+
+  // string target_datanode_ip = 23;
+  if (!this->_internal_target_datanode_ip().empty()) {
+    total_size += 2 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_target_datanode_ip());
+  }
+
+  // uint64 session_id = 2;
+  if (this->_internal_session_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_session_id());
+  }
+
+  // uint64 task_id = 3;
+  if (this->_internal_task_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_task_id());
+  }
+
+  // .proxy_proto.RpControlOperation operation = 1;
+  if (this->_internal_operation() != 0) {
+    total_size += 1 +
+      ::_pbi::WireFormatLite::EnumSize(this->_internal_operation());
+  }
+
+  // uint32 stage_index = 6;
+  if (this->_internal_stage_index() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_stage_index());
+  }
+
+  // uint64 attempt_id = 4;
+  if (this->_internal_attempt_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_attempt_id());
+  }
+
+  // uint64 stripe_id = 5;
+  if (this->_internal_stripe_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_stripe_id());
+  }
+
+  // uint32 stage_count = 7;
+  if (this->_internal_stage_count() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_stage_count());
+  }
+
+  // int32 node_id = 8;
+  if (this->_internal_node_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_node_id());
+  }
+
+  // int32 source_block_id = 9;
+  if (this->_internal_source_block_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_source_block_id());
+  }
+
+  // uint32 coefficient = 11;
+  if (this->_internal_coefficient() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_coefficient());
+  }
+
+  // uint64 logical_block_size = 12;
+  if (this->_internal_logical_block_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_logical_block_size());
+  }
+
+  // uint32 slice_size = 13;
+  if (this->_internal_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_slice_size());
+  }
+
+  // uint32 slice_count = 14;
+  if (this->_internal_slice_count() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_slice_count());
+  }
+
+  // int32 upstream_node_id = 15;
+  if (this->_internal_upstream_node_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_upstream_node_id());
+  }
+
+  // int32 upstream_port = 17;
+  if (this->_internal_upstream_port() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::Int32Size(
+        this->_internal_upstream_port());
+  }
+
+  // int32 downstream_node_id = 18;
+  if (this->_internal_downstream_node_id() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::Int32Size(
+        this->_internal_downstream_node_id());
+  }
+
+  // int32 downstream_port = 20;
+  if (this->_internal_downstream_port() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::Int32Size(
+        this->_internal_downstream_port());
+  }
+
+  // int32 failed_block_id = 21;
+  if (this->_internal_failed_block_id() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::Int32Size(
+        this->_internal_failed_block_id());
+  }
+
+  // int32 target_datanode_port = 24;
+  if (this->_internal_target_datanode_port() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::Int32Size(
+        this->_internal_target_datanode_port());
+  }
+
+  // uint64 timeout_ms = 25;
+  if (this->_internal_timeout_ms() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::UInt64Size(
+        this->_internal_timeout_ms());
+  }
+
+  // uint32 window = 26;
+  if (this->_internal_window() != 0) {
+    total_size += 2 +
+      ::_pbi::WireFormatLite::UInt32Size(
+        this->_internal_window());
+  }
+
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData RpControlRequest::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSourceCheck,
+    RpControlRequest::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*RpControlRequest::GetClassData() const { return &_class_data_; }
+
+
+void RpControlRequest::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg) {
+  auto* const _this = static_cast<RpControlRequest*>(&to_msg);
+  auto& from = static_cast<const RpControlRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:proxy_proto.RpControlRequest)
+  GOOGLE_DCHECK_NE(&from, _this);
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_source_key().empty()) {
+    _this->_internal_set_source_key(from._internal_source_key());
+  }
+  if (!from._internal_upstream_ip().empty()) {
+    _this->_internal_set_upstream_ip(from._internal_upstream_ip());
+  }
+  if (!from._internal_downstream_ip().empty()) {
+    _this->_internal_set_downstream_ip(from._internal_downstream_ip());
+  }
+  if (!from._internal_failed_block_key().empty()) {
+    _this->_internal_set_failed_block_key(from._internal_failed_block_key());
+  }
+  if (!from._internal_target_datanode_ip().empty()) {
+    _this->_internal_set_target_datanode_ip(from._internal_target_datanode_ip());
+  }
+  if (from._internal_session_id() != 0) {
+    _this->_internal_set_session_id(from._internal_session_id());
+  }
+  if (from._internal_task_id() != 0) {
+    _this->_internal_set_task_id(from._internal_task_id());
+  }
+  if (from._internal_operation() != 0) {
+    _this->_internal_set_operation(from._internal_operation());
+  }
+  if (from._internal_stage_index() != 0) {
+    _this->_internal_set_stage_index(from._internal_stage_index());
+  }
+  if (from._internal_attempt_id() != 0) {
+    _this->_internal_set_attempt_id(from._internal_attempt_id());
+  }
+  if (from._internal_stripe_id() != 0) {
+    _this->_internal_set_stripe_id(from._internal_stripe_id());
+  }
+  if (from._internal_stage_count() != 0) {
+    _this->_internal_set_stage_count(from._internal_stage_count());
+  }
+  if (from._internal_node_id() != 0) {
+    _this->_internal_set_node_id(from._internal_node_id());
+  }
+  if (from._internal_source_block_id() != 0) {
+    _this->_internal_set_source_block_id(from._internal_source_block_id());
+  }
+  if (from._internal_coefficient() != 0) {
+    _this->_internal_set_coefficient(from._internal_coefficient());
+  }
+  if (from._internal_logical_block_size() != 0) {
+    _this->_internal_set_logical_block_size(from._internal_logical_block_size());
+  }
+  if (from._internal_slice_size() != 0) {
+    _this->_internal_set_slice_size(from._internal_slice_size());
+  }
+  if (from._internal_slice_count() != 0) {
+    _this->_internal_set_slice_count(from._internal_slice_count());
+  }
+  if (from._internal_upstream_node_id() != 0) {
+    _this->_internal_set_upstream_node_id(from._internal_upstream_node_id());
+  }
+  if (from._internal_upstream_port() != 0) {
+    _this->_internal_set_upstream_port(from._internal_upstream_port());
+  }
+  if (from._internal_downstream_node_id() != 0) {
+    _this->_internal_set_downstream_node_id(from._internal_downstream_node_id());
+  }
+  if (from._internal_downstream_port() != 0) {
+    _this->_internal_set_downstream_port(from._internal_downstream_port());
+  }
+  if (from._internal_failed_block_id() != 0) {
+    _this->_internal_set_failed_block_id(from._internal_failed_block_id());
+  }
+  if (from._internal_target_datanode_port() != 0) {
+    _this->_internal_set_target_datanode_port(from._internal_target_datanode_port());
+  }
+  if (from._internal_timeout_ms() != 0) {
+    _this->_internal_set_timeout_ms(from._internal_timeout_ms());
+  }
+  if (from._internal_window() != 0) {
+    _this->_internal_set_window(from._internal_window());
+  }
+  _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void RpControlRequest::CopyFrom(const RpControlRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:proxy_proto.RpControlRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool RpControlRequest::IsInitialized() const {
+  return true;
+}
+
+void RpControlRequest::InternalSwap(RpControlRequest* other) {
+  using std::swap;
+  auto* lhs_arena = GetArenaForAllocation();
+  auto* rhs_arena = other->GetArenaForAllocation();
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.source_key_, lhs_arena,
+      &other->_impl_.source_key_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.upstream_ip_, lhs_arena,
+      &other->_impl_.upstream_ip_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.downstream_ip_, lhs_arena,
+      &other->_impl_.downstream_ip_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.failed_block_key_, lhs_arena,
+      &other->_impl_.failed_block_key_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.target_datanode_ip_, lhs_arena,
+      &other->_impl_.target_datanode_ip_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RpControlRequest, _impl_.window_)
+      + sizeof(RpControlRequest::_impl_.window_)
+      - PROTOBUF_FIELD_OFFSET(RpControlRequest, _impl_.session_id_)>(
+          reinterpret_cast<char*>(&_impl_.session_id_),
+          reinterpret_cast<char*>(&other->_impl_.session_id_));
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata RpControlRequest::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_proxy_2eproto_getter, &descriptor_table_proxy_2eproto_once,
+      file_level_metadata_proxy_2eproto[26]);
+}
+
+// ===================================================================
+
+class RpControlReply::_Internal {
+ public:
+};
+
+RpControlReply::RpControlReply(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  SharedCtor(arena, is_message_owned);
+  // @@protoc_insertion_point(arena_constructor:proxy_proto.RpControlReply)
+}
+RpControlReply::RpControlReply(const RpControlReply& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  RpControlReply* const _this = this; (void)_this;
+  new (&_impl_) Impl_{
+      decltype(_impl_.error_){}
+    , decltype(_impl_.success_){}
+    , /*decltype(_impl_._cached_size_)*/{}};
+
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  _impl_.error_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.error_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_error().empty()) {
+    _this->_impl_.error_.Set(from._internal_error(),
+      _this->GetArenaForAllocation());
+  }
+  _this->_impl_.success_ = from._impl_.success_;
+  // @@protoc_insertion_point(copy_constructor:proxy_proto.RpControlReply)
+}
+
+inline void RpControlReply::SharedCtor(
+    ::_pb::Arena* arena, bool is_message_owned) {
+  (void)arena;
+  (void)is_message_owned;
+  new (&_impl_) Impl_{
+      decltype(_impl_.error_){}
+    , decltype(_impl_.success_){false}
+    , /*decltype(_impl_._cached_size_)*/{}
+  };
+  _impl_.error_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.error_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+}
+
+RpControlReply::~RpControlReply() {
+  // @@protoc_insertion_point(destructor:proxy_proto.RpControlReply)
+  if (auto *arena = _internal_metadata_.DeleteReturnArena<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>()) {
+  (void)arena;
+    return;
+  }
+  SharedDtor();
+}
+
+inline void RpControlReply::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  _impl_.error_.Destroy();
+}
+
+void RpControlReply::SetCachedSize(int size) const {
+  _impl_._cached_size_.Set(size);
+}
+
+void RpControlReply::Clear() {
+// @@protoc_insertion_point(message_clear_start:proxy_proto.RpControlReply)
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.error_.ClearToEmpty();
+  _impl_.success_ = false;
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* RpControlReply::_InternalParse(const char* ptr, ::_pbi::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    uint32_t tag;
+    ptr = ::_pbi::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // bool success = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
+          _impl_.success_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string error = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 18)) {
+          auto str = _internal_mutable_error();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "proxy_proto.RpControlReply.error"));
+        } else
+          goto handle_unusual;
+        continue;
+      default:
+        goto handle_unusual;
+    }  // switch
+  handle_unusual:
+    if ((tag == 0) || ((tag & 7) == 4)) {
+      CHK_(ptr);
+      ctx->SetLastTag(tag);
+      goto message_done;
+    }
+    ptr = UnknownFieldParse(
+        tag,
+        _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+        ptr, ctx);
+    CHK_(ptr != nullptr);
+  }  // while
+message_done:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto message_done;
+#undef CHK_
+}
+
+uint8_t* RpControlReply::_InternalSerialize(
+    uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:proxy_proto.RpControlReply)
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // bool success = 1;
+  if (this->_internal_success() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(1, this->_internal_success(), target);
+  }
+
+  // string error = 2;
+  if (!this->_internal_error().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_error().data(), static_cast<int>(this->_internal_error().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proxy_proto.RpControlReply.error");
+    target = stream->WriteStringMaybeAliased(
+        2, this->_internal_error(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:proxy_proto.RpControlReply)
+  return target;
+}
+
+size_t RpControlReply::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:proxy_proto.RpControlReply)
+  size_t total_size = 0;
+
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string error = 2;
+  if (!this->_internal_error().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_error());
+  }
+
+  // bool success = 1;
+  if (this->_internal_success() != 0) {
+    total_size += 1 + 1;
+  }
+
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData RpControlReply::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSourceCheck,
+    RpControlReply::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*RpControlReply::GetClassData() const { return &_class_data_; }
+
+
+void RpControlReply::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg) {
+  auto* const _this = static_cast<RpControlReply*>(&to_msg);
+  auto& from = static_cast<const RpControlReply&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:proxy_proto.RpControlReply)
+  GOOGLE_DCHECK_NE(&from, _this);
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_error().empty()) {
+    _this->_internal_set_error(from._internal_error());
+  }
+  if (from._internal_success() != 0) {
+    _this->_internal_set_success(from._internal_success());
+  }
+  _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void RpControlReply::CopyFrom(const RpControlReply& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:proxy_proto.RpControlReply)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool RpControlReply::IsInitialized() const {
+  return true;
+}
+
+void RpControlReply::InternalSwap(RpControlReply* other) {
+  using std::swap;
+  auto* lhs_arena = GetArenaForAllocation();
+  auto* rhs_arena = other->GetArenaForAllocation();
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.error_, lhs_arena,
+      &other->_impl_.error_, rhs_arena
+  );
+  swap(_impl_.success_, other->_impl_.success_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata RpControlReply::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_proxy_2eproto_getter, &descriptor_table_proxy_2eproto_once,
+      file_level_metadata_proxy_2eproto[27]);
+}
+
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace proxy_proto
 PROTOBUF_NAMESPACE_OPEN
@@ -13658,6 +14960,14 @@ Arena::CreateMaybeMessage< ::proxy_proto::PprControlRequest >(Arena* arena) {
 template<> PROTOBUF_NOINLINE ::proxy_proto::PprControlReply*
 Arena::CreateMaybeMessage< ::proxy_proto::PprControlReply >(Arena* arena) {
   return Arena::CreateMessageInternal< ::proxy_proto::PprControlReply >(arena);
+}
+template<> PROTOBUF_NOINLINE ::proxy_proto::RpControlRequest*
+Arena::CreateMaybeMessage< ::proxy_proto::RpControlRequest >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::proxy_proto::RpControlRequest >(arena);
+}
+template<> PROTOBUF_NOINLINE ::proxy_proto::RpControlReply*
+Arena::CreateMaybeMessage< ::proxy_proto::RpControlReply >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::proxy_proto::RpControlReply >(arena);
 }
 PROTOBUF_NAMESPACE_CLOSE
 

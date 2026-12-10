@@ -16,6 +16,13 @@ syntax = "proto3";
 
 package coordinator_proto;
 
+enum RepairTransport {
+  REPAIR_TRANSPORT_UNSPECIFIED = 0;
+  REPAIR_TRANSPORT_CENTRALIZED = 1;
+  REPAIR_TRANSPORT_PPR = 2;
+  REPAIR_TRANSPORT_RP = 3;
+}
+
 // The greeting service definition.
 service coordinatorService {
   // Sends a greeting
@@ -165,6 +172,8 @@ message CustomRecoveryRequest {
   int32 stripe_id = 1;
   int32 failed_block_id = 2;
   repeated int32 source_block_ids = 3;
+  RepairTransport transport = 4;
+  uint32 rp_slice_size = 5;
 }
 
 message CustomRepairTask {
@@ -180,10 +189,14 @@ message CustomDoubleRecoveryRequest {
   repeated CustomRepairTask tasks = 2;
   // OptimalLRC k=24 chained G0 then D0 recovery using an ephemeral G0+G1 sum.
   bool optimal_g0_d0_chain = 3;
+  RepairTransport transport = 4;
+  uint32 rp_slice_size = 5;
 }
 
 message NodeIdFromClient {
   int32 node_id = 1;
+  RepairTransport transport = 2;
+  uint32 rp_slice_size = 3;
 }
 
 message TwoNodeIdsFromClient {
@@ -205,6 +218,8 @@ message RepBlockNum {
   // handler entry through validation, planning, task execution and write-back.
   // This has the same timing boundary as RecoveryReply.custom_recovery_time.
   double custom_recovery_time = 2;
+  string effective_transport = 3;
+  uint32 effective_rp_slice_size = 4;
 }
 
 message DegradedReadReply {
@@ -237,4 +252,6 @@ message RecoveryReply {
   double coefficient_solve_time = 11;
   double avx2_encode_time = 12;
   repeated double per_output_write_back_times = 13;
+  string effective_transport = 14;
+  uint32 effective_rp_slice_size = 15;
 }

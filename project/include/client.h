@@ -94,20 +94,34 @@ public:
                           double &decode_time, double &disk_write_time);
   bool recovery(int stripe_id, int failed_block_id);
   bool repair_boost_block(int stripe_id, int failed_block_id,
-                          double &recovery_time);
+                          double &recovery_time,
+                          const std::string &transport = "",
+                          std::string *effective_transport = nullptr,
+                          uint32_t rp_slice_size = 0,
+                          uint32_t *effective_rp_slice_size = nullptr);
   bool recovery_with_sources(int stripe_id, int failed_block_id,
                              const std::vector<int> &source_block_ids,
-                             double &recovery_time);
+                             double &recovery_time,
+                             const std::string &transport = "",
+                             std::string *effective_transport = nullptr,
+                             uint32_t rp_slice_size = 0,
+                             uint32_t *effective_rp_slice_size = nullptr);
   bool multi_recovery_with_sources(
       int stripe_id, const std::vector<std::vector<int>> &failed_block_ids,
       const std::vector<std::vector<int>> &source_block_ids,
       double &recovery_time, bool optimal_g0_d0_chain = false,
       std::vector<double> *task_recovery_times = nullptr,
-      MultiRecoveryBreakdown *breakdown = nullptr);
+      MultiRecoveryBreakdown *breakdown = nullptr,
+      const std::string &transport = "",
+      std::string *effective_transport = nullptr, uint32_t rp_slice_size = 0,
+      uint32_t *effective_rp_slice_size = nullptr);
   bool double_recovery_with_sources(
       int stripe_id, const std::vector<std::vector<int>> &failed_block_ids,
       const std::vector<std::vector<int>> &source_block_ids,
-      double &recovery_time, bool optimal_g0_d0_chain = false);
+      double &recovery_time, bool optimal_g0_d0_chain = false,
+      const std::string &transport = "",
+      std::string *effective_transport = nullptr, uint32_t rp_slice_size = 0,
+      uint32_t *effective_rp_slice_size = nullptr);
   // all_failed_block_ids: full failed set for decode plan; recovery_block_ids:
   // subset to repair (empty = repair all)
   bool multi_block_recovery(int stripe_id,
@@ -118,7 +132,11 @@ public:
       double &disk_read_time, double &network_time, double &decode_time,
       double &disk_write_time, const std::vector<int> &recovery_block_ids = {});
   bool repair_boost_node(int node_id, int &block_num, double &recovery_time,
-                         std::string *error = nullptr);
+                         std::string *error = nullptr,
+                         const std::string &transport = "",
+                         std::string *effective_transport = nullptr,
+                         uint32_t rp_slice_size = 0,
+                         uint32_t *effective_rp_slice_size = nullptr);
   int recovery_full_node(int node_id);
   int recovery_two_nodes(int node_id_0, int node_id_1);
   bool set(std::string key, std::string value);

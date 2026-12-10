@@ -8,6 +8,7 @@
 #include "lrc.h"
 #include "ppr_transport.h"
 #include "ppr_executor.h"
+#include "rp_transport.h"
 #include <asio.hpp>
 #include <grpc++/health_check_service_interface.h>
 #include <grpcpp/ext/proto_server_reflection_plugin.h>
@@ -23,6 +24,8 @@
 #include <map>
 #include <set>
 #include <variant>
+#include <deque>
+#include <tuple>
 // #define IF_DEBUG true
 #define IF_DEBUG false
 namespace ECProject
@@ -43,6 +46,7 @@ namespace ECProject
     }
     ~ProxyImpl()
     {
+      stop_all_rp_tasks();
       {
         std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
         m_ppr_shutdown = true;
@@ -140,6 +144,9 @@ namespace ECProject
     grpc::Status pprControl(grpc::ServerContext *context,
         const proxy_proto::PprControlRequest *request,
         proxy_proto::PprControlReply *response) override;
+    grpc::Status rpControl(grpc::ServerContext *context,
+        const proxy_proto::RpControlRequest *request,
+        proxy_proto::RpControlReply *response) override;
 
     bool SetToDatanode(const char *key, size_t key_length, const char *value, size_t value_length, const char *ip, int port, int offset);
     bool GetFromDatanode(const char *key, size_t key_length, char *value, size_t value_length, const char *ip, int port, int offset);
@@ -200,6 +207,13 @@ namespace ECProject
     bool FinalizeDoubleBlockPprPartial(
         const DoubleBlockPprFinalizeRequest &request);
     bool HasPprWorkingPartialForTest(const PprPartialKey &key);
+    bool SendRpFrame(const std::string &proxy_ip, int proxy_port,
+                     const RpFrameMetadata &metadata,
+                     const std::vector<uint8_t> &payload);
+    size_t RpTaskCountForTest() const;
+    uint32_t RpProcessedSlicesForTest(uint64_t session, uint64_t task,
+                                      uint64_t attempt) const;
+    void SetRpFirstSliceHookForTest(std::function<void()> hook);
 
   private:
     std::mutex m_mutex;
@@ -251,6 +265,47 @@ namespace ECProject
     std::set<PprPartialKey> m_ppr_generated;
     std::set<PprPartialKey> m_ppr_busy;
     std::set<PprTaskKey> m_ppr_working_aborted;
+    struct RpTaskKey {
+      uint64_t session_id = 0, task_id = 0, attempt_id = 0;
+      bool operator<(const RpTaskKey &other) const {
+        return std::tie(session_id, task_id, attempt_id) <
+               std::tie(other.session_id, other.task_id, other.attempt_id);
+      }
+    };
+    struct RpQueuedFrame {
+      RpFrameMetadata metadata;
+      std::vector<uint8_t> payload;
+    };
+    struct RpTaskState {
+      RpTaskKey key;
+      bool target = false;
+      uint64_t stripe_id = 0, logical_size = 0;
+      uint32_t stage_index = 0, stage_count = 0, slice_size = 0;
+      uint32_t slice_count = 0, window = 0;
+      int node_id = -1, source_block_id = -1, upstream_node_id = -1;
+      int downstream_node_id = -1;
+      std::string source_key, downstream_ip, failed_key, target_ip;
+      int downstream_port = -1, failed_block_id = -1, target_port = -1;
+      uint8_t coefficient = 0;
+      std::vector<uint8_t> source, output;
+      std::deque<RpQueuedFrame> queue;
+      uint32_t next_slice = 0, processed = 0;
+      bool end_received = false, started = false, aborted = false;
+      bool done = false, success = false;
+      std::string error;
+      mutable std::mutex mutex;
+      std::condition_variable cv_not_empty, cv_not_full, cv_done;
+      std::thread worker;
+    };
+    bool enqueue_rp_frame(const RpFrameMetadata &, std::vector<uint8_t>);
+    void run_rp_stage(const std::shared_ptr<RpTaskState> &);
+    void run_rp_target(const std::shared_ptr<RpTaskState> &);
+    void stop_all_rp_tasks();
+    mutable std::mutex m_rp_mutex;
+    std::map<RpTaskKey, std::shared_ptr<RpTaskState>> m_rp_tasks;
+    bool m_rp_shutdown = false;
+    mutable std::mutex m_rp_hook_mutex;
+    std::function<void()> m_rp_first_slice_hook;
     asio::io_context io_context;
     asio::ip::tcp::acceptor acceptor;
     sem_t sem;

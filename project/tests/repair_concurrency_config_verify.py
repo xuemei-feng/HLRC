@@ -19,6 +19,16 @@ def main() -> None:
     assert re.search(r"validateConfig\(\).*?RepairConcurrency\s*<=\s*0", source, re.S)
     assert '"  RepairConcurrency: "' in source
     assert re.search(r"<RepairConcurrency>\s*1\s*</RepairConcurrency>", xml)
+    assert re.search(r"std::string\s+RepairTransport", header)
+    assert 'FirstChildElement("RepairTransport")' in source
+    assert "parse_repair_transport" in source
+    assert re.search(r"uint32_t\s+RepairPipelineSliceSize\s*=\s*32768", header)
+    assert 'FirstChildElement("RepairPipelineSliceSize")' in source
+    assert "QueryUnsignedText" in source
+    assert "kRpMaxSliceSize" in source
+    assert '"  RepairPipelineSliceSize: "' in source
+    assert re.search(r"<RepairPipelineSliceSize>\s*32768\s*</RepairPipelineSliceSize>", xml)
+    assert re.search(r"<RepairTransport>\s*ppr\s*</RepairTransport>", xml)
     print("RepairConcurrency configuration source verification passed")
 
 

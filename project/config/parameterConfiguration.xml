@@ -14,5 +14,7 @@
     <NodeNum>106</NodeNum>
     <RepairConcurrency>1</RepairConcurrency>
     <RepairStripeCount>30</RepairStripeCount>
+    <RepairPipelineSliceSize>32768</RepairPipelineSliceSize>
+    <RepairTransport>ppr</RepairTransport>
     <ClientIP>172.16.2.54</ClientIP>
 </Configuration>

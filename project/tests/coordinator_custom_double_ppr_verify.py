@@ -12,22 +12,24 @@ class CustomDoublePprSourceTest(unittest.TestCase):
         cls.body = cls.source[start:end]
 
     def test_transport_is_explicit_and_has_no_fallback(self):
-        self.assertIn('transport_env ? transport_env : "ppr"', self.body)
-        self.assertIn('transport != "centralized"', self.body)
-        self.assertIn('if (transport == "ppr")', self.body)
-        ppr_start = self.body.index('if (transport == "ppr")')
+        self.assertIn('selected_transport(request->transport()', self.body)
+        self.assertIn('RepairOperationShape::DoubleBlock', self.body)
+        self.assertIn('if (transport == RepairTransport::Ppr)', self.body)
+        ppr_start = self.body.index('if (transport == RepairTransport::Ppr)')
         ppr_end = self.body.index("\n  if (request->optimal_g0_d0_chain())", ppr_start)
         ppr_body = self.body[ppr_start:ppr_end]
         self.assertIn("return finish(execute_ppr_double_block_plan", ppr_body)
         self.assertNotIn("execute_legacy", ppr_body)
 
-    def test_shape_and_chain_contract_precede_transport(self):
-        transport = self.body.index("const char *transport_env")
-        self.assertLess(self.body.index("requested_failure_count != 2"), transport)
-        self.assertLess(self.body.index('m_sys_config->CodeType != "OptimalLRC"'),
-                        transport)
-        self.assertLess(self.body.index("OptimalLRC G0+D0 source order mismatch"),
-                        transport)
+    def test_selector_precedes_shape_execution(self):
+        transport = self.body.index("selected_transport(request->transport()")
+        shape_validation = self.body.index("requested_failure_count != 2")
+        ppr_execution = self.body.index("execute_ppr_double_block_plan")
+        centralized_execution = self.body.index("destination_stubs")
+        self.assertLess(transport, shape_validation)
+        self.assertLess(shape_validation, ppr_execution)
+        self.assertLess(shape_validation, centralized_execution)
+        self.assertIn("RP transport is not implemented yet", self.source)
 
     def test_double_opcode_mapping(self):
         executor_start = cls_start = self.source.index(

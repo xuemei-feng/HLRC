@@ -1,4 +1,6 @@
 #include "client.h"
+#include "repair_transport_strategy.h"
+#include "rp_transport.h"
 #include "config.h"
 #include "encoder.h"
 #include "repair_benchmark_plan.h"
@@ -1205,6 +1207,8 @@ struct BenchmarkOptions {
   bool check_plan = false;
   std::string config_path;
   std::string output_path;
+  std::string transport;
+  uint32_t rp_slice_size = 0;
 };
 
 BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
@@ -1224,10 +1228,12 @@ BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
       }
       continue;
     }
-    const bool string_option = flag == "--config" || flag == "--output";
+    const bool string_option = flag == "--config" || flag == "--output" ||
+                               flag == "--transport";
     const bool numeric_option =
         flag == "--repeat" || flag == "--warmup" || flag == "--stripe-id" ||
-        flag == "--failed-node" || flag == "--expected-blocks";
+        flag == "--failed-node" || flag == "--expected-blocks" ||
+        flag == "--rp-slice-size";
     if (!string_option && !numeric_option)
       throw std::invalid_argument("unknown option " + flag);
     if (++i == argc)
@@ -1236,11 +1242,19 @@ BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
     if (string_option) {
       if (value.empty() || value.rfind("--", 0) == 0)
         throw std::invalid_argument("missing value for " + flag);
-      std::string &destination =
-          flag == "--config" ? options.config_path : options.output_path;
-      if (!destination.empty())
+      std::string *destination = flag == "--config"
+                                     ? &options.config_path
+                                     : flag == "--output" ? &options.output_path
+                                                          : &options.transport;
+      if (!destination->empty())
         throw std::invalid_argument("duplicate option " + flag);
-      destination = value;
+      if (flag == "--transport") {
+        const std::string normalized = ECProject::to_string(
+            ECProject::parse_repair_transport(value, "--transport"));
+        *destination = normalized;
+      } else {
+        *destination = value;
+      }
       continue;
     }
     if (value.empty() ||
@@ -1249,12 +1263,16 @@ BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
     size_t parsed = 0;
     const long long number = std::stoll(value, &parsed);
     const long long maximum =
-        (flag == "--stripe-id" || flag == "--failed-node" ||
+        flag == "--rp-slice-size" ? ECProject::kRpMaxSliceSize :
+        ((flag == "--stripe-id" || flag == "--failed-node" ||
          flag == "--expected-blocks")
             ? std::numeric_limits<int>::max()
-            : 1000000;
+            : 1000000);
     const int minimum =
-        flag == "--repeat" || flag == "--expected-blocks" ? 1 : 0;
+        flag == "--repeat" || flag == "--expected-blocks" ||
+                flag == "--rp-slice-size"
+            ? 1
+            : 0;
     if (parsed != value.size() || number < minimum || number > maximum)
       throw std::invalid_argument("value out of range for " + flag);
     if (flag == "--repeat")
@@ -1265,8 +1283,10 @@ BenchmarkOptions parse_options(int argc, char **argv, bool node_mode) {
       options.stripe_id = static_cast<int>(number);
     else if (flag == "--failed-node")
       options.failed_node = static_cast<int>(number);
-    else
+    else if (flag == "--expected-blocks")
       options.expected_blocks = static_cast<int>(number);
+    else
+      options.rp_slice_size = static_cast<uint32_t>(number);
   }
 
   if (node_mode) {
@@ -1298,7 +1318,7 @@ int run_node_benchmark(const BenchmarkOptions &options,
     output
         << "round,failed_node,block_count,repair_concurrency,block_size_bytes,"
            "total_latency_seconds,blocks_per_second,recovered_mib_per_second,"
-           "success\n";
+           "transport,rp_slice_size_bytes,success\n";
     output.flush();
     if (!output) {
       std::cerr << "Error: failed to write CSV header to '"
@@ -1339,9 +1359,13 @@ int run_node_benchmark(const BenchmarkOptions &options,
     int block_num = 0;
     double recovery_time = 0.0;
     std::string rpc_error;
+    std::string effective_transport;
+    uint32_t effective_rp_slice_size = 0;
     const auto start = std::chrono::steady_clock::now();
     const bool succeeded = client.repair_boost_node(
-        options.failed_node, block_num, recovery_time, &rpc_error);
+        options.failed_node, block_num, recovery_time, &rpc_error,
+        options.transport, &effective_transport, options.rp_slice_size,
+        &effective_rp_slice_size);
     const auto end = std::chrono::steady_clock::now();
     const double wall_time = std::chrono::duration<double>(end - start).count();
     const double latency = recovery_time;
@@ -1373,6 +1397,9 @@ int run_node_benchmark(const BenchmarkOptions &options,
                       : 0.0;
     std::cout << (warming_up ? "Warmup" : "Measured") << " round=" << round
               << " failed_node=" << options.failed_node
+              << " transport=" << effective_transport
+              << " requested_rp_slice_size=" << options.rp_slice_size
+              << " effective_rp_slice_size=" << effective_rp_slice_size
               << " blocks=" << block_num
               << " concurrency=" << config->RepairConcurrency
               << " latency=" << latency << " s wall=" << wall_time
@@ -1385,7 +1412,8 @@ int run_node_benchmark(const BenchmarkOptions &options,
         output << std::setprecision(17) << round << ',' << options.failed_node
                << ',' << block_num << ',' << config->RepairConcurrency << ','
                << config->BlockSize << ',' << latency << ','
-               << blocks_per_second << ',' << recovered_mib_per_second
+               << blocks_per_second << ',' << recovered_mib_per_second << ','
+               << effective_transport << ',' << effective_rp_slice_size
                << ",1\n";
         output.flush();
         if (!output) {
@@ -1423,10 +1451,11 @@ int main(int argc, char **argv) {
         << "Usage: " << argv[0]
         << " <24|48|64|72|96|128> <single|double|triple|quadruple|muti>"
         << " [--repeat N] [--warmup N] [--stripe-id ID]"
-        << " [--config config.xml] [--check-plan [config.xml]]\n"
+        << " [--config config.xml] [--transport centralized|ppr|rp] [--rp-slice-size BYTES] [--check-plan [config.xml]]\n"
         << "       " << argv[0]
         << " <24|48|64|72|96|128> node --failed-node N [--expected-blocks N]"
         << " [--repeat N] [--warmup N] [--config config.xml] [--output PATH]"
+        << " [--transport centralized|ppr|rp] [--rp-slice-size BYTES]"
         << std::endl;
     return 2;
   }
@@ -1629,15 +1658,27 @@ int main(int argc, char **argv) {
       double recovery_time = 0.0;
       std::vector<double> task_times;
       ECProject::MultiRecoveryBreakdown breakdown;
+      std::string effective_transport;
+      uint32_t effective_rp_slice_size = 0;
       bool succeeded =
           failure_type == "single"
               ? client.recovery_with_sources(stripe_id, failed_ids[0][0],
-                                             source_ids[0], recovery_time)
+                                             source_ids[0], recovery_time, options.transport,
+                                             &effective_transport,
+                                             options.rp_slice_size,
+                                             &effective_rp_slice_size)
               : client.multi_recovery_with_sources(
                     stripe_id, failed_ids, source_ids, recovery_time,
                     test_case.optimal_g0_d0_chain,
                     test_case.sum_task_times ? &task_times : nullptr,
-                    failure_type == "muti" ? &breakdown : nullptr);
+                    failure_type == "muti" ? &breakdown : nullptr,
+                    options.transport, &effective_transport,
+                    options.rp_slice_size, &effective_rp_slice_size);
+      std::cout << "  effective transport: " << effective_transport << std::endl;
+      std::cout << "  requested RP slice bytes: " << options.rp_slice_size
+                << std::endl;
+      std::cout << "  effective RP slice bytes: " << effective_rp_slice_size
+                << std::endl;
       const double wall_time = recovery_time;
       if (succeeded && failure_type == "muti") {
         if (breakdown.per_output_write_back_times.size() !=

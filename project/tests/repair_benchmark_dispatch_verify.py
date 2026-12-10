@@ -957,6 +957,18 @@ class DispatchVerification(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("only valid in node mode", result.stderr)
 
+    def test_rp_slice_size_option_validation(self):
+        accepted = self.run_plan("NLRC", 96, "single", extra=(
+            "--rp-slice-size", "16384"))
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        for extra in (("--rp-slice-size", "0"),
+                      ("--rp-slice-size", "4194305"),
+                      ("--rp-slice-size",),
+                      ("--rp-slice-size", "16", "--rp-slice-size", "32")):
+            with self.subTest(extra=extra):
+                result = self.run_plan("NLRC", 96, "single", extra=extra)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
     def test_repeat_options_are_checked_without_network(self):
         result = self.run_plan("NLRC", 96, "single", extra=(
             "--repeat", "30", "--warmup", "2", "--stripe-id", "34"))

@@ -38,6 +38,7 @@ static const char* proxyService_method_names[] = {
   "/proxy_proto.proxyService/scheduleAppend2Datanode",
   "/proxy_proto.proxyService/getBlocks",
   "/proxy_proto.proxyService/pprControl",
+  "/proxy_proto.proxyService/rpControl",
 };
 
 std::unique_ptr< proxyService::Stub> proxyService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -63,6 +64,7 @@ proxyService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& chann
   , rpcmethod_scheduleAppend2Datanode_(proxyService_method_names[13], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_getBlocks_(proxyService_method_names[14], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_pprControl_(proxyService_method_names[15], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_rpControl_(proxyService_method_names[16], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status proxyService::Stub::checkalive(::grpc::ClientContext* context, const ::proxy_proto::CheckaliveCMD& request, ::proxy_proto::RequestResult* response) {
@@ -433,6 +435,29 @@ void proxyService::Stub::async::pprControl(::grpc::ClientContext* context, const
   return result;
 }
 
+::grpc::Status proxyService::Stub::rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::proxy_proto::RpControlReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_rpControl_, context, request, response);
+}
+
+void proxyService::Stub::async::rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_rpControl_, context, request, response, std::move(f));
+}
+
+void proxyService::Stub::async::rpControl(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_rpControl_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>* proxyService::Stub::PrepareAsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::proxy_proto::RpControlReply, ::proxy_proto::RpControlRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_rpControl_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::proxy_proto::RpControlReply>* proxyService::Stub::AsyncrpControlRaw(::grpc::ClientContext* context, const ::proxy_proto::RpControlRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncrpControlRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 proxyService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       proxyService_method_names[0],
@@ -594,6 +619,16 @@ proxyService::Service::Service() {
              ::proxy_proto::PprControlReply* resp) {
                return service->pprControl(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      proxyService_method_names[16],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< proxyService::Service, ::proxy_proto::RpControlRequest, ::proxy_proto::RpControlReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](proxyService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::proxy_proto::RpControlRequest* req,
+             ::proxy_proto::RpControlReply* resp) {
+               return service->rpControl(ctx, req, resp);
+             }, this)));
 }
 
 proxyService::Service::~Service() {
@@ -705,6 +740,13 @@ proxyService::Service::~Service() {
 }
 
 ::grpc::Status proxyService::Service::pprControl(::grpc::ServerContext* context, const ::proxy_proto::PprControlRequest* request, ::proxy_proto::PprControlReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status proxyService::Service::rpControl(::grpc::ServerContext* context, const ::proxy_proto::RpControlRequest* request, ::proxy_proto::RpControlReply* response) {
   (void) context;
   (void) request;
   (void) response;

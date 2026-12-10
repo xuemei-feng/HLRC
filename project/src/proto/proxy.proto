@@ -43,6 +43,7 @@ service proxyService {
   // get stripe
   rpc getBlocks(StripeAndBlockIDs) returns (GetReply);
   rpc pprControl(PprControlRequest) returns (PprControlReply);
+  rpc rpControl(RpControlRequest) returns (RpControlReply);
 }
 
 // parity block recalculation
@@ -433,3 +434,19 @@ message PprControlReply {
   string wait_result = 2;
   string error = 3;
 }
+
+
+enum RpControlOperation {
+  RP_CONTROL_UNSPECIFIED = 0; RP_PREPARE_STAGE = 1; RP_PREPARE_TARGET = 2;
+  RP_START = 3; RP_ABORT = 4; RP_CLEAR = 5;
+}
+message RpControlRequest {
+  RpControlOperation operation = 1; uint64 session_id = 2; uint64 task_id = 3; uint64 attempt_id = 4;
+  uint64 stripe_id = 5; uint32 stage_index = 6; uint32 stage_count = 7; int32 node_id = 8;
+  int32 source_block_id = 9; string source_key = 10; uint32 coefficient = 11; uint64 logical_block_size = 12;
+  uint32 slice_size = 13; uint32 slice_count = 14; int32 upstream_node_id = 15; string upstream_ip = 16;
+  int32 upstream_port = 17; int32 downstream_node_id = 18; string downstream_ip = 19; int32 downstream_port = 20;
+  int32 failed_block_id = 21; string failed_block_key = 22; string target_datanode_ip = 23;
+  int32 target_datanode_port = 24; uint64 timeout_ms = 25; uint32 window = 26;
+}
+message RpControlReply { bool success = 1; string error = 2; }

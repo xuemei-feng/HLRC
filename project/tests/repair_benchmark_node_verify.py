@@ -12,7 +12,8 @@ assert 'failure_type == "node"' in benchmark
 assert "std::chrono::steady_clock::now()" in benchmark
 assert re.search(
     r"client\.repair_boost_node\(\s*options\.failed_node, block_num, "
-    r"recovery_time, &rpc_error\)",
+    r"recovery_time, &rpc_error,\s*options\.transport, "
+    r"&effective_transport, options\.rp_slice_size",
     benchmark,
 )
 assert "mode=logical-overwrite" in benchmark
@@ -55,8 +56,9 @@ assert re.search(r"for \(int iteration.*?if \(block_num != expected_blocks\)", b
 assert re.search(
     r"bool\s+repair_boost_node\(int node_id, int &block_num,\s*"
     r"double &recovery_time,\s*"
-    r"std::string \*error = nullptr\)",
+    r"std::string \*error = nullptr,.*?rp_slice_size = 0",
     header,
+    re.S,
 )
 assert re.search(r"bool Client::repair_boost_node\(", client)
 assert "block_num = reply.block_num();" in client

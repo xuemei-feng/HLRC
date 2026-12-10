@@ -255,6 +255,8 @@ PROTOBUF_CONSTEXPR CustomRecoveryRequest::CustomRecoveryRequest(
   , /*decltype(_impl_._source_block_ids_cached_byte_size_)*/{0}
   , /*decltype(_impl_.stripe_id_)*/0
   , /*decltype(_impl_.failed_block_id_)*/0
+  , /*decltype(_impl_.transport_)*/0
+  , /*decltype(_impl_.rp_slice_size_)*/0u
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct CustomRecoveryRequestDefaultTypeInternal {
   PROTOBUF_CONSTEXPR CustomRecoveryRequestDefaultTypeInternal()
@@ -286,6 +288,8 @@ PROTOBUF_CONSTEXPR CustomDoubleRecoveryRequest::CustomDoubleRecoveryRequest(
     /*decltype(_impl_.tasks_)*/{}
   , /*decltype(_impl_.stripe_id_)*/0
   , /*decltype(_impl_.optimal_g0_d0_chain_)*/false
+  , /*decltype(_impl_.transport_)*/0
+  , /*decltype(_impl_.rp_slice_size_)*/0u
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct CustomDoubleRecoveryRequestDefaultTypeInternal {
   PROTOBUF_CONSTEXPR CustomDoubleRecoveryRequestDefaultTypeInternal()
@@ -299,6 +303,8 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORIT
 PROTOBUF_CONSTEXPR NodeIdFromClient::NodeIdFromClient(
     ::_pbi::ConstantInitialized): _impl_{
     /*decltype(_impl_.node_id_)*/0
+  , /*decltype(_impl_.transport_)*/0
+  , /*decltype(_impl_.rp_slice_size_)*/0u
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct NodeIdFromClientDefaultTypeInternal {
   PROTOBUF_CONSTEXPR NodeIdFromClientDefaultTypeInternal()
@@ -352,8 +358,10 @@ struct RepStripeIdsDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RepStripeIdsDefaultTypeInternal _RepStripeIds_default_instance_;
 PROTOBUF_CONSTEXPR RepBlockNum::RepBlockNum(
     ::_pbi::ConstantInitialized): _impl_{
-    /*decltype(_impl_.custom_recovery_time_)*/0
+    /*decltype(_impl_.effective_transport_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.custom_recovery_time_)*/0
   , /*decltype(_impl_.block_num_)*/0
+  , /*decltype(_impl_.effective_rp_slice_size_)*/0u
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct RepBlockNumDefaultTypeInternal {
   PROTOBUF_CONSTEXPR RepBlockNumDefaultTypeInternal()
@@ -385,6 +393,7 @@ PROTOBUF_CONSTEXPR RecoveryReply::RecoveryReply(
     /*decltype(_impl_.custom_task_recovery_times_)*/{}
   , /*decltype(_impl_.per_output_write_back_times_)*/{}
   , /*decltype(_impl_.maintenance_note_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.effective_transport_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
   , /*decltype(_impl_.disk_read_time_)*/0
   , /*decltype(_impl_.network_time_)*/0
   , /*decltype(_impl_.decode_time_)*/0
@@ -392,9 +401,10 @@ PROTOBUF_CONSTEXPR RecoveryReply::RecoveryReply(
   , /*decltype(_impl_.grpc_start_time_)*/0
   , /*decltype(_impl_.custom_recovery_time_)*/0
   , /*decltype(_impl_.source_read_time_)*/0
+  , /*decltype(_impl_.maintenance_fell_back_)*/false
+  , /*decltype(_impl_.effective_rp_slice_size_)*/0u
   , /*decltype(_impl_.coefficient_solve_time_)*/0
   , /*decltype(_impl_.avx2_encode_time_)*/0
-  , /*decltype(_impl_.maintenance_fell_back_)*/false
   , /*decltype(_impl_._cached_size_)*/{}} {}
 struct RecoveryReplyDefaultTypeInternal {
   PROTOBUF_CONSTEXPR RecoveryReplyDefaultTypeInternal()
@@ -407,7 +417,7 @@ struct RecoveryReplyDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RecoveryReplyDefaultTypeInternal _RecoveryReply_default_instance_;
 }  // namespace coordinator_proto
 static ::_pb::Metadata file_level_metadata_coordinator_2eproto[25];
-static constexpr ::_pb::EnumDescriptor const** file_level_enum_descriptors_coordinator_2eproto = nullptr;
+static const ::_pb::EnumDescriptor* file_level_enum_descriptors_coordinator_2eproto[1];
 static constexpr ::_pb::ServiceDescriptor const** file_level_service_descriptors_coordinator_2eproto = nullptr;
 
 const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
@@ -551,6 +561,8 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRecoveryRequest, _impl_.stripe_id_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRecoveryRequest, _impl_.failed_block_id_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRecoveryRequest, _impl_.source_block_ids_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRecoveryRequest, _impl_.transport_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRecoveryRequest, _impl_.rp_slice_size_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomRepairTask, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -568,6 +580,8 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomDoubleRecoveryRequest, _impl_.stripe_id_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomDoubleRecoveryRequest, _impl_.tasks_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomDoubleRecoveryRequest, _impl_.optimal_g0_d0_chain_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomDoubleRecoveryRequest, _impl_.transport_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::CustomDoubleRecoveryRequest, _impl_.rp_slice_size_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::NodeIdFromClient, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -575,6 +589,8 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   ~0u,  // no _weak_field_map_
   ~0u,  // no _inlined_string_donated_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::NodeIdFromClient, _impl_.node_id_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::NodeIdFromClient, _impl_.transport_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::NodeIdFromClient, _impl_.rp_slice_size_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::TwoNodeIdsFromClient, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -605,6 +621,8 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   ~0u,  // no _inlined_string_donated_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.block_num_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.custom_recovery_time_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.effective_transport_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::RepBlockNum, _impl_.effective_rp_slice_size_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::DegradedReadReply, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -634,6 +652,8 @@ const uint32_t TableStruct_coordinator_2eproto::offsets[] PROTOBUF_SECTION_VARIA
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RecoveryReply, _impl_.coefficient_solve_time_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RecoveryReply, _impl_.avx2_encode_time_),
   PROTOBUF_FIELD_OFFSET(::coordinator_proto::RecoveryReply, _impl_.per_output_write_back_times_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::RecoveryReply, _impl_.effective_transport_),
+  PROTOBUF_FIELD_OFFSET(::coordinator_proto::RecoveryReply, _impl_.effective_rp_slice_size_),
 };
 static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, -1, sizeof(::coordinator_proto::RequestToCoordinator)},
@@ -652,15 +672,15 @@ static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protode
   { 111, -1, -1, sizeof(::coordinator_proto::StripeIdAndBlockIDsFromClient)},
   { 120, -1, -1, sizeof(::coordinator_proto::MaintenanceReadRequest)},
   { 131, -1, -1, sizeof(::coordinator_proto::CustomRecoveryRequest)},
-  { 140, -1, -1, sizeof(::coordinator_proto::CustomRepairTask)},
-  { 148, -1, -1, sizeof(::coordinator_proto::CustomDoubleRecoveryRequest)},
-  { 157, -1, -1, sizeof(::coordinator_proto::NodeIdFromClient)},
-  { 164, -1, -1, sizeof(::coordinator_proto::TwoNodeIdsFromClient)},
-  { 172, -1, -1, sizeof(::coordinator_proto::RepIfDeling)},
-  { 179, -1, -1, sizeof(::coordinator_proto::RepStripeIds)},
-  { 186, -1, -1, sizeof(::coordinator_proto::RepBlockNum)},
-  { 194, -1, -1, sizeof(::coordinator_proto::DegradedReadReply)},
-  { 204, -1, -1, sizeof(::coordinator_proto::RecoveryReply)},
+  { 142, -1, -1, sizeof(::coordinator_proto::CustomRepairTask)},
+  { 150, -1, -1, sizeof(::coordinator_proto::CustomDoubleRecoveryRequest)},
+  { 161, -1, -1, sizeof(::coordinator_proto::NodeIdFromClient)},
+  { 170, -1, -1, sizeof(::coordinator_proto::TwoNodeIdsFromClient)},
+  { 178, -1, -1, sizeof(::coordinator_proto::RepIfDeling)},
+  { 185, -1, -1, sizeof(::coordinator_proto::RepStripeIds)},
+  { 192, -1, -1, sizeof(::coordinator_proto::RepBlockNum)},
+  { 202, -1, -1, sizeof(::coordinator_proto::DegradedReadReply)},
+  { 212, -1, -1, sizeof(::coordinator_proto::RecoveryReply)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
@@ -721,103 +741,115 @@ const char descriptor_table_protodef_coordinator_2eproto[] PROTOBUF_SECTION_VARI
   "ceReadRequest\022\021\n\tstripe_id\030\001 \001(\005\022\035\n\025fail"
   "ed_data_block_ids\030\002 \003(\005\022\036\n\026global_batch_"
   "block_ids\030\003 \003(\005\022\020\n\010clientip\030\004 \001(\t\022\022\n\ncli"
-  "entport\030\005 \001(\005\"]\n\025CustomRecoveryRequest\022\021"
-  "\n\tstripe_id\030\001 \001(\005\022\027\n\017failed_block_id\030\002 \001"
-  "(\005\022\030\n\020source_block_ids\030\003 \003(\005\"F\n\020CustomRe"
-  "pairTask\022\030\n\020failed_block_ids\030\001 \003(\005\022\030\n\020so"
-  "urce_block_ids\030\002 \003(\005\"\201\001\n\033CustomDoubleRec"
-  "overyRequest\022\021\n\tstripe_id\030\001 \001(\005\0222\n\005tasks"
-  "\030\002 \003(\0132#.coordinator_proto.CustomRepairT"
-  "ask\022\033\n\023optimal_g0_d0_chain\030\003 \001(\010\"#\n\020Node"
-  "IdFromClient\022\017\n\007node_id\030\001 \001(\005\"<\n\024TwoNode"
-  "IdsFromClient\022\021\n\tnode_id_0\030\001 \001(\005\022\021\n\tnode"
-  "_id_1\030\002 \001(\005\"\037\n\013RepIfDeling\022\020\n\010ifdeling\030\001"
-  " \001(\010\"\"\n\014RepStripeIds\022\022\n\nstripe_ids\030\001 \003(\005"
-  "\">\n\013RepBlockNum\022\021\n\tblock_num\030\001 \001(\005\022\034\n\024cu"
-  "stom_recovery_time\030\002 \001(\001\"m\n\021DegradedRead"
-  "Reply\022\024\n\014disk_io_time\030\001 \001(\001\022\024\n\014network_t"
-  "ime\030\002 \001(\001\022\023\n\013decode_time\030\003 \001(\001\022\027\n\017grpc_s"
-  "tart_time\030\004 \001(\001\"\370\002\n\rRecoveryReply\022\026\n\016dis"
-  "k_read_time\030\001 \001(\001\022\024\n\014network_time\030\002 \001(\001\022"
-  "\023\n\013decode_time\030\003 \001(\001\022\027\n\017disk_write_time\030"
-  "\004 \001(\001\022\027\n\017grpc_start_time\030\005 \001(\001\022\035\n\025mainte"
-  "nance_fell_back\030\006 \001(\010\022\030\n\020maintenance_not"
-  "e\030\007 \001(\t\022\034\n\024custom_recovery_time\030\010 \001(\001\022\"\n"
-  "\032custom_task_recovery_times\030\t \003(\001\022\030\n\020sou"
-  "rce_read_time\030\n \001(\001\022\036\n\026coefficient_solve"
-  "_time\030\013 \001(\001\022\030\n\020avx2_encode_time\030\014 \001(\001\022#\n"
-  "\033per_output_write_back_times\030\r \003(\0012\314\024\n\022c"
-  "oordinatorService\022k\n\025sayHelloToCoordinat"
-  "or\022\'.coordinator_proto.RequestToCoordina"
-  "tor\032\'.coordinator_proto.ReplyFromCoordin"
-  "ator\"\000\022`\n\ncheckalive\022\'.coordinator_proto"
+  "entport\030\005 \001(\005\"\253\001\n\025CustomRecoveryRequest\022"
+  "\021\n\tstripe_id\030\001 \001(\005\022\027\n\017failed_block_id\030\002 "
+  "\001(\005\022\030\n\020source_block_ids\030\003 \003(\005\0225\n\ttranspo"
+  "rt\030\004 \001(\0162\".coordinator_proto.RepairTrans"
+  "port\022\025\n\rrp_slice_size\030\005 \001(\r\"F\n\020CustomRep"
+  "airTask\022\030\n\020failed_block_ids\030\001 \003(\005\022\030\n\020sou"
+  "rce_block_ids\030\002 \003(\005\"\317\001\n\033CustomDoubleReco"
+  "veryRequest\022\021\n\tstripe_id\030\001 \001(\005\0222\n\005tasks\030"
+  "\002 \003(\0132#.coordinator_proto.CustomRepairTa"
+  "sk\022\033\n\023optimal_g0_d0_chain\030\003 \001(\010\0225\n\ttrans"
+  "port\030\004 \001(\0162\".coordinator_proto.RepairTra"
+  "nsport\022\025\n\rrp_slice_size\030\005 \001(\r\"q\n\020NodeIdF"
+  "romClient\022\017\n\007node_id\030\001 \001(\005\0225\n\ttransport\030"
+  "\002 \001(\0162\".coordinator_proto.RepairTranspor"
+  "t\022\025\n\rrp_slice_size\030\003 \001(\r\"<\n\024TwoNodeIdsFr"
+  "omClient\022\021\n\tnode_id_0\030\001 \001(\005\022\021\n\tnode_id_1"
+  "\030\002 \001(\005\"\037\n\013RepIfDeling\022\020\n\010ifdeling\030\001 \001(\010\""
+  "\"\n\014RepStripeIds\022\022\n\nstripe_ids\030\001 \003(\005\"|\n\013R"
+  "epBlockNum\022\021\n\tblock_num\030\001 \001(\005\022\034\n\024custom_"
+  "recovery_time\030\002 \001(\001\022\033\n\023effective_transpo"
+  "rt\030\003 \001(\t\022\037\n\027effective_rp_slice_size\030\004 \001("
+  "\r\"m\n\021DegradedReadReply\022\024\n\014disk_io_time\030\001"
+  " \001(\001\022\024\n\014network_time\030\002 \001(\001\022\023\n\013decode_tim"
+  "e\030\003 \001(\001\022\027\n\017grpc_start_time\030\004 \001(\001\"\266\003\n\rRec"
+  "overyReply\022\026\n\016disk_read_time\030\001 \001(\001\022\024\n\014ne"
+  "twork_time\030\002 \001(\001\022\023\n\013decode_time\030\003 \001(\001\022\027\n"
+  "\017disk_write_time\030\004 \001(\001\022\027\n\017grpc_start_tim"
+  "e\030\005 \001(\001\022\035\n\025maintenance_fell_back\030\006 \001(\010\022\030"
+  "\n\020maintenance_note\030\007 \001(\t\022\034\n\024custom_recov"
+  "ery_time\030\010 \001(\001\022\"\n\032custom_task_recovery_t"
+  "imes\030\t \003(\001\022\030\n\020source_read_time\030\n \001(\001\022\036\n\026"
+  "coefficient_solve_time\030\013 \001(\001\022\030\n\020avx2_enc"
+  "ode_time\030\014 \001(\001\022#\n\033per_output_write_back_"
+  "times\030\r \003(\001\022\033\n\023effective_transport\030\016 \001(\t"
+  "\022\037\n\027effective_rp_slice_size\030\017 \001(\r*\210\001\n\017Re"
+  "pairTransport\022 \n\034REPAIR_TRANSPORT_UNSPEC"
+  "IFIED\020\000\022 \n\034REPAIR_TRANSPORT_CENTRALIZED\020"
+  "\001\022\030\n\024REPAIR_TRANSPORT_PPR\020\002\022\027\n\023REPAIR_TR"
+  "ANSPORT_RP\020\0032\314\024\n\022coordinatorService\022k\n\025s"
+  "ayHelloToCoordinator\022\'.coordinator_proto"
   ".RequestToCoordinator\032\'.coordinator_prot"
-  "o.ReplyFromCoordinator\"\000\022d\n\024uploadOrigin"
-  "KeyValue\022%.coordinator_proto.RequestProx"
-  "yIPPort\032#.coordinator_proto.ReplyProxyIP"
-  "Port\"\000\022a\n\021reportCommitAbort\022!.coordinato"
-  "r_proto.CommitAbortKey\032\'.coordinator_pro"
-  "to.ReplyFromCoordinator\"\000\022V\n\020checkCommit"
-  "Abort\022\037.coordinator_proto.AskIfSuccess\032\037"
-  ".coordinator_proto.RepIfSuccess\"\000\022`\n\016upl"
-  "oadSetValue\022%.coordinator_proto.RequestP"
-  "roxyIPPort\032%.coordinator_proto.ReplyProx"
-  "yIPsPorts\"\000\022c\n\021uploadSubsetValue\022%.coord"
-  "inator_proto.RequestProxyIPPort\032%.coordi"
-  "nator_proto.ReplyProxyIPsPorts\"\000\022c\n\021uplo"
-  "adAppendValue\022%.coordinator_proto.Reques"
-  "tProxyIPPort\032%.coordinator_proto.ReplyPr"
-  "oxyIPsPorts\"\000\022S\n\010getValue\022!.coordinator_"
-  "proto.KeyAndClientIP\032\".coordinator_proto"
-  ".RepIfGetSuccess\"\000\022W\n\tgetStripe\022!.coordi"
-  "nator_proto.KeyAndClientIP\032%.coordinator"
-  "_proto.ReplyProxyIPsPorts\"\000\022\\\n\tgetBlocks"
-  "\022&.coordinator_proto.BlockIDsAndClientIP"
-  "\032%.coordinator_proto.ReplyProxyIPsPorts\""
-  "\000\022h\n\025getDegradedReadBlocks\022&.coordinator"
-  "_proto.BlockIDsAndClientIP\032%.coordinator"
-  "_proto.ReplyProxyIPsPorts\"\000\022a\n\024getDegrad"
-  "edReadBlock\022!.coordinator_proto.KeyAndCl"
-  "ientIP\032$.coordinator_proto.DegradedReadR"
-  "eply\"\000\022j\n\035getDegradedReadBlockBreakdown\022"
-  "!.coordinator_proto.KeyAndClientIP\032$.coo"
-  "rdinator_proto.DegradedReadReply\"\000\022T\n\013ge"
-  "tRecovery\022!.coordinator_proto.KeyAndClie"
-  "ntIP\032 .coordinator_proto.RecoveryReply\"\000"
-  "\022]\n\024getRecoveryBreakdown\022!.coordinator_p"
-  "roto.KeyAndClientIP\032 .coordinator_proto."
-  "RecoveryReply\"\000\022^\n\016customRecovery\022(.coor"
-  "dinator_proto.CustomRecoveryRequest\032 .co"
-  "ordinator_proto.RecoveryReply\"\000\022j\n\024custo"
-  "mDoubleRecovery\022..coordinator_proto.Cust"
-  "omDoubleRecoveryRequest\032 .coordinator_pr"
-  "oto.RecoveryReply\"\000\022Y\n\020fullNodeRecovery\022"
-  "#.coordinator_proto.NodeIdFromClient\032\036.c"
-  "oordinator_proto.RepBlockNum\"\000\022\\\n\017twoNod"
-  "eRecovery\022\'.coordinator_proto.TwoNodeIds"
-  "FromClient\032\036.coordinator_proto.RepBlockN"
-  "um\"\000\022f\n\016globalRecovery\0220.coordinator_pro"
-  "to.StripeIdAndBlockIDsFromClient\032 .coord"
-  "inator_proto.RecoveryReply\"\000\022o\n\027globalRe"
-  "coveryBreakdown\0220.coordinator_proto.Stri"
-  "peIdAndBlockIDsFromClient\032 .coordinator_"
-  "proto.RecoveryReply\"\000\022f\n\025maintenanceRead"
-  "Stripe\022).coordinator_proto.MaintenanceRe"
-  "adRequest\032 .coordinator_proto.RecoveryRe"
-  "ply\"\000\022N\n\010delByKey\022 .coordinator_proto.Ke"
-  "yFromClient\032\036.coordinator_proto.RepIfDel"
-  "ing\"\000\022V\n\013delByStripe\022%.coordinator_proto"
-  ".StripeIdFromClient\032\036.coordinator_proto."
-  "RepIfDeling\"\000\022Y\n\013listStripes\022\'.coordinat"
-  "or_proto.RequestToCoordinator\032\037.coordina"
-  "tor_proto.RepStripeIds\"\000\022W\n\ndecodeTest\022!"
-  ".coordinator_proto.KeyAndClientIP\032$.coor"
-  "dinator_proto.DegradedReadReply\"\000b\006proto"
-  "3"
+  "o.ReplyFromCoordinator\"\000\022`\n\ncheckalive\022\'"
+  ".coordinator_proto.RequestToCoordinator\032"
+  "\'.coordinator_proto.ReplyFromCoordinator"
+  "\"\000\022d\n\024uploadOriginKeyValue\022%.coordinator"
+  "_proto.RequestProxyIPPort\032#.coordinator_"
+  "proto.ReplyProxyIPPort\"\000\022a\n\021reportCommit"
+  "Abort\022!.coordinator_proto.CommitAbortKey"
+  "\032\'.coordinator_proto.ReplyFromCoordinato"
+  "r\"\000\022V\n\020checkCommitAbort\022\037.coordinator_pr"
+  "oto.AskIfSuccess\032\037.coordinator_proto.Rep"
+  "IfSuccess\"\000\022`\n\016uploadSetValue\022%.coordina"
+  "tor_proto.RequestProxyIPPort\032%.coordinat"
+  "or_proto.ReplyProxyIPsPorts\"\000\022c\n\021uploadS"
+  "ubsetValue\022%.coordinator_proto.RequestPr"
+  "oxyIPPort\032%.coordinator_proto.ReplyProxy"
+  "IPsPorts\"\000\022c\n\021uploadAppendValue\022%.coordi"
+  "nator_proto.RequestProxyIPPort\032%.coordin"
+  "ator_proto.ReplyProxyIPsPorts\"\000\022S\n\010getVa"
+  "lue\022!.coordinator_proto.KeyAndClientIP\032\""
+  ".coordinator_proto.RepIfGetSuccess\"\000\022W\n\t"
+  "getStripe\022!.coordinator_proto.KeyAndClie"
+  "ntIP\032%.coordinator_proto.ReplyProxyIPsPo"
+  "rts\"\000\022\\\n\tgetBlocks\022&.coordinator_proto.B"
+  "lockIDsAndClientIP\032%.coordinator_proto.R"
+  "eplyProxyIPsPorts\"\000\022h\n\025getDegradedReadBl"
+  "ocks\022&.coordinator_proto.BlockIDsAndClie"
+  "ntIP\032%.coordinator_proto.ReplyProxyIPsPo"
+  "rts\"\000\022a\n\024getDegradedReadBlock\022!.coordina"
+  "tor_proto.KeyAndClientIP\032$.coordinator_p"
+  "roto.DegradedReadReply\"\000\022j\n\035getDegradedR"
+  "eadBlockBreakdown\022!.coordinator_proto.Ke"
+  "yAndClientIP\032$.coordinator_proto.Degrade"
+  "dReadReply\"\000\022T\n\013getRecovery\022!.coordinato"
+  "r_proto.KeyAndClientIP\032 .coordinator_pro"
+  "to.RecoveryReply\"\000\022]\n\024getRecoveryBreakdo"
+  "wn\022!.coordinator_proto.KeyAndClientIP\032 ."
+  "coordinator_proto.RecoveryReply\"\000\022^\n\016cus"
+  "tomRecovery\022(.coordinator_proto.CustomRe"
+  "coveryRequest\032 .coordinator_proto.Recove"
+  "ryReply\"\000\022j\n\024customDoubleRecovery\022..coor"
+  "dinator_proto.CustomDoubleRecoveryReques"
+  "t\032 .coordinator_proto.RecoveryReply\"\000\022Y\n"
+  "\020fullNodeRecovery\022#.coordinator_proto.No"
+  "deIdFromClient\032\036.coordinator_proto.RepBl"
+  "ockNum\"\000\022\\\n\017twoNodeRecovery\022\'.coordinato"
+  "r_proto.TwoNodeIdsFromClient\032\036.coordinat"
+  "or_proto.RepBlockNum\"\000\022f\n\016globalRecovery"
+  "\0220.coordinator_proto.StripeIdAndBlockIDs"
+  "FromClient\032 .coordinator_proto.RecoveryR"
+  "eply\"\000\022o\n\027globalRecoveryBreakdown\0220.coor"
+  "dinator_proto.StripeIdAndBlockIDsFromCli"
+  "ent\032 .coordinator_proto.RecoveryReply\"\000\022"
+  "f\n\025maintenanceReadStripe\022).coordinator_p"
+  "roto.MaintenanceReadRequest\032 .coordinato"
+  "r_proto.RecoveryReply\"\000\022N\n\010delByKey\022 .co"
+  "ordinator_proto.KeyFromClient\032\036.coordina"
+  "tor_proto.RepIfDeling\"\000\022V\n\013delByStripe\022%"
+  ".coordinator_proto.StripeIdFromClient\032\036."
+  "coordinator_proto.RepIfDeling\"\000\022Y\n\013listS"
+  "tripes\022\'.coordinator_proto.RequestToCoor"
+  "dinator\032\037.coordinator_proto.RepStripeIds"
+  "\"\000\022W\n\ndecodeTest\022!.coordinator_proto.Key"
+  "AndClientIP\032$.coordinator_proto.Degraded"
+  "ReadReply\"\000b\006proto3"
   ;
 static ::_pbi::once_flag descriptor_table_coordinator_2eproto_once;
 const ::_pbi::DescriptorTable descriptor_table_coordinator_2eproto = {
-    false, false, 4841, descriptor_table_protodef_coordinator_2eproto,
+    false, false, 5339, descriptor_table_protodef_coordinator_2eproto,
     "coordinator.proto",
     &descriptor_table_coordinator_2eproto_once, nullptr, 0, 25,
     schemas, file_default_instances, TableStruct_coordinator_2eproto::offsets,
@@ -831,6 +863,22 @@ PROTOBUF_ATTRIBUTE_WEAK const ::_pbi::DescriptorTable* descriptor_table_coordina
 // Force running AddDescriptors() at dynamic initialization time.
 PROTOBUF_ATTRIBUTE_INIT_PRIORITY2 static ::_pbi::AddDescriptorsRunner dynamic_init_dummy_coordinator_2eproto(&descriptor_table_coordinator_2eproto);
 namespace coordinator_proto {
+const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* RepairTransport_descriptor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&descriptor_table_coordinator_2eproto);
+  return file_level_enum_descriptors_coordinator_2eproto[0];
+}
+bool RepairTransport_IsValid(int value) {
+  switch (value) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+      return true;
+    default:
+      return false;
+  }
+}
+
 
 // ===================================================================
 
@@ -857,7 +905,7 @@ RequestToCoordinator::RequestToCoordinator(const RequestToCoordinator& from)
     _impl_.name_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_name().empty()) {
-    _this->_impl_.name_.Set(from._internal_name(), 
+    _this->_impl_.name_.Set(from._internal_name(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.RequestToCoordinator)
@@ -1060,7 +1108,7 @@ ReplyFromCoordinator::ReplyFromCoordinator(const ReplyFromCoordinator& from)
     _impl_.message_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_message().empty()) {
-    _this->_impl_.message_.Set(from._internal_message(), 
+    _this->_impl_.message_.Set(from._internal_message(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.ReplyFromCoordinator)
@@ -1265,7 +1313,7 @@ RequestProxyIPPort::RequestProxyIPPort(const RequestProxyIPPort& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.append_mode_.InitDefault();
@@ -1273,7 +1321,7 @@ RequestProxyIPPort::RequestProxyIPPort(const RequestProxyIPPort& from)
     _impl_.append_mode_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_append_mode().empty()) {
-    _this->_impl_.append_mode_.Set(from._internal_append_mode(), 
+    _this->_impl_.append_mode_.Set(from._internal_append_mode(),
       _this->GetArenaForAllocation());
   }
   _this->_impl_.valuesizebytes_ = from._impl_.valuesizebytes_;
@@ -1544,7 +1592,7 @@ ReplyProxyIPPort::ReplyProxyIPPort(const ReplyProxyIPPort& from)
     _impl_.proxyip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_proxyip().empty()) {
-    _this->_impl_.proxyip_.Set(from._internal_proxyip(), 
+    _this->_impl_.proxyip_.Set(from._internal_proxyip(),
       _this->GetArenaForAllocation());
   }
   _this->_impl_.proxyport_ = from._impl_.proxyport_;
@@ -1776,7 +1824,7 @@ CommitAbortKey::CommitAbortKey(const CommitAbortKey& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.ifcommitmetadata_, &from._impl_.ifcommitmetadata_,
@@ -2444,7 +2492,7 @@ AskIfSuccess::AskIfSuccess(const AskIfSuccess& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.opp_, &from._impl_.opp_,
@@ -2885,7 +2933,7 @@ KeyAndClientIP::KeyAndClientIP(const KeyAndClientIP& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   _impl_.clientip_.InitDefault();
@@ -2893,7 +2941,7 @@ KeyAndClientIP::KeyAndClientIP(const KeyAndClientIP& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   _this->_impl_.clientport_ = from._impl_.clientport_;
@@ -3378,7 +3426,7 @@ BlockIDsAndClientIP::BlockIDsAndClientIP(const BlockIDsAndClientIP& from)
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.start_block_id_, &from._impl_.start_block_id_,
@@ -3685,7 +3733,7 @@ KeyFromClient::KeyFromClient(const KeyFromClient& from)
     _impl_.key_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_key().empty()) {
-    _this->_impl_.key_.Set(from._internal_key(), 
+    _this->_impl_.key_.Set(from._internal_key(),
       _this->GetArenaForAllocation());
   }
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.KeyFromClient)
@@ -4334,7 +4382,7 @@ MaintenanceReadRequest::MaintenanceReadRequest(const MaintenanceReadRequest& fro
     _impl_.clientip_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_clientip().empty()) {
-    _this->_impl_.clientip_.Set(from._internal_clientip(), 
+    _this->_impl_.clientip_.Set(from._internal_clientip(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
@@ -4670,12 +4718,14 @@ CustomRecoveryRequest::CustomRecoveryRequest(const CustomRecoveryRequest& from)
     , /*decltype(_impl_._source_block_ids_cached_byte_size_)*/{0}
     , decltype(_impl_.stripe_id_){}
     , decltype(_impl_.failed_block_id_){}
+    , decltype(_impl_.transport_){}
+    , decltype(_impl_.rp_slice_size_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
-    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.failed_block_id_) -
-    reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.failed_block_id_));
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+    reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.rp_slice_size_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.CustomRecoveryRequest)
 }
 
@@ -4688,6 +4738,8 @@ inline void CustomRecoveryRequest::SharedCtor(
     , /*decltype(_impl_._source_block_ids_cached_byte_size_)*/{0}
     , decltype(_impl_.stripe_id_){0}
     , decltype(_impl_.failed_block_id_){0}
+    , decltype(_impl_.transport_){0}
+    , decltype(_impl_.rp_slice_size_){0u}
     , /*decltype(_impl_._cached_size_)*/{}
   };
 }
@@ -4718,8 +4770,8 @@ void CustomRecoveryRequest::Clear() {
 
   _impl_.source_block_ids_.Clear();
   ::memset(&_impl_.stripe_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&_impl_.failed_block_id_) -
-      reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.failed_block_id_));
+      reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+      reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.rp_slice_size_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -4752,6 +4804,23 @@ const char* CustomRecoveryRequest::_InternalParse(const char* ptr, ::_pbi::Parse
           CHK_(ptr);
         } else if (static_cast<uint8_t>(tag) == 24) {
           _internal_add_source_block_ids(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr));
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // .coordinator_proto.RepairTransport transport = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 32)) {
+          uint64_t val = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+          _internal_set_transport(static_cast<::coordinator_proto::RepairTransport>(val));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 rp_slice_size = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 40)) {
+          _impl_.rp_slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
         } else
           goto handle_unusual;
@@ -4806,6 +4875,19 @@ uint8_t* CustomRecoveryRequest::_InternalSerialize(
     }
   }
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  if (this->_internal_transport() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteEnumToArray(
+      4, this->_internal_transport(), target);
+  }
+
+  // uint32 rp_slice_size = 5;
+  if (this->_internal_rp_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(5, this->_internal_rp_slice_size(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -4846,6 +4928,17 @@ size_t CustomRecoveryRequest::ByteSizeLong() const {
     total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_failed_block_id());
   }
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  if (this->_internal_transport() != 0) {
+    total_size += 1 +
+      ::_pbi::WireFormatLite::EnumSize(this->_internal_transport());
+  }
+
+  // uint32 rp_slice_size = 5;
+  if (this->_internal_rp_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_rp_slice_size());
+  }
+
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
@@ -4871,6 +4964,12 @@ void CustomRecoveryRequest::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, 
   if (from._internal_failed_block_id() != 0) {
     _this->_internal_set_failed_block_id(from._internal_failed_block_id());
   }
+  if (from._internal_transport() != 0) {
+    _this->_internal_set_transport(from._internal_transport());
+  }
+  if (from._internal_rp_slice_size() != 0) {
+    _this->_internal_set_rp_slice_size(from._internal_rp_slice_size());
+  }
   _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -4890,8 +4989,8 @@ void CustomRecoveryRequest::InternalSwap(CustomRecoveryRequest* other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   _impl_.source_block_ids_.InternalSwap(&other->_impl_.source_block_ids_);
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CustomRecoveryRequest, _impl_.failed_block_id_)
-      + sizeof(CustomRecoveryRequest::_impl_.failed_block_id_)
+      PROTOBUF_FIELD_OFFSET(CustomRecoveryRequest, _impl_.rp_slice_size_)
+      + sizeof(CustomRecoveryRequest::_impl_.rp_slice_size_)
       - PROTOBUF_FIELD_OFFSET(CustomRecoveryRequest, _impl_.stripe_id_)>(
           reinterpret_cast<char*>(&_impl_.stripe_id_),
           reinterpret_cast<char*>(&other->_impl_.stripe_id_));
@@ -5157,12 +5256,14 @@ CustomDoubleRecoveryRequest::CustomDoubleRecoveryRequest(const CustomDoubleRecov
       decltype(_impl_.tasks_){from._impl_.tasks_}
     , decltype(_impl_.stripe_id_){}
     , decltype(_impl_.optimal_g0_d0_chain_){}
+    , decltype(_impl_.transport_){}
+    , decltype(_impl_.rp_slice_size_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
-    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.optimal_g0_d0_chain_) -
-    reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.optimal_g0_d0_chain_));
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+    reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.rp_slice_size_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.CustomDoubleRecoveryRequest)
 }
 
@@ -5174,6 +5275,8 @@ inline void CustomDoubleRecoveryRequest::SharedCtor(
       decltype(_impl_.tasks_){arena}
     , decltype(_impl_.stripe_id_){0}
     , decltype(_impl_.optimal_g0_d0_chain_){false}
+    , decltype(_impl_.transport_){0}
+    , decltype(_impl_.rp_slice_size_){0u}
     , /*decltype(_impl_._cached_size_)*/{}
   };
 }
@@ -5204,8 +5307,8 @@ void CustomDoubleRecoveryRequest::Clear() {
 
   _impl_.tasks_.Clear();
   ::memset(&_impl_.stripe_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&_impl_.optimal_g0_d0_chain_) -
-      reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.optimal_g0_d0_chain_));
+      reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+      reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.rp_slice_size_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -5240,6 +5343,23 @@ const char* CustomDoubleRecoveryRequest::_InternalParse(const char* ptr, ::_pbi:
       case 3:
         if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 24)) {
           _impl_.optimal_g0_d0_chain_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // .coordinator_proto.RepairTransport transport = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 32)) {
+          uint64_t val = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+          _internal_set_transport(static_cast<::coordinator_proto::RepairTransport>(val));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 rp_slice_size = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 40)) {
+          _impl_.rp_slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
         } else
           goto handle_unusual;
@@ -5293,6 +5413,19 @@ uint8_t* CustomDoubleRecoveryRequest::_InternalSerialize(
     target = ::_pbi::WireFormatLite::WriteBoolToArray(3, this->_internal_optimal_g0_d0_chain(), target);
   }
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  if (this->_internal_transport() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteEnumToArray(
+      4, this->_internal_transport(), target);
+  }
+
+  // uint32 rp_slice_size = 5;
+  if (this->_internal_rp_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(5, this->_internal_rp_slice_size(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -5326,6 +5459,17 @@ size_t CustomDoubleRecoveryRequest::ByteSizeLong() const {
     total_size += 1 + 1;
   }
 
+  // .coordinator_proto.RepairTransport transport = 4;
+  if (this->_internal_transport() != 0) {
+    total_size += 1 +
+      ::_pbi::WireFormatLite::EnumSize(this->_internal_transport());
+  }
+
+  // uint32 rp_slice_size = 5;
+  if (this->_internal_rp_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_rp_slice_size());
+  }
+
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
@@ -5351,6 +5495,12 @@ void CustomDoubleRecoveryRequest::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to
   if (from._internal_optimal_g0_d0_chain() != 0) {
     _this->_internal_set_optimal_g0_d0_chain(from._internal_optimal_g0_d0_chain());
   }
+  if (from._internal_transport() != 0) {
+    _this->_internal_set_transport(from._internal_transport());
+  }
+  if (from._internal_rp_slice_size() != 0) {
+    _this->_internal_set_rp_slice_size(from._internal_rp_slice_size());
+  }
   _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -5370,8 +5520,8 @@ void CustomDoubleRecoveryRequest::InternalSwap(CustomDoubleRecoveryRequest* othe
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   _impl_.tasks_.InternalSwap(&other->_impl_.tasks_);
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CustomDoubleRecoveryRequest, _impl_.optimal_g0_d0_chain_)
-      + sizeof(CustomDoubleRecoveryRequest::_impl_.optimal_g0_d0_chain_)
+      PROTOBUF_FIELD_OFFSET(CustomDoubleRecoveryRequest, _impl_.rp_slice_size_)
+      + sizeof(CustomDoubleRecoveryRequest::_impl_.rp_slice_size_)
       - PROTOBUF_FIELD_OFFSET(CustomDoubleRecoveryRequest, _impl_.stripe_id_)>(
           reinterpret_cast<char*>(&_impl_.stripe_id_),
           reinterpret_cast<char*>(&other->_impl_.stripe_id_));
@@ -5400,10 +5550,14 @@ NodeIdFromClient::NodeIdFromClient(const NodeIdFromClient& from)
   NodeIdFromClient* const _this = this; (void)_this;
   new (&_impl_) Impl_{
       decltype(_impl_.node_id_){}
+    , decltype(_impl_.transport_){}
+    , decltype(_impl_.rp_slice_size_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  _this->_impl_.node_id_ = from._impl_.node_id_;
+  ::memcpy(&_impl_.node_id_, &from._impl_.node_id_,
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+    reinterpret_cast<char*>(&_impl_.node_id_)) + sizeof(_impl_.rp_slice_size_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.NodeIdFromClient)
 }
 
@@ -5413,6 +5567,8 @@ inline void NodeIdFromClient::SharedCtor(
   (void)is_message_owned;
   new (&_impl_) Impl_{
       decltype(_impl_.node_id_){0}
+    , decltype(_impl_.transport_){0}
+    , decltype(_impl_.rp_slice_size_){0u}
     , /*decltype(_impl_._cached_size_)*/{}
   };
 }
@@ -5440,7 +5596,9 @@ void NodeIdFromClient::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  _impl_.node_id_ = 0;
+  ::memset(&_impl_.node_id_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&_impl_.rp_slice_size_) -
+      reinterpret_cast<char*>(&_impl_.node_id_)) + sizeof(_impl_.rp_slice_size_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -5454,6 +5612,23 @@ const char* NodeIdFromClient::_InternalParse(const char* ptr, ::_pbi::ParseConte
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
           _impl_.node_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // .coordinator_proto.RepairTransport transport = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 16)) {
+          uint64_t val = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+          _internal_set_transport(static_cast<::coordinator_proto::RepairTransport>(val));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 rp_slice_size = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 24)) {
+          _impl_.rp_slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
         } else
           goto handle_unusual;
@@ -5493,6 +5668,19 @@ uint8_t* NodeIdFromClient::_InternalSerialize(
     target = ::_pbi::WireFormatLite::WriteInt32ToArray(1, this->_internal_node_id(), target);
   }
 
+  // .coordinator_proto.RepairTransport transport = 2;
+  if (this->_internal_transport() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteEnumToArray(
+      2, this->_internal_transport(), target);
+  }
+
+  // uint32 rp_slice_size = 3;
+  if (this->_internal_rp_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(3, this->_internal_rp_slice_size(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -5512,6 +5700,17 @@ size_t NodeIdFromClient::ByteSizeLong() const {
   // int32 node_id = 1;
   if (this->_internal_node_id() != 0) {
     total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_node_id());
+  }
+
+  // .coordinator_proto.RepairTransport transport = 2;
+  if (this->_internal_transport() != 0) {
+    total_size += 1 +
+      ::_pbi::WireFormatLite::EnumSize(this->_internal_transport());
+  }
+
+  // uint32 rp_slice_size = 3;
+  if (this->_internal_rp_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_rp_slice_size());
   }
 
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
@@ -5535,6 +5734,12 @@ void NodeIdFromClient::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const
   if (from._internal_node_id() != 0) {
     _this->_internal_set_node_id(from._internal_node_id());
   }
+  if (from._internal_transport() != 0) {
+    _this->_internal_set_transport(from._internal_transport());
+  }
+  if (from._internal_rp_slice_size() != 0) {
+    _this->_internal_set_rp_slice_size(from._internal_rp_slice_size());
+  }
   _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -5552,7 +5757,12 @@ bool NodeIdFromClient::IsInitialized() const {
 void NodeIdFromClient::InternalSwap(NodeIdFromClient* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_.node_id_, other->_impl_.node_id_);
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(NodeIdFromClient, _impl_.rp_slice_size_)
+      + sizeof(NodeIdFromClient::_impl_.rp_slice_size_)
+      - PROTOBUF_FIELD_OFFSET(NodeIdFromClient, _impl_.node_id_)>(
+          reinterpret_cast<char*>(&_impl_.node_id_),
+          reinterpret_cast<char*>(&other->_impl_.node_id_));
 }
 
 ::PROTOBUF_NAMESPACE_ID::Metadata NodeIdFromClient::GetMetadata() const {
@@ -6159,14 +6369,24 @@ RepBlockNum::RepBlockNum(const RepBlockNum& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   RepBlockNum* const _this = this; (void)_this;
   new (&_impl_) Impl_{
-      decltype(_impl_.custom_recovery_time_){}
+      decltype(_impl_.effective_transport_){}
+    , decltype(_impl_.custom_recovery_time_){}
     , decltype(_impl_.block_num_){}
+    , decltype(_impl_.effective_rp_slice_size_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  _impl_.effective_transport_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_effective_transport().empty()) {
+    _this->_impl_.effective_transport_.Set(from._internal_effective_transport(),
+      _this->GetArenaForAllocation());
+  }
   ::memcpy(&_impl_.custom_recovery_time_, &from._impl_.custom_recovery_time_,
-    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.block_num_) -
-    reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.block_num_));
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.effective_rp_slice_size_) -
+    reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.effective_rp_slice_size_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.RepBlockNum)
 }
 
@@ -6175,10 +6395,16 @@ inline void RepBlockNum::SharedCtor(
   (void)arena;
   (void)is_message_owned;
   new (&_impl_) Impl_{
-      decltype(_impl_.custom_recovery_time_){0}
+      decltype(_impl_.effective_transport_){}
+    , decltype(_impl_.custom_recovery_time_){0}
     , decltype(_impl_.block_num_){0}
+    , decltype(_impl_.effective_rp_slice_size_){0u}
     , /*decltype(_impl_._cached_size_)*/{}
   };
+  _impl_.effective_transport_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
 }
 
 RepBlockNum::~RepBlockNum() {
@@ -6192,6 +6418,7 @@ RepBlockNum::~RepBlockNum() {
 
 inline void RepBlockNum::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  _impl_.effective_transport_.Destroy();
 }
 
 void RepBlockNum::SetCachedSize(int size) const {
@@ -6204,9 +6431,10 @@ void RepBlockNum::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
+  _impl_.effective_transport_.ClearToEmpty();
   ::memset(&_impl_.custom_recovery_time_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&_impl_.block_num_) -
-      reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.block_num_));
+      reinterpret_cast<char*>(&_impl_.effective_rp_slice_size_) -
+      reinterpret_cast<char*>(&_impl_.custom_recovery_time_)) + sizeof(_impl_.effective_rp_slice_size_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -6229,6 +6457,24 @@ const char* RepBlockNum::_InternalParse(const char* ptr, ::_pbi::ParseContext* c
         if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 17)) {
           _impl_.custom_recovery_time_ = ::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr);
           ptr += sizeof(double);
+        } else
+          goto handle_unusual;
+        continue;
+      // string effective_transport = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 26)) {
+          auto str = _internal_mutable_effective_transport();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "coordinator_proto.RepBlockNum.effective_transport"));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 effective_rp_slice_size = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 32)) {
+          _impl_.effective_rp_slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
         } else
           goto handle_unusual;
         continue;
@@ -6277,6 +6523,22 @@ uint8_t* RepBlockNum::_InternalSerialize(
     target = ::_pbi::WireFormatLite::WriteDoubleToArray(2, this->_internal_custom_recovery_time(), target);
   }
 
+  // string effective_transport = 3;
+  if (!this->_internal_effective_transport().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_effective_transport().data(), static_cast<int>(this->_internal_effective_transport().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "coordinator_proto.RepBlockNum.effective_transport");
+    target = stream->WriteStringMaybeAliased(
+        3, this->_internal_effective_transport(), target);
+  }
+
+  // uint32 effective_rp_slice_size = 4;
+  if (this->_internal_effective_rp_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(4, this->_internal_effective_rp_slice_size(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -6293,6 +6555,13 @@ size_t RepBlockNum::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
+  // string effective_transport = 3;
+  if (!this->_internal_effective_transport().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_effective_transport());
+  }
+
   // double custom_recovery_time = 2;
   static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
   double tmp_custom_recovery_time = this->_internal_custom_recovery_time();
@@ -6305,6 +6574,11 @@ size_t RepBlockNum::ByteSizeLong() const {
   // int32 block_num = 1;
   if (this->_internal_block_num() != 0) {
     total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(this->_internal_block_num());
+  }
+
+  // uint32 effective_rp_slice_size = 4;
+  if (this->_internal_effective_rp_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_effective_rp_slice_size());
   }
 
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
@@ -6325,6 +6599,9 @@ void RepBlockNum::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PR
   uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
+  if (!from._internal_effective_transport().empty()) {
+    _this->_internal_set_effective_transport(from._internal_effective_transport());
+  }
   static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
   double tmp_custom_recovery_time = from._internal_custom_recovery_time();
   uint64_t raw_custom_recovery_time;
@@ -6334,6 +6611,9 @@ void RepBlockNum::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PR
   }
   if (from._internal_block_num() != 0) {
     _this->_internal_set_block_num(from._internal_block_num());
+  }
+  if (from._internal_effective_rp_slice_size() != 0) {
+    _this->_internal_set_effective_rp_slice_size(from._internal_effective_rp_slice_size());
   }
   _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
@@ -6351,10 +6631,16 @@ bool RepBlockNum::IsInitialized() const {
 
 void RepBlockNum::InternalSwap(RepBlockNum* other) {
   using std::swap;
+  auto* lhs_arena = GetArenaForAllocation();
+  auto* rhs_arena = other->GetArenaForAllocation();
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.effective_transport_, lhs_arena,
+      &other->_impl_.effective_transport_, rhs_arena
+  );
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(RepBlockNum, _impl_.block_num_)
-      + sizeof(RepBlockNum::_impl_.block_num_)
+      PROTOBUF_FIELD_OFFSET(RepBlockNum, _impl_.effective_rp_slice_size_)
+      + sizeof(RepBlockNum::_impl_.effective_rp_slice_size_)
       - PROTOBUF_FIELD_OFFSET(RepBlockNum, _impl_.custom_recovery_time_)>(
           reinterpret_cast<char*>(&_impl_.custom_recovery_time_),
           reinterpret_cast<char*>(&other->_impl_.custom_recovery_time_));
@@ -6692,6 +6978,7 @@ RecoveryReply::RecoveryReply(const RecoveryReply& from)
       decltype(_impl_.custom_task_recovery_times_){from._impl_.custom_task_recovery_times_}
     , decltype(_impl_.per_output_write_back_times_){from._impl_.per_output_write_back_times_}
     , decltype(_impl_.maintenance_note_){}
+    , decltype(_impl_.effective_transport_){}
     , decltype(_impl_.disk_read_time_){}
     , decltype(_impl_.network_time_){}
     , decltype(_impl_.decode_time_){}
@@ -6699,9 +6986,10 @@ RecoveryReply::RecoveryReply(const RecoveryReply& from)
     , decltype(_impl_.grpc_start_time_){}
     , decltype(_impl_.custom_recovery_time_){}
     , decltype(_impl_.source_read_time_){}
+    , decltype(_impl_.maintenance_fell_back_){}
+    , decltype(_impl_.effective_rp_slice_size_){}
     , decltype(_impl_.coefficient_solve_time_){}
     , decltype(_impl_.avx2_encode_time_){}
-    , decltype(_impl_.maintenance_fell_back_){}
     , /*decltype(_impl_._cached_size_)*/{}};
 
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
@@ -6710,12 +6998,20 @@ RecoveryReply::RecoveryReply(const RecoveryReply& from)
     _impl_.maintenance_note_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   if (!from._internal_maintenance_note().empty()) {
-    _this->_impl_.maintenance_note_.Set(from._internal_maintenance_note(), 
+    _this->_impl_.maintenance_note_.Set(from._internal_maintenance_note(),
+      _this->GetArenaForAllocation());
+  }
+  _impl_.effective_transport_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_effective_transport().empty()) {
+    _this->_impl_.effective_transport_.Set(from._internal_effective_transport(),
       _this->GetArenaForAllocation());
   }
   ::memcpy(&_impl_.disk_read_time_, &from._impl_.disk_read_time_,
-    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.maintenance_fell_back_) -
-    reinterpret_cast<char*>(&_impl_.disk_read_time_)) + sizeof(_impl_.maintenance_fell_back_));
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.avx2_encode_time_) -
+    reinterpret_cast<char*>(&_impl_.disk_read_time_)) + sizeof(_impl_.avx2_encode_time_));
   // @@protoc_insertion_point(copy_constructor:coordinator_proto.RecoveryReply)
 }
 
@@ -6727,6 +7023,7 @@ inline void RecoveryReply::SharedCtor(
       decltype(_impl_.custom_task_recovery_times_){arena}
     , decltype(_impl_.per_output_write_back_times_){arena}
     , decltype(_impl_.maintenance_note_){}
+    , decltype(_impl_.effective_transport_){}
     , decltype(_impl_.disk_read_time_){0}
     , decltype(_impl_.network_time_){0}
     , decltype(_impl_.decode_time_){0}
@@ -6734,14 +7031,19 @@ inline void RecoveryReply::SharedCtor(
     , decltype(_impl_.grpc_start_time_){0}
     , decltype(_impl_.custom_recovery_time_){0}
     , decltype(_impl_.source_read_time_){0}
+    , decltype(_impl_.maintenance_fell_back_){false}
+    , decltype(_impl_.effective_rp_slice_size_){0u}
     , decltype(_impl_.coefficient_solve_time_){0}
     , decltype(_impl_.avx2_encode_time_){0}
-    , decltype(_impl_.maintenance_fell_back_){false}
     , /*decltype(_impl_._cached_size_)*/{}
   };
   _impl_.maintenance_note_.InitDefault();
   #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
     _impl_.maintenance_note_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.effective_transport_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.effective_transport_.Set("", GetArenaForAllocation());
   #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
 }
 
@@ -6759,6 +7061,7 @@ inline void RecoveryReply::SharedDtor() {
   _impl_.custom_task_recovery_times_.~RepeatedField();
   _impl_.per_output_write_back_times_.~RepeatedField();
   _impl_.maintenance_note_.Destroy();
+  _impl_.effective_transport_.Destroy();
 }
 
 void RecoveryReply::SetCachedSize(int size) const {
@@ -6774,9 +7077,10 @@ void RecoveryReply::Clear() {
   _impl_.custom_task_recovery_times_.Clear();
   _impl_.per_output_write_back_times_.Clear();
   _impl_.maintenance_note_.ClearToEmpty();
+  _impl_.effective_transport_.ClearToEmpty();
   ::memset(&_impl_.disk_read_time_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&_impl_.maintenance_fell_back_) -
-      reinterpret_cast<char*>(&_impl_.disk_read_time_)) + sizeof(_impl_.maintenance_fell_back_));
+      reinterpret_cast<char*>(&_impl_.avx2_encode_time_) -
+      reinterpret_cast<char*>(&_impl_.disk_read_time_)) + sizeof(_impl_.avx2_encode_time_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -6895,6 +7199,24 @@ const char* RecoveryReply::_InternalParse(const char* ptr, ::_pbi::ParseContext*
         } else if (static_cast<uint8_t>(tag) == 105) {
           _internal_add_per_output_write_back_times(::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr));
           ptr += sizeof(double);
+        } else
+          goto handle_unusual;
+        continue;
+      // string effective_transport = 14;
+      case 14:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 114)) {
+          auto str = _internal_mutable_effective_transport();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "coordinator_proto.RecoveryReply.effective_transport"));
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 effective_rp_slice_size = 15;
+      case 15:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 120)) {
+          _impl_.effective_rp_slice_size_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
         } else
           goto handle_unusual;
         continue;
@@ -7043,6 +7365,22 @@ uint8_t* RecoveryReply::_InternalSerialize(
     target = stream->WriteFixedPacked(13, _internal_per_output_write_back_times(), target);
   }
 
+  // string effective_transport = 14;
+  if (!this->_internal_effective_transport().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_effective_transport().data(), static_cast<int>(this->_internal_effective_transport().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "coordinator_proto.RecoveryReply.effective_transport");
+    target = stream->WriteStringMaybeAliased(
+        14, this->_internal_effective_transport(), target);
+  }
+
+  // uint32 effective_rp_slice_size = 15;
+  if (this->_internal_effective_rp_slice_size() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(15, this->_internal_effective_rp_slice_size(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -7086,6 +7424,13 @@ size_t RecoveryReply::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
         this->_internal_maintenance_note());
+  }
+
+  // string effective_transport = 14;
+  if (!this->_internal_effective_transport().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_effective_transport());
   }
 
   // double disk_read_time = 1;
@@ -7151,6 +7496,16 @@ size_t RecoveryReply::ByteSizeLong() const {
     total_size += 1 + 8;
   }
 
+  // bool maintenance_fell_back = 6;
+  if (this->_internal_maintenance_fell_back() != 0) {
+    total_size += 1 + 1;
+  }
+
+  // uint32 effective_rp_slice_size = 15;
+  if (this->_internal_effective_rp_slice_size() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_effective_rp_slice_size());
+  }
+
   // double coefficient_solve_time = 11;
   static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
   double tmp_coefficient_solve_time = this->_internal_coefficient_solve_time();
@@ -7167,11 +7522,6 @@ size_t RecoveryReply::ByteSizeLong() const {
   memcpy(&raw_avx2_encode_time, &tmp_avx2_encode_time, sizeof(tmp_avx2_encode_time));
   if (raw_avx2_encode_time != 0) {
     total_size += 1 + 8;
-  }
-
-  // bool maintenance_fell_back = 6;
-  if (this->_internal_maintenance_fell_back() != 0) {
-    total_size += 1 + 1;
   }
 
   return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
@@ -7196,6 +7546,9 @@ void RecoveryReply::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::
   _this->_impl_.per_output_write_back_times_.MergeFrom(from._impl_.per_output_write_back_times_);
   if (!from._internal_maintenance_note().empty()) {
     _this->_internal_set_maintenance_note(from._internal_maintenance_note());
+  }
+  if (!from._internal_effective_transport().empty()) {
+    _this->_internal_set_effective_transport(from._internal_effective_transport());
   }
   static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
   double tmp_disk_read_time = from._internal_disk_read_time();
@@ -7246,6 +7599,12 @@ void RecoveryReply::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::
   if (raw_source_read_time != 0) {
     _this->_internal_set_source_read_time(from._internal_source_read_time());
   }
+  if (from._internal_maintenance_fell_back() != 0) {
+    _this->_internal_set_maintenance_fell_back(from._internal_maintenance_fell_back());
+  }
+  if (from._internal_effective_rp_slice_size() != 0) {
+    _this->_internal_set_effective_rp_slice_size(from._internal_effective_rp_slice_size());
+  }
   static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
   double tmp_coefficient_solve_time = from._internal_coefficient_solve_time();
   uint64_t raw_coefficient_solve_time;
@@ -7259,9 +7618,6 @@ void RecoveryReply::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::
   memcpy(&raw_avx2_encode_time, &tmp_avx2_encode_time, sizeof(tmp_avx2_encode_time));
   if (raw_avx2_encode_time != 0) {
     _this->_internal_set_avx2_encode_time(from._internal_avx2_encode_time());
-  }
-  if (from._internal_maintenance_fell_back() != 0) {
-    _this->_internal_set_maintenance_fell_back(from._internal_maintenance_fell_back());
   }
   _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
@@ -7288,9 +7644,13 @@ void RecoveryReply::InternalSwap(RecoveryReply* other) {
       &_impl_.maintenance_note_, lhs_arena,
       &other->_impl_.maintenance_note_, rhs_arena
   );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.effective_transport_, lhs_arena,
+      &other->_impl_.effective_transport_, rhs_arena
+  );
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(RecoveryReply, _impl_.maintenance_fell_back_)
-      + sizeof(RecoveryReply::_impl_.maintenance_fell_back_)
+      PROTOBUF_FIELD_OFFSET(RecoveryReply, _impl_.avx2_encode_time_)
+      + sizeof(RecoveryReply::_impl_.avx2_encode_time_)
       - PROTOBUF_FIELD_OFFSET(RecoveryReply, _impl_.disk_read_time_)>(
           reinterpret_cast<char*>(&_impl_.disk_read_time_),
           reinterpret_cast<char*>(&other->_impl_.disk_read_time_));

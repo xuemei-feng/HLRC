@@ -2,12 +2,30 @@
 #include "coordinator.grpc.pb.h"
 
 #include "encoder.h"
+#include "repair_transport_strategy.h"
+#include "rp_transport.h"
 #include <algorithm>
 #include <asio.hpp>
 #include <assert.h>
 #include <chrono>
 #include <thread>
 namespace ECProject {
+namespace {
+coordinator_proto::RepairTransport proto_repair_transport(
+    const std::string &value) {
+  if (value.empty())
+    return coordinator_proto::REPAIR_TRANSPORT_UNSPECIFIED;
+  switch (parse_repair_transport(value, "client transport argument")) {
+  case RepairTransport::Centralized:
+    return coordinator_proto::REPAIR_TRANSPORT_CENTRALIZED;
+  case RepairTransport::Ppr:
+    return coordinator_proto::REPAIR_TRANSPORT_PPR;
+  case RepairTransport::Rp:
+    return coordinator_proto::REPAIR_TRANSPORT_RP;
+  }
+  throw std::invalid_argument("Unknown repair transport");
+}
+} // namespace
 std::string Client::sayHelloToCoordinatorByGrpc(std::string hello) {
   coordinator_proto::RequestToCoordinator request;
   request.set_name(hello);
@@ -897,16 +915,30 @@ bool Client::recovery(int stripe_id, int failed_block_id) {
 }
 
 bool Client::repair_boost_block(int stripe_id, int failed_block_id,
-                                double &recovery_time) {
+                                double &recovery_time,
+                                const std::string &transport,
+                                std::string *effective_transport, uint32_t rp_slice_size,
+                                uint32_t *effective_rp_slice_size) {
+  if (rp_slice_size > kRpMaxSliceSize) {
+    std::cerr << "[Client] RP slice size exceeds " << kRpMaxSliceSize
+              << " bytes" << std::endl;
+    return false;
+  }
   grpc::ClientContext context;
   coordinator_proto::CustomRecoveryRequest request;
   request.set_stripe_id(stripe_id);
   request.set_failed_block_id(failed_block_id);
+  request.set_transport(proto_repair_transport(transport));
+  request.set_rp_slice_size(rp_slice_size);
 
   coordinator_proto::RecoveryReply reply;
   grpc::Status status =
       m_coordinator_ptr->customRecovery(&context, request, &reply);
   recovery_time = reply.custom_recovery_time();
+  if (effective_transport != nullptr)
+    *effective_transport = reply.effective_transport();
+  if (effective_rp_slice_size != nullptr)
+    *effective_rp_slice_size = reply.effective_rp_slice_size();
   if (!status.ok()) {
     std::cout << "[Client] RepairBoost recovery failed: "
               << status.error_message() << std::endl;
@@ -917,11 +949,21 @@ bool Client::repair_boost_block(int stripe_id, int failed_block_id,
 
 bool Client::recovery_with_sources(int stripe_id, int failed_block_id,
                                    const std::vector<int> &source_block_ids,
-                                   double &recovery_time) {
+                                   double &recovery_time,
+                                   const std::string &transport,
+                                   std::string *effective_transport, uint32_t rp_slice_size,
+                                   uint32_t *effective_rp_slice_size) {
+  if (rp_slice_size > kRpMaxSliceSize) {
+    std::cerr << "[Client] RP slice size exceeds " << kRpMaxSliceSize
+              << " bytes" << std::endl;
+    return false;
+  }
   grpc::ClientContext context;
   coordinator_proto::CustomRecoveryRequest request;
   request.set_stripe_id(stripe_id);
   request.set_failed_block_id(failed_block_id);
+  request.set_transport(proto_repair_transport(transport));
+  request.set_rp_slice_size(rp_slice_size);
   for (int block_id : source_block_ids)
     request.add_source_block_ids(block_id);
 
@@ -929,6 +971,10 @@ bool Client::recovery_with_sources(int stripe_id, int failed_block_id,
   grpc::Status status =
       m_coordinator_ptr->customRecovery(&context, request, &reply);
   recovery_time = reply.custom_recovery_time();
+  if (effective_transport != nullptr)
+    *effective_transport = reply.effective_transport();
+  if (effective_rp_slice_size != nullptr)
+    *effective_rp_slice_size = reply.effective_rp_slice_size();
   if (!status.ok()) {
     std::cout << "[Client] custom recovery failed: " << status.error_message()
               << std::endl;
@@ -942,8 +988,15 @@ bool Client::multi_recovery_with_sources(
     const std::vector<std::vector<int>> &source_block_ids,
     double &recovery_time, bool optimal_g0_d0_chain,
     std::vector<double> *task_recovery_times,
-    MultiRecoveryBreakdown *breakdown) {
+    MultiRecoveryBreakdown *breakdown, const std::string &transport,
+    std::string *effective_transport, uint32_t rp_slice_size,
+    uint32_t *effective_rp_slice_size) {
   recovery_time = 0.0;
+  if (rp_slice_size > kRpMaxSliceSize) {
+    std::cerr << "[Client] RP slice size exceeds " << kRpMaxSliceSize
+              << " bytes" << std::endl;
+    return false;
+  }
   if (task_recovery_times != nullptr)
     task_recovery_times->clear();
   if (breakdown != nullptr)
@@ -956,6 +1009,8 @@ bool Client::multi_recovery_with_sources(
   coordinator_proto::CustomDoubleRecoveryRequest request;
   request.set_stripe_id(stripe_id);
   request.set_optimal_g0_d0_chain(optimal_g0_d0_chain);
+  request.set_transport(proto_repair_transport(transport));
+  request.set_rp_slice_size(rp_slice_size);
   for (size_t i = 0; i < failed_block_ids.size(); ++i) {
     auto *task = request.add_tasks();
     for (int block_id : failed_block_ids[i])
@@ -968,6 +1023,10 @@ bool Client::multi_recovery_with_sources(
   grpc::Status status =
       m_coordinator_ptr->customDoubleRecovery(&context, request, &reply);
   recovery_time = reply.custom_recovery_time();
+  if (effective_transport != nullptr)
+    *effective_transport = reply.effective_transport();
+  if (effective_rp_slice_size != nullptr)
+    *effective_rp_slice_size = reply.effective_rp_slice_size();
   if (!status.ok()) {
     std::cout << "[Client] custom multi recovery failed: "
               << status.error_message() << std::endl;
@@ -990,10 +1049,14 @@ bool Client::multi_recovery_with_sources(
 bool Client::double_recovery_with_sources(
     int stripe_id, const std::vector<std::vector<int>> &failed_block_ids,
     const std::vector<std::vector<int>> &source_block_ids,
-    double &recovery_time, bool optimal_g0_d0_chain) {
+    double &recovery_time, bool optimal_g0_d0_chain,
+    const std::string &transport, std::string *effective_transport,
+    uint32_t rp_slice_size, uint32_t *effective_rp_slice_size) {
   return multi_recovery_with_sources(stripe_id, failed_block_ids,
                                      source_block_ids, recovery_time,
-                                     optimal_g0_d0_chain);
+                                     optimal_g0_d0_chain, nullptr, nullptr,
+                                     transport, effective_transport,
+                                     rp_slice_size, effective_rp_slice_size);
 }
 
 bool Client::recovery_breakdown(int stripe_id, int failed_block_id,
@@ -1031,13 +1094,25 @@ bool Client::recovery_breakdown(int stripe_id, int failed_block_id,
 }
 
 bool Client::repair_boost_node(int node_id, int &block_num,
-                               double &recovery_time,
-                               std::string *error) {
+                               double &recovery_time, std::string *error,
+                               const std::string &transport,
+                               std::string *effective_transport, uint32_t rp_slice_size,
+                               uint32_t *effective_rp_slice_size) {
   block_num = 0;
+  if (rp_slice_size > kRpMaxSliceSize) {
+    if (error != nullptr)
+      *error = "RP slice size exceeds " + std::to_string(kRpMaxSliceSize) +
+               " bytes";
+    std::cerr << "[Client] RP slice size exceeds " << kRpMaxSliceSize
+              << " bytes" << std::endl;
+    return false;
+  }
   recovery_time = 0.0;
   grpc::ClientContext context;
   coordinator_proto::NodeIdFromClient request;
   request.set_node_id(node_id);
+  request.set_transport(proto_repair_transport(transport));
+  request.set_rp_slice_size(rp_slice_size);
 
   coordinator_proto::RepBlockNum reply;
   grpc::Status status =
@@ -1054,6 +1129,10 @@ bool Client::repair_boost_node(int node_id, int &block_num,
   }
   block_num = reply.block_num();
   recovery_time = reply.custom_recovery_time();
+  if (effective_transport != nullptr)
+    *effective_transport = reply.effective_transport();
+  if (effective_rp_slice_size != nullptr)
+    *effective_rp_slice_size = reply.effective_rp_slice_size();
   return true;
 }
 

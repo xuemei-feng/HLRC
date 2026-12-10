@@ -1,5 +1,7 @@
 #include "config.h"
 #include "tinyxml2.h"
+#include "repair_transport_strategy.h"
+#include "rp_transport.h"
 
 #include <limits>
 #include <set>
@@ -53,6 +55,14 @@ void Config::validateConfig() const {
     throw std::runtime_error("Invalid RepairConcurrency: actual=" +
                              std::to_string(RepairConcurrency) +
                              ", required=positive integer");
+  if (!RepairTransport.empty())
+    (void)parse_repair_transport(RepairTransport, "XML RepairTransport");
+  if (RepairPipelineSliceSize == 0 ||
+      RepairPipelineSliceSize > kRpMaxSliceSize)
+    throw std::runtime_error(
+        "Invalid RepairPipelineSliceSize: actual=" +
+        std::to_string(RepairPipelineSliceSize) + ", required=1.." +
+        std::to_string(kRpMaxSliceSize));
   if (RepairStripeCount <= 0)
     throw std::runtime_error("Invalid RepairStripeCount: actual=" +
                              std::to_string(RepairStripeCount) +
@@ -181,6 +191,28 @@ void Config::loadConfig(const std::string &configPath) {
           ", required=positive integer");
     RepairStripeCount = value;
   }
+  RepairPipelineSliceSize = 32768;
+  if (const auto *element =
+          root->FirstChildElement("RepairPipelineSliceSize")) {
+    unsigned value = 0;
+    const char *text = element->GetText();
+    if (text == nullptr ||
+        element->QueryUnsignedText(&value) != tinyxml2::XML_SUCCESS ||
+        value == 0 || value > kRpMaxSliceSize)
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairPipelineSliceSize': actual=" +
+          std::string(text == nullptr ? "<empty>" : text) +
+          ", required=1.." + std::to_string(kRpMaxSliceSize));
+    RepairPipelineSliceSize = value;
+  }
+  RepairTransport.clear();
+  if (const auto *element = root->FirstChildElement("RepairTransport")) {
+    const char *text = element->GetText();
+    if (text == nullptr || std::string(text).empty())
+      throw std::runtime_error("Invalid configuration field 'RepairTransport': actual=<empty>");
+    RepairTransport = text;
+    (void)parse_repair_transport(RepairTransport, "XML RepairTransport");
+  }
   CoordinatorIP = requiredElement(root, "CoordinatorIP", configPath)->GetText();
   const tinyxml2::XMLElement *client = root->FirstChildElement("ClientIP");
   ClientIP = client && client->GetText() ? client->GetText() : "127.0.0.1";
@@ -203,6 +235,11 @@ void Config::printConfigs() const {
   std::cout << "  NodeNum: " << NodeNum << " nodes" << std::endl;
   std::cout << "  RepairConcurrency: " << RepairConcurrency << std::endl;
   std::cout << "  RepairStripeCount: " << RepairStripeCount << std::endl;
+  std::cout << "  RepairPipelineSliceSize: " << RepairPipelineSliceSize
+            << " bytes" << std::endl;
+  std::cout << "  RepairTransport: "
+            << (RepairTransport.empty() ? "<entry default>" : RepairTransport)
+            << std::endl;
   std::cout << "  CoordinatorIP: " << CoordinatorIP << std::endl;
   std::cout << "  ClientIP: " << ClientIP << std::endl;
   std::cout << "  CoordinatorPort: " << CoordinatorPort << std::endl;
