@@ -14,6 +14,8 @@ constexpr uint32_t kPprFrameMagic = 0x50505231U;
 constexpr uint16_t kPprFrameVersion = 2;
 constexpr size_t kPprFrameHeaderSize = 64;
 constexpr uint32_t kPprMaxPayloadSize = 64U * 1024U * 1024U;
+constexpr uint16_t kPprFlagChecksum = 1U << 0;
+constexpr uint16_t kPprKnownFlags = kPprFlagChecksum;
 
 enum class PprFrameType : uint16_t { Partial = 1 };
 
@@ -43,6 +45,7 @@ struct PprPartialMetadata {
   int32_t sender_node_id = -1;
   PprPartialKind kind = PprPartialKind::SingleBlock;
   uint64_t logical_block_size = 0;
+  uint16_t flags = kPprFlagChecksum;
 };
 
 struct PprPartial {

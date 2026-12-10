@@ -240,7 +240,9 @@ namespace ECProject
           partial.payload.resize(payload_length);
           if (payload_length)
             read_all(*socket, partial.payload.data(), partial.payload.size());
-          ok = PprPayloadChecksum(partial.payload.data(), partial.payload.size()) == checksum;
+          if ((partial.metadata.flags & kPprFlagChecksum) != 0)
+            ok = PprPayloadChecksum(partial.payload.data(),
+                                    partial.payload.size()) == checksum;
         }
         if (ok)
         {
@@ -386,8 +388,15 @@ namespace ECProject
         kPeerMagic, kPeerVersion,
         static_cast<uint16_t>(PeerOperation::PprPartial),
         static_cast<uint32_t>(dispatch_key.size()), 0, -1};
-    const uint32_t checksum =
-        PprPayloadChecksum(payload.data(), payload.size());
+    const bool checksum_enabled =
+        m_sys_config == nullptr || m_sys_config->RepairPprChecksum;
+    if (checksum_enabled)
+      normalized.flags |= kPprFlagChecksum;
+    else
+      normalized.flags &= static_cast<uint16_t>(~kPprFlagChecksum);
+    const uint32_t checksum = checksum_enabled
+        ? PprPayloadChecksum(payload.data(), payload.size())
+        : 0;
     const auto encoded = EncodePprPartialHeader(
         normalized, static_cast<uint32_t>(payload.size()), checksum);
     auto send = [&] {

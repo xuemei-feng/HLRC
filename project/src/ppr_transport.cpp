@@ -85,7 +85,7 @@ std::array<uint8_t, kPprFrameHeaderSize> EncodePprPartialHeader(
   Put32(out.data() + 36, metadata.partial_id);
   Put32(out.data() + 40, static_cast<uint32_t>(metadata.sender_node_id));
   Put16(out.data() + 44, static_cast<uint16_t>(metadata.kind));
-  Put16(out.data() + 46, 0);
+  Put16(out.data() + 46, metadata.flags);
   Put64(out.data() + 48, metadata.logical_block_size);
   Put32(out.data() + 56, payload_length);
   Put32(out.data() + 60, checksum);
@@ -119,6 +119,11 @@ bool DecodePprPartialHeader(const uint8_t *data, size_t size,
   metadata.partial_id = Get32(data + 36);
   metadata.sender_node_id = static_cast<int32_t>(Get32(data + 40));
   metadata.kind = static_cast<PprPartialKind>(Get16(data + 44));
+  metadata.flags = Get16(data + 46);
+  if ((metadata.flags & ~kPprKnownFlags) != 0) {
+    SetError(error, "unsupported PPR flags");
+    return false;
+  }
   metadata.logical_block_size = Get64(data + 48);
   payload_length = Get32(data + 56);
   checksum = Get32(data + 60);

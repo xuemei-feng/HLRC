@@ -3,6 +3,8 @@
 #include "repair_transport_strategy.h"
 #include "rp_transport.h"
 
+#include <algorithm>
+#include <cctype>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -205,6 +207,25 @@ void Config::loadConfig(const std::string &configPath) {
           ", required=1.." + std::to_string(kRpMaxSliceSize));
     RepairPipelineSliceSize = value;
   }
+  RepairPprChecksum = true;
+  if (const auto *element = root->FirstChildElement("RepairPprChecksum")) {
+    const char *text = element->GetText();
+    if (text == nullptr)
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairPprChecksum': actual=<empty>, "
+          "required=true|false");
+    std::string value(text);
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    if (value == "true" || value == "1")
+      RepairPprChecksum = true;
+    else if (value == "false" || value == "0")
+      RepairPprChecksum = false;
+    else
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairPprChecksum': actual=" + value +
+          ", required=true|false");
+  }
   RepairTransport.clear();
   if (const auto *element = root->FirstChildElement("RepairTransport")) {
     const char *text = element->GetText();
@@ -237,6 +258,8 @@ void Config::printConfigs() const {
   std::cout << "  RepairStripeCount: " << RepairStripeCount << std::endl;
   std::cout << "  RepairPipelineSliceSize: " << RepairPipelineSliceSize
             << " bytes" << std::endl;
+  std::cout << "  RepairPprChecksum: "
+            << (RepairPprChecksum ? "enabled" : "disabled") << std::endl;
   std::cout << "  RepairTransport: "
             << (RepairTransport.empty() ? "<entry default>" : RepairTransport)
             << std::endl;

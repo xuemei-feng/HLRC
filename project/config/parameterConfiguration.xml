@@ -16,5 +16,6 @@
     <RepairStripeCount>30</RepairStripeCount>
     <RepairPipelineSliceSize>32768</RepairPipelineSliceSize>
     <RepairTransport>ppr</RepairTransport>
+    <RepairPprChecksum>false</RepairPprChecksum>
     <ClientIP>172.16.2.54</ClientIP>
 </Configuration>

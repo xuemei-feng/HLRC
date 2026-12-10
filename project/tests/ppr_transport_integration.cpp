@@ -150,7 +150,8 @@ int main() {
     require(receiver.TakePprPartial({11, 50, 1}, received),
             "clear/reuse payload missing");
 
-    const PprPartialMetadata invalid{12, 60, 1, 0, 1, 10};
+    PprPartialMetadata invalid{12, 60, 1, 0, 1, 10};
+    invalid.logical_block_size = 1;
     auto good = EncodePprPartialHeader(invalid, 1, PprPayloadChecksum(payload.data(), 1));
     auto bad_magic = good; bad_magic[0] ^= 1;
     require(!raw_send(base, bad_magic, {'p'}), "bad magic accepted");
@@ -163,6 +164,18 @@ int main() {
     require(!raw_send(base, bad_length, {}), "oversized length accepted");
     auto bad_checksum = good; bad_checksum[63] ^= 1;
     require(!raw_send(base, bad_checksum, {'p'}), "bad checksum accepted");
+    auto checksum_disabled = invalid;
+    checksum_disabled.flags = 0;
+    auto no_checksum = EncodePprPartialHeader(checksum_disabled, 1, 0);
+    require(raw_send(base, no_checksum, {'q'}),
+            "checksum-disabled frame rejected");
+    require(receiver.TakePprPartial({12, 60, 1}, received) &&
+                received.payload == std::vector<uint8_t>({'q'}),
+            "checksum-disabled payload missing");
+    auto unknown_flags = no_checksum;
+    unknown_flags[47] = 2;
+    require(!raw_send(base, unknown_flags, {'r'}),
+            "unknown checksum flags accepted");
 
     std::filesystem::remove_all(directory);
     std::cout << "ppr_transport_integration passed\n";
