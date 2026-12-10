@@ -7,7 +7,7 @@ ACTION="${1:-}"
 CONFIG="${WISECODE_CONFIG:-$ROOT/project/config/wisecode_cluster.ini}"
 STATE="${WISECODE_STATE:-$ROOT/wisecode-runtime}"
 BUILD="${WISECODE_BUILD:-$ROOT/build-release}"
-PARALLEL="${PARALLEL:-24}"
+PARALLEL="${PARALLEL:-8}"
 GENERATOR="$ROOT/project/config/generate_wisecode_cluster.py"
 FORMATTER="$ROOT/project/config/format_wisecode_result.py"
 ARTIFACT_SOURCE="$ROOT/project/config/wise_code_n100_k96_m4_a16_coefficients.json"
@@ -63,8 +63,9 @@ WRITE_RATE="$(ini wisecode storage_write_bandwidth_kbit)"
 DEADLINE="$(ini wisecode rpc_deadline_ms)"
 RPC_WORKERS="$(ini wisecode rpc_workers)"; RPC_WORKERS="${RPC_WORKERS:-16}"
 COMPUTE_WORKERS="$(ini wisecode compute_workers)"; COMPUTE_WORKERS="${COMPUTE_WORKERS:-16}"
-SSH=(ssh -p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new)
-RSYNC_SSH="ssh -p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new"
+SSH_CONTROL_PATH="/tmp/wisecode-ssh-%C"
+SSH=(ssh -p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=8 -o ConnectionAttempts=3 -o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPersist=120 -o "ControlPath=$SSH_CONTROL_PATH")
+RSYNC_SSH="ssh -p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=8 -o ConnectionAttempts=3 -o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPersist=120 -o ControlPath=$SSH_CONTROL_PATH"
 REMOTE_CONFIG="$REMOTE_ROOT/wisecode/config"
 REMOTE_STORAGE="$REMOTE_ROOT/wisecode/storage"
 REMOTE_RESULTS="$REMOTE_ROOT/wisecode/results"
@@ -85,7 +86,29 @@ PY
 )
 if [ "$TARGET_MODE" = in-place ]; then ALL_DATA_HOSTS=("${STORAGE_IPS[@]}"); else ALL_DATA_HOSTS=("${STORAGE_IPS[@]}" "$CLIENT_IP"); fi
 
-remote() { local host="$1"; shift; "${SSH[@]}" "$SSH_USER@$host" "$@"; }
+remote_once() { local host="$1"; shift; "${SSH[@]}" "$SSH_USER@$host" "$@"; }
+remote() {
+  local host="$1" status attempt; shift
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if remote_once "$host" "$@"; then return 0; else status=$?; fi
+    [ "$status" -eq 255 ] || return "$status"
+    [ "$attempt" -lt 10 ] || break
+    echo "SSH transport failed for $host (attempt $attempt/10); retrying..." >&2
+    sleep "$((attempt < 5 ? attempt : 5))"
+  done
+  return "$status"
+}
+rsync_retry() {
+  local status attempt
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if rsync "$@"; then return 0; else status=$?; fi
+    case "$status" in 12|255) ;; *) return "$status" ;; esac
+    [ "$attempt" -lt 10 ] || break
+    echo "rsync transport failed (attempt $attempt/10); retrying..." >&2
+    sleep "$((attempt < 5 ? attempt : 5))"
+  done
+  return "$status"
+}
 parallel_items() {
   local fn="$1"; shift
   local -a pids=(); local status=0 pid item
@@ -145,12 +168,12 @@ prepare_runtime_libs() {
 deploy_host() {
   local host="$1"
   remote "$host" "mkdir -p '$REMOTE_BIN' '$REMOTE_LIB' '$REMOTE_CONFIG' '$REMOTE_STORAGE' '$REMOTE_RESULTS' '$REMOTE_LOG'"
-  rsync -a -e "$RSYNC_SSH" "$BUILD/wise_code_helper_server" "$SSH_USER@$host:$REMOTE_BIN/"
+  rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_helper_server" "$SSH_USER@$host:$REMOTE_BIN/"
   if [ "$TARGET_MODE" = in-place ] || [ "$host" = "$CLIENT_IP" ]; then
-    rsync -a -e "$RSYNC_SSH" "$BUILD/wise_code_repair_coordinator" "$SSH_USER@$host:$REMOTE_BIN/"
+    rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_repair_coordinator" "$SSH_USER@$host:$REMOTE_BIN/"
   fi
-  rsync -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$host:$REMOTE_LIB/"
-  rsync -a -e "$RSYNC_SSH" \
+  rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$host:$REMOTE_LIB/"
+  rsync_retry -a -e "$RSYNC_SSH" \
     "$STATE/config/wisecode_nodes.csv" "$STATE/config/wisecode_cluster.ini" "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" \
     "$SSH_USER@$host:$REMOTE_CONFIG/"
   remote "$host" "LD_LIBRARY_PATH='$REMOTE_LIB' ldd '$REMOTE_BIN/wise_code_helper_server' | (! grep -q 'not found')"
@@ -166,12 +189,12 @@ distribute_node() {
   local source="$STATE/staging/$(printf 'node_%03d' "$node")"
   [ -d "$source" ] || { echo "Missing staged node directory: $source" >&2; return 1; }
   remote "$host" "mkdir -p '$REMOTE_STORAGE/$(printf 'node_%03d' "$node")'"
-  rsync -a --delete -e "$RSYNC_SSH" "$source/" "$SSH_USER@$host:$REMOTE_STORAGE/$(printf 'node_%03d' "$node")/"
+  rsync_retry -a --delete -e "$RSYNC_SSH" "$source/" "$SSH_USER@$host:$REMOTE_STORAGE/$(printf 'node_%03d' "$node")/"
 }
 
 deploy_placement_host() {
   local host="$1"
-  rsync -a -e "$RSYNC_SSH" "$STATE/config/placement.active.csv" "$SSH_USER@$host:$REMOTE_CONFIG/placement.active.csv"
+  rsync_retry -a -e "$RSYNC_SSH" "$STATE/config/placement.active.csv" "$SSH_USER@$host:$REMOTE_CONFIG/placement.active.csv"
 }
 
 start_node() {
@@ -207,7 +230,7 @@ mesh_from_host() {
 collect_host() {
   local host="$1" destination="$COLLECT_DEST/$host"
   mkdir -p "$destination"
-  rsync -a -e "$RSYNC_SSH" "$SSH_USER@$host:$REMOTE_LOG/" "$destination/" || true
+  rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$host:$REMOTE_LOG/" "$destination/" || true
 }
 
 case "$ACTION" in
@@ -291,14 +314,14 @@ PY
     mkdir -p "$STATE/results"
     if [ "$MODE" = direct ]; then
       remote_output="$REMOTE_RESULTS/${MODE}-lost${FAILED}-${stamp}.csv"
-      remote "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/wise_code_n100_k96_m4_a16_coefficients.json' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
-      rsync -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$remote_output" "$output"
-      rsync -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_CONFIG/placement.active.csv" "$STATE/config/placement.active.csv"
+      remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/wise_code_n100_k96_m4_a16_coefficients.json' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
+      rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$remote_output" "$output"
+      rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_CONFIG/placement.active.csv" "$STATE/config/placement.active.csv"
     else
       "$BUILD/wise_code_repair_coordinator" --artifact "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" --placement "$STATE/config/placement.active.csv" --node-catalog "$STATE/config/wisecode_nodes.csv" --failed-node "$FAILED" --replacement-node "$TARGET_NODE" --target-mode "$TARGET_MODE" --chunk-bytes "$CHUNK_BYTES" --transport-mode pipeline --pipeline-engine stream --pipeline-slice-bytes "$SLICE_BYTES" --pipeline-window "$PIPELINE_WINDOW" --rpc-workers "$RPC_WORKERS" --compute-kernel simd --compute-workers "$COMPUTE_WORKERS" --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms "$DEADLINE" --output "$output"
     fi
     cp "$STATE/config/placement.active.csv" "$STATE/results/placement-${MODE}-lost${FAILED}-${stamp}.csv"
-    rsync -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_STORAGE/$(printf 'node_%03d' "$TARGET_NODE")/" "$STATE/results/replacement-${MODE}-lost${FAILED}-${stamp}/"
+    rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_STORAGE/$(printf 'node_%03d' "$TARGET_NODE")/" "$STATE/results/replacement-${MODE}-lost${FAILED}-${stamp}/"
     echo "Repair completed: $output"
     python3 "$FORMATTER" "$output" "$FAILED" "$TARGET_MODE" "$NETWORK_RATE"
     ;;
