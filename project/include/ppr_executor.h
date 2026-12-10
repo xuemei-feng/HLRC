@@ -109,6 +109,8 @@ bool PprGfMultiplyTwoOutputs(
     const std::vector<uint8_t> &input,
     const std::array<uint8_t, 2> &coefficients,
     std::vector<uint8_t> &output);
+bool PprXorInPlace(std::vector<uint8_t> &destination,
+                   const std::vector<uint8_t> &source);
 bool PprXor(const std::vector<uint8_t> &left,
             const std::vector<uint8_t> &right,
             std::vector<uint8_t> &output);

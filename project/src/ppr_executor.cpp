@@ -1,20 +1,43 @@
 #include "ppr_executor.h"
 
+#include <galois.h>
+
+#include <cstring>
+#include <limits>
+#include <mutex>
 #include <utility>
 
 namespace ECProject {
 namespace {
 
-uint8_t GfMultiplyByte(uint8_t a, uint8_t b) {
-  uint8_t product = 0;
-  while (b != 0) {
-    if ((b & 1U) != 0) product ^= a;
-    const bool high = (a & 0x80U) != 0;
-    a <<= 1;
-    if (high) a ^= 0x1dU;
-    b >>= 1;
+bool Gf8RegionMultiply(const std::vector<uint8_t> &input,
+                       uint8_t coefficient, uint8_t *output) {
+  if (input.empty() || coefficient == 0 || output == nullptr ||
+      input.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
+    return false;
+  static std::once_flag initialized;
+  static bool initialization_succeeded = false;
+  std::call_once(initialized, [] {
+    galois_init_default_field(8);
+    initialization_succeeded = galois_get_field_ptr(8) != nullptr;
+  });
+  if (!initialization_succeeded) return false;
+  const auto source_address = reinterpret_cast<uintptr_t>(input.data());
+  const auto output_address = reinterpret_cast<uintptr_t>(output);
+  if (((source_address ^ output_address) & 0x0fU) == 0) {
+    galois_w08_region_multiply(
+        reinterpret_cast<char *>(const_cast<uint8_t *>(input.data())),
+        coefficient, static_cast<int>(input.size()),
+        reinterpret_cast<char *>(output), 0);
+  } else {
+    std::vector<uint8_t> aligned_result(input.size());
+    galois_w08_region_multiply(
+        reinterpret_cast<char *>(const_cast<uint8_t *>(input.data())),
+        coefficient, static_cast<int>(input.size()),
+        reinterpret_cast<char *>(aligned_result.data()), 0);
+    std::memcpy(output, aligned_result.data(), aligned_result.size());
   }
-  return product;
+  return true;
 }
 
 }  // namespace
@@ -23,8 +46,7 @@ bool PprGfMultiply(const std::vector<uint8_t> &input, uint8_t coefficient,
                    std::vector<uint8_t> &output) {
   if (input.empty() || coefficient == 0) return false;
   std::vector<uint8_t> result(input.size());
-  for (size_t i = 0; i < input.size(); ++i)
-    result[i] = GfMultiplyByte(coefficient, input[i]);
+  if (!Gf8RegionMultiply(input, coefficient, result.data())) return false;
   output = std::move(result);
   return true;
 }
@@ -42,10 +64,20 @@ bool PprGfMultiplyTwoOutputs(
     const uint8_t coefficient = coefficients[output_index];
     if (coefficient == 0) continue;
     const size_t offset = output_index * input.size();
-    for (size_t i = 0; i < input.size(); ++i)
-      result[offset + i] = GfMultiplyByte(coefficient, input[i]);
+    if (!Gf8RegionMultiply(input, coefficient, result.data() + offset))
+      return false;
   }
   output = std::move(result);
+  return true;
+}
+
+bool PprXorInPlace(std::vector<uint8_t> &destination,
+                   const std::vector<uint8_t> &source) {
+  if (destination.empty() || destination.size() != source.size()) return false;
+  galois_region_xor(
+      reinterpret_cast<char *>(const_cast<uint8_t *>(source.data())),
+      reinterpret_cast<char *>(destination.data()),
+      static_cast<int>(destination.size()));
   return true;
 }
 
@@ -53,8 +85,8 @@ bool PprXor(const std::vector<uint8_t> &left,
             const std::vector<uint8_t> &right,
             std::vector<uint8_t> &output) {
   if (left.empty() || left.size() != right.size()) return false;
-  std::vector<uint8_t> result(left.size());
-  for (size_t i = 0; i < left.size(); ++i) result[i] = left[i] ^ right[i];
+  std::vector<uint8_t> result(left);
+  if (!PprXorInPlace(result, right)) return false;
   output = std::move(result);
   return true;
 }

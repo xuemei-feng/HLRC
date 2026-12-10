@@ -47,6 +47,7 @@ namespace ECProject
     ~ProxyImpl()
     {
       stop_all_rp_tasks();
+      close_ppr_peer_connections();
       {
         std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
         m_ppr_shutdown = true;
@@ -71,6 +72,9 @@ namespace ECProject
       }
       io_context.stop();
       if (m_peer_thread.joinable()) m_peer_thread.join();
+      close_incoming_peer_connections();
+      for (auto &thread : m_incoming_peer_threads)
+        if (thread.joinable()) thread.join();
       if (m_peer_pool) m_peer_pool->join();
     };
     grpc::Status checkalive(
@@ -221,7 +225,10 @@ namespace ECProject
     bool init_coordinator();
     bool init_datanodes(std::string datanodeinfo_path);
     void run_peer_gateway();
-    bool handle_peer_connection(asio::ip::tcp::socket socket);
+    bool handle_peer_connection(
+        const std::shared_ptr<asio::ip::tcp::socket> &socket);
+    void close_ppr_peer_connections();
+    void close_incoming_peer_connections();
     std::pair<std::string, int> paired_datanode_endpoint() const;
     bool run_recovery_jobs(const std::vector<std::function<bool()>> &jobs);
     std::once_flag m_recovery_pool_once;
@@ -242,6 +249,17 @@ namespace ECProject
     std::unique_ptr<asio::ip::tcp::acceptor> m_peer_acceptor;
     std::unique_ptr<asio::thread_pool> m_peer_pool;
     std::thread m_peer_thread;
+    std::mutex m_incoming_peer_mutex;
+    std::set<std::shared_ptr<asio::ip::tcp::socket>> m_incoming_peer_connections;
+    std::vector<std::thread> m_incoming_peer_threads;
+    struct PprPeerConnection {
+      asio::io_context context;
+      asio::ip::tcp::socket socket{context};
+      std::mutex mutex;
+    };
+    std::mutex m_ppr_peer_connections_mutex;
+    std::map<std::string, std::shared_ptr<PprPeerConnection>>
+        m_ppr_peer_connections;
     std::mutex m_datanode_io_mutex;
     using PprTaskKey = std::pair<uint64_t, uint64_t>;
     std::mutex m_ppr_inbox_mutex;
@@ -252,11 +270,11 @@ namespace ECProject
     std::mutex m_ppr_working_mutex;
     struct SingleBlockWorkingPartial {
       uint64_t logical_block_size = 0;
-      std::vector<uint8_t> payload;
+      std::shared_ptr<std::vector<uint8_t>> payload;
     };
     struct DoubleBlockWorkingPartial {
       uint64_t logical_block_size = 0;
-      std::vector<uint8_t> payload;
+      std::shared_ptr<std::vector<uint8_t>> payload;
     };
     using PprWorkingPartial =
         std::variant<SingleBlockWorkingPartial, DoubleBlockWorkingPartial>;
