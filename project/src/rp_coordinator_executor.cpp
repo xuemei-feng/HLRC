@@ -1,5 +1,8 @@
 #include "rp_coordinator_executor.h"
+#include <future>
 #include <limits>
+#include <sstream>
+#include <vector>
 #include <set>
 namespace ECProject {
 namespace RepairBoost {
@@ -73,6 +76,8 @@ PprExecutionResult execute_rp_single_block_task(
   t.target_datanode_port = nodes.at(plan.destination_node_id).datanode_port;
   if (!invoke(plan.destination_node_id, t).success)
     return fail("target prepare failed");
+  std::vector<std::pair<int, RpControlCommand>> stage_commands;
+  stage_commands.reserve(plan.stages.size());
   for (auto it = plan.stages.rbegin(); it != plan.stages.rend(); ++it) {
     auto b = blocks.find(it->source_block_id);
     if (b == blocks.end())
@@ -84,13 +89,13 @@ PprExecutionResult execute_rp_single_block_task(
     c.source_key = b->second.key;
     c.coefficient = it->coefficient;
     if (it->stage_index) {
-      auto &u = plan.stages[it->stage_index - 1];
+      const auto &u = plan.stages[it->stage_index - 1];
       c.upstream_node_id = u.node_id;
       c.upstream_ip = nodes.at(u.node_id).ip;
       c.upstream_port = nodes.at(u.node_id).port;
     }
     if (it->stage_index + 1 < plan.stages.size()) {
-      auto &d = plan.stages[it->stage_index + 1];
+      const auto &d = plan.stages[it->stage_index + 1];
       c.downstream_node_id = d.node_id;
       c.downstream_ip = nodes.at(d.node_id).ip;
       c.downstream_port = nodes.at(d.node_id).port;
@@ -99,10 +104,29 @@ PprExecutionResult execute_rp_single_block_task(
       c.downstream_ip = nodes.at(plan.destination_node_id).ip;
       c.downstream_port = nodes.at(plan.destination_node_id).port;
     }
-    auto r = invoke(it->node_id, c);
-    if (!r.success)
-      return fail("stage prepare failed: " + r.error);
+    stage_commands.emplace_back(it->node_id, std::move(c));
   }
+
+  std::vector<std::future<RpControlResult>> prepares;
+  prepares.reserve(stage_commands.size());
+  for (const auto &entry : stage_commands)
+    prepares.push_back(std::async(std::launch::async, [&, entry] {
+      return invoke(entry.first, entry.second);
+    }));
+  std::ostringstream prepare_errors;
+  bool prepare_failed = false;
+  for (size_t i = 0; i < prepares.size(); ++i) {
+    const auto result = prepares[i].get();
+    if (!result.success) {
+      if (prepare_failed) prepare_errors << "; ";
+      prepare_failed = true;
+      prepare_errors << "node " << stage_commands[i].first << " stage "
+                     << stage_commands[i].second.stage_index << ": "
+                     << result.error;
+    }
+  }
+  if (prepare_failed)
+    return fail("stage prepare failed: " + prepare_errors.str());
   auto s = base(RpControlOperation::Start);
   s.stage_index = 0;
   s.node_id = plan.stages.front().node_id;
