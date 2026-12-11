@@ -281,7 +281,8 @@ namespace ECProject
         {
           payload.resize(payload_length);
           if (payload_length) read_all(*socket, payload.data(), payload.size());
-          ok = RpPayloadChecksum(payload.data(), payload.size()) == checksum;
+          if ((metadata.flags & kRpFlagChecksum) != 0)
+            ok = RpPayloadChecksum(payload.data(), payload.size()) == checksum;
         }
         if (ok) ok = enqueue_rp_frame(metadata, std::move(payload));
         uint8_t status = ok ? 1 : 0;
@@ -457,11 +458,20 @@ bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
                             const std::vector<uint8_t> &payload) {
   if (payload.size() > kRpMaxSliceSize)
     return false;
-  const uint32_t checksum =
-      payload.empty() ? 0 : RpPayloadChecksum(payload.data(), payload.size());
+  RpFrameMetadata normalized = metadata;
+  const bool checksum_enabled =
+      m_sys_config == nullptr || m_sys_config->RepairRpChecksum;
+  if (checksum_enabled)
+    normalized.flags |= kRpFlagChecksum;
+  else
+    normalized.flags &= static_cast<uint16_t>(~kRpFlagChecksum);
+  const uint32_t checksum = checksum_enabled && !payload.empty()
+      ? RpPayloadChecksum(payload.data(), payload.size())
+      : 0;
   std::string error;
-  if (!ValidateRpFrameShape(metadata, static_cast<uint32_t>(payload.size()),
-                            checksum, &error))
+  if (!ValidateRpFrameShape(normalized,
+                            static_cast<uint32_t>(payload.size()), checksum,
+                            &error))
     return false;
   try {
     asio::io_context context;
@@ -478,7 +488,7 @@ bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
                              0,
                              -1};
     auto encoded = EncodeRpFrameHeader(
-        metadata, static_cast<uint32_t>(payload.size()), checksum);
+        normalized, static_cast<uint32_t>(payload.size()), checksum);
     write_all(socket, &dispatch, sizeof(dispatch));
     write_all(socket, key.data(), key.size());
     write_all(socket, encoded.data(), encoded.size());

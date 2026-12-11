@@ -100,7 +100,7 @@ EncodeRpFrameHeader(const RpFrameMetadata &m, uint32_t length,
   std::array<uint8_t, kRpFrameHeaderSize> o{};
   Put32(o.data(), kRpFrameMagic);
   Put16(o.data() + 4, kRpFrameVersion);
-  Put16(o.data() + 6, static_cast<uint16_t>(m.type));
+  Put16(o.data() + 6, static_cast<uint16_t>(m.type) | (m.flags << 8));
   Put64(o.data() + 8, m.session_id);
   Put64(o.data() + 16, m.task_id);
   Put64(o.data() + 24, m.attempt_id);
@@ -135,9 +135,15 @@ bool DecodeRpFrameHeader(const uint8_t *data, size_t size, RpFrameMetadata &m,
     Error(error, "unsupported RP version");
     return false;
   }
-  const uint16_t type = Get16(data + 6);
+  const uint16_t type_and_flags = Get16(data + 6);
+  const uint16_t type = type_and_flags & 0x00ffU;
+  m.flags = type_and_flags >> 8;
   if (type != 1 && type != 2) {
     Error(error, "unsupported RP frame type");
+    return false;
+  }
+  if ((m.flags & ~kRpKnownFlags) != 0) {
+    Error(error, "unsupported RP flags");
     return false;
   }
   m.type = static_cast<RpFrameType>(type);

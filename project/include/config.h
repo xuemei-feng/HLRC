@@ -32,6 +32,7 @@ public:
   int RepairStripeCount = 30;
   uint32_t RepairPipelineSliceSize = 32768;
   bool RepairPprChecksum = true;
+  bool RepairRpChecksum = true;
   std::string RepairTransport;
   std::string CoordinatorIP;
   std::string ClientIP;

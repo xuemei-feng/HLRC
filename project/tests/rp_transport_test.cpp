@@ -57,11 +57,18 @@ void bad() {
   h[0] ^= 1;
   check(!DecodeRpFrameHeader(h.data(), 80, m, l, s), "magic");
   h = EncodeRpFrameHeader(data(), 1, 1);
-  h[5] = 2;
+  h[5] = 3;
   check(!DecodeRpFrameHeader(h.data(), 80, m, l, s), "version");
   h = EncodeRpFrameHeader(data(), 1, 1);
   h[7] = 9;
   check(!DecodeRpFrameHeader(h.data(), 80, m, l, s), "type");
+  auto no_checksum = data();
+  no_checksum.flags = 0;
+  h = EncodeRpFrameHeader(no_checksum, 1, 0);
+  check(DecodeRpFrameHeader(h.data(), 80, m, l, s) && m.flags == 0,
+        "checksum disabled");
+  h[6] |= 2;
+  check(!DecodeRpFrameHeader(h.data(), 80, m, l, s), "unknown flags");
   auto reject = [&](RpFrameMetadata x, uint32_t n, uint32_t c,
                     const char *msg) {
     check(!ValidateRpFrameShape(x, n, c), msg);

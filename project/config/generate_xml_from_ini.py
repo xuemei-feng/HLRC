@@ -92,7 +92,7 @@ def write_node_xml(nodes) -> None:
 
 
 def update_parameters(node_num: int, coordinator_ip: str, client_ip: str,
-                      ppr_checksum: bool) -> None:
+                      ppr_checksum: bool, rp_checksum: bool) -> None:
     tree = ET.parse(PARAM_XML_PATH)
     root = tree.getroot()
     node_elem = root.find("NodeNum")
@@ -111,6 +111,10 @@ def update_parameters(node_num: int, coordinator_ip: str, client_ip: str,
     if checksum_elem is None:
         checksum_elem = ET.SubElement(root, "RepairPprChecksum")
     checksum_elem.text = "true" if ppr_checksum else "false"
+    rp_checksum_elem = root.find("RepairRpChecksum")
+    if rp_checksum_elem is None:
+        rp_checksum_elem = ET.SubElement(root, "RepairRpChecksum")
+    rp_checksum_elem.text = "true" if rp_checksum else "false"
     ET.indent(root, space="    ")
     tree.write(PARAM_XML_PATH, encoding="utf-8", xml_declaration=True)
 
@@ -124,8 +128,9 @@ def main() -> None:
 
     write_node_xml(layout.nodes)
     ppr_checksum = cfg.getboolean("repair", "ppr_checksum", fallback=True)
+    rp_checksum = cfg.getboolean("repair", "rp_checksum", fallback=True)
     update_parameters(len(layout.nodes), layout.coordinator_ip, layout.client_ip,
-                      ppr_checksum)
+                      ppr_checksum, rp_checksum)
     repo = repo_root_from_ini(INI_PATH)
     hosts = list(dict.fromkeys([layout.client_ip, layout.coordinator_ip] + [n.proxy.split(":", 1)[0] for n in layout.nodes]))
     write_lines(repo / "hosts", hosts, "localhost topology hosts")

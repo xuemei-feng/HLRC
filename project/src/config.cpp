@@ -226,6 +226,25 @@ void Config::loadConfig(const std::string &configPath) {
           "Invalid configuration field 'RepairPprChecksum': actual=" + value +
           ", required=true|false");
   }
+  RepairRpChecksum = true;
+  if (const auto *element = root->FirstChildElement("RepairRpChecksum")) {
+    const char *text = element->GetText();
+    if (text == nullptr)
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairRpChecksum': actual=<empty>, "
+          "required=true|false");
+    std::string value(text);
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    if (value == "true" || value == "1")
+      RepairRpChecksum = true;
+    else if (value == "false" || value == "0")
+      RepairRpChecksum = false;
+    else
+      throw std::runtime_error(
+          "Invalid configuration field 'RepairRpChecksum': actual=" + value +
+          ", required=true|false");
+  }
   RepairTransport.clear();
   if (const auto *element = root->FirstChildElement("RepairTransport")) {
     const char *text = element->GetText();
@@ -260,6 +279,8 @@ void Config::printConfigs() const {
             << " bytes" << std::endl;
   std::cout << "  RepairPprChecksum: "
             << (RepairPprChecksum ? "enabled" : "disabled") << std::endl;
+  std::cout << "  RepairRpChecksum: "
+            << (RepairRpChecksum ? "enabled" : "disabled") << std::endl;
   std::cout << "  RepairTransport: "
             << (RepairTransport.empty() ? "<entry default>" : RepairTransport)
             << std::endl;
