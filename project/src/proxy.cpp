@@ -361,11 +361,11 @@ namespace ECProject
 
     const std::string endpoint =
         proxy_ip + ":" + std::to_string(proxy_port + PROXY_PEER_PORT_SHIFT);
-    std::shared_ptr<PprPeerConnection> connection;
+    std::shared_ptr<PeerConnection> connection;
     {
-      std::lock_guard<std::mutex> lock(m_ppr_peer_connections_mutex);
-      auto &entry = m_ppr_peer_connections[endpoint];
-      if (!entry) entry = std::make_shared<PprPeerConnection>();
+      std::lock_guard<std::mutex> lock(m_peer_connections_mutex);
+      auto &entry = m_peer_connections[endpoint];
+      if (!entry) entry = std::make_shared<PeerConnection>();
       connection = entry;
     }
 
@@ -427,12 +427,12 @@ namespace ECProject
     return false;
   }
 
-  void ProxyImpl::close_ppr_peer_connections()
+  void ProxyImpl::close_peer_connections()
   {
-    std::map<std::string, std::shared_ptr<PprPeerConnection>> connections;
+    std::map<std::string, std::shared_ptr<PeerConnection>> connections;
     {
-      std::lock_guard<std::mutex> lock(m_ppr_peer_connections_mutex);
-      connections.swap(m_ppr_peer_connections);
+      std::lock_guard<std::mutex> lock(m_peer_connections_mutex);
+      connections.swap(m_peer_connections);
     }
     for (auto &entry : connections) {
       std::lock_guard<std::mutex> lock(entry.second->mutex);
@@ -473,34 +473,65 @@ bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
                             static_cast<uint32_t>(payload.size()), checksum,
                             &error))
     return false;
-  try {
-    asio::io_context context;
-    asio::ip::tcp::socket socket(context);
-    asio::ip::tcp::resolver resolver(context);
-    asio::connect(
-        socket,
-        resolver.resolve(ip, std::to_string(port + PROXY_PEER_PORT_SHIFT)));
-    const std::string key = "rp-frame";
-    PeerFrameHeader dispatch{kPeerMagic,
-                             kPeerVersion,
-                             static_cast<uint16_t>(PeerOperation::RpFrame),
-                             static_cast<uint32_t>(key.size()),
-                             0,
-                             -1};
-    auto encoded = EncodeRpFrameHeader(
-        normalized, static_cast<uint32_t>(payload.size()), checksum);
-    write_all(socket, &dispatch, sizeof(dispatch));
-    write_all(socket, key.data(), key.size());
-    write_all(socket, encoded.data(), encoded.size());
-    if (!payload.empty())
-      write_all(socket, payload.data(), payload.size());
-    uint8_t status = 0;
-    read_all(socket, &status, sizeof(status));
-    return status == 1;
-  } catch (const std::exception &e) {
-    std::cerr << "RP frame send failed: " << e.what() << std::endl;
-    return false;
+
+  const std::string endpoint =
+      ip + ":" + std::to_string(port + PROXY_PEER_PORT_SHIFT);
+  std::shared_ptr<PeerConnection> connection;
+  {
+    std::lock_guard<std::mutex> lock(m_peer_connections_mutex);
+    auto &entry = m_peer_connections[endpoint];
+    if (!entry) entry = std::make_shared<PeerConnection>();
+    connection = entry;
   }
+
+  std::lock_guard<std::mutex> connection_lock(connection->mutex);
+  auto close_socket = [&] {
+    asio::error_code ignored;
+    connection->socket.shutdown(asio::ip::tcp::socket::shutdown_both,
+                                ignored);
+    connection->socket.close(ignored);
+  };
+  auto connect = [&] {
+    close_socket();
+    asio::ip::tcp::resolver resolver(connection->context);
+    asio::connect(connection->socket, resolver.resolve(
+        ip, std::to_string(port + PROXY_PEER_PORT_SHIFT)));
+    connection->socket.set_option(asio::ip::tcp::no_delay(true));
+  };
+
+  const std::string key = "rp-frame";
+  const PeerFrameHeader dispatch{
+      kPeerMagic, kPeerVersion,
+      static_cast<uint16_t>(PeerOperation::RpFrame),
+      static_cast<uint32_t>(key.size()), 0, -1};
+  const auto encoded = EncodeRpFrameHeader(
+      normalized, static_cast<uint32_t>(payload.size()), checksum);
+  auto send = [&] {
+    write_all(connection->socket, &dispatch, sizeof(dispatch));
+    write_all(connection->socket, key.data(), key.size());
+    write_all(connection->socket, encoded.data(), encoded.size());
+    if (!payload.empty())
+      write_all(connection->socket, payload.data(), payload.size());
+    uint8_t status = 0;
+    read_all(connection->socket, &status, sizeof(status));
+    return status == 1;
+  };
+
+  for (int attempt = 0; attempt < 2; ++attempt) {
+    try {
+      if (!connection->socket.is_open()) connect();
+      if (send()) return true;
+      close_socket();
+      return false;
+    } catch (const std::exception &e) {
+      close_socket();
+      if (attempt != 0) {
+        std::cerr << "RP frame send failed: " << e.what() << std::endl;
+        return false;
+      }
+    }
+  }
+  return false;
 }
 
 bool ProxyImpl::enqueue_rp_frame(const RpFrameMetadata &m,

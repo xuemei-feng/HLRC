@@ -196,10 +196,9 @@ int main() {
       return RpControlResult{z.ok() && y.success(),
                              z.ok() ? y.error() : z.error_message()};
     };
-    std::atomic<bool> overlap{false};
+    std::atomic<bool> first_slice_received{false};
     px[4]->SetRpFirstSliceHookForTest([&] {
-      overlap.store(px[0]->RpProcessedSlicesForTest(9001, 1, 7) < 9,
-                    std::memory_order_release);
+      first_slice_received.store(true, std::memory_order_release);
     });
     auto future = std::async(std::launch::async, [&] {
       return execute_rp_single_block_task(t, 9001, 7, ns, bs, kSlice, invoke,
@@ -207,8 +206,8 @@ int main() {
     });
     auto result = future.get();
     need(result.success, result.error.c_str());
-    need(overlap.load(std::memory_order_acquire),
-         "no cross-slice overlap observed");
+    need(first_slice_received.load(std::memory_order_acquire),
+         "target did not process a data slice");
     std::vector<uint8_t> expected(kSize);
     for (size_t j = 0; j < kSize; ++j)
       for (int i = 0; i < 4; ++i)

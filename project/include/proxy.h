@@ -47,7 +47,7 @@ namespace ECProject
     ~ProxyImpl()
     {
       stop_all_rp_tasks();
-      close_ppr_peer_connections();
+      close_peer_connections();
       {
         std::lock_guard<std::mutex> lock(m_ppr_inbox_mutex);
         m_ppr_shutdown = true;
@@ -227,7 +227,7 @@ namespace ECProject
     void run_peer_gateway();
     bool handle_peer_connection(
         const std::shared_ptr<asio::ip::tcp::socket> &socket);
-    void close_ppr_peer_connections();
+    void close_peer_connections();
     void close_incoming_peer_connections();
     std::pair<std::string, int> paired_datanode_endpoint() const;
     bool run_recovery_jobs(const std::vector<std::function<bool()>> &jobs);
@@ -252,14 +252,14 @@ namespace ECProject
     std::mutex m_incoming_peer_mutex;
     std::set<std::shared_ptr<asio::ip::tcp::socket>> m_incoming_peer_connections;
     std::vector<std::thread> m_incoming_peer_threads;
-    struct PprPeerConnection {
+    struct PeerConnection {
       asio::io_context context;
       asio::ip::tcp::socket socket{context};
       std::mutex mutex;
     };
-    std::mutex m_ppr_peer_connections_mutex;
-    std::map<std::string, std::shared_ptr<PprPeerConnection>>
-        m_ppr_peer_connections;
+    std::mutex m_peer_connections_mutex;
+    std::map<std::string, std::shared_ptr<PeerConnection>>
+        m_peer_connections;
     std::mutex m_datanode_io_mutex;
     using PprTaskKey = std::pair<uint64_t, uint64_t>;
     std::mutex m_ppr_inbox_mutex;
