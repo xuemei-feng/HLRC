@@ -285,8 +285,12 @@ namespace ECProject
             ok = RpPayloadChecksum(payload.data(), payload.size()) == checksum;
         }
         if (ok) ok = enqueue_rp_frame(metadata, std::move(payload));
-        uint8_t status = ok ? 1 : 0;
-        write_all(*socket, &status, sizeof(status));
+        const bool stream_ack =
+            (metadata.flags & kRpFlagStreamAck) != 0;
+        if (!stream_ack || metadata.type == RpFrameType::End) {
+          uint8_t status = ok ? 1 : 0;
+          write_all(*socket, &status, sizeof(status));
+        }
         return ok;
       }
       const auto local = paired_datanode_endpoint();
@@ -459,6 +463,7 @@ bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
   if (payload.size() > kRpMaxSliceSize)
     return false;
   RpFrameMetadata normalized = metadata;
+  normalized.flags |= kRpFlagStreamAck;
   const bool checksum_enabled =
       m_sys_config == nullptr || m_sys_config->RepairRpChecksum;
   if (checksum_enabled)
@@ -506,32 +511,25 @@ bool ProxyImpl::SendRpFrame(const std::string &ip, int port,
       static_cast<uint32_t>(key.size()), 0, -1};
   const auto encoded = EncodeRpFrameHeader(
       normalized, static_cast<uint32_t>(payload.size()), checksum);
-  auto send = [&] {
+  try {
+    if (!connection->socket.is_open()) connect();
     write_all(connection->socket, &dispatch, sizeof(dispatch));
     write_all(connection->socket, key.data(), key.size());
     write_all(connection->socket, encoded.data(), encoded.size());
     if (!payload.empty())
       write_all(connection->socket, payload.data(), payload.size());
+    if (normalized.type == RpFrameType::Data)
+      return true;
     uint8_t status = 0;
     read_all(connection->socket, &status, sizeof(status));
-    return status == 1;
-  };
-
-  for (int attempt = 0; attempt < 2; ++attempt) {
-    try {
-      if (!connection->socket.is_open()) connect();
-      if (send()) return true;
-      close_socket();
-      return false;
-    } catch (const std::exception &e) {
-      close_socket();
-      if (attempt != 0) {
-        std::cerr << "RP frame send failed: " << e.what() << std::endl;
-        return false;
-      }
-    }
+    if (status == 1) return true;
+    close_socket();
+    return false;
+  } catch (const std::exception &e) {
+    close_socket();
+    std::cerr << "RP frame send failed: " << e.what() << std::endl;
+    return false;
   }
-  return false;
 }
 
 bool ProxyImpl::enqueue_rp_frame(const RpFrameMetadata &m,

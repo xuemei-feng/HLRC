@@ -67,7 +67,7 @@ void bad() {
   h = EncodeRpFrameHeader(no_checksum, 1, 0);
   check(DecodeRpFrameHeader(h.data(), 80, m, l, s) && m.flags == 0,
         "checksum disabled");
-  h[6] |= 2;
+  h[6] |= 4;
   check(!DecodeRpFrameHeader(h.data(), 80, m, l, s), "unknown flags");
   auto reject = [&](RpFrameMetadata x, uint32_t n, uint32_t c,
                     const char *msg) {

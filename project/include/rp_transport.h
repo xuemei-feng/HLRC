@@ -12,7 +12,8 @@ constexpr uint32_t kRpFrameMagic = 0x52504631U;
 constexpr uint16_t kRpFrameVersion = 2;
 constexpr size_t kRpFrameHeaderSize = 80;
 constexpr uint16_t kRpFlagChecksum = 1U << 0;
-constexpr uint16_t kRpKnownFlags = kRpFlagChecksum;
+constexpr uint16_t kRpFlagStreamAck = 1U << 1;
+constexpr uint16_t kRpKnownFlags = kRpFlagChecksum | kRpFlagStreamAck;
 constexpr uint32_t kRpMaxSliceSize = 4U * 1024U * 1024U;
 
 enum class RpFrameType : uint16_t { Data = 1, End = 2 };
