@@ -61,7 +61,7 @@ def main():
         emit("Input assembly", seconds(row, "assemble_seconds"))
         emit("GF decode", seconds(row, "compute_seconds"))
         emit("Replacement write", seconds(row, "write_seconds"))
-        emit("Audit verification", seconds(row, "verify_seconds"))
+        emit("Audit verification (excluded)", seconds(row, "verify_seconds"))
         emit("Placement commit", seconds(row, "commit_seconds"))
     else:
         emit("Pipeline engine", row.get("pipeline_engine", "-"))
@@ -88,7 +88,7 @@ def main():
             emit("Pipeline stream", seconds(row, "pipeline_stream_seconds"))
         emit("Pipeline execution", seconds(row, "pipeline_seconds"))
         emit("Pipeline finalization", seconds(row, "finalize_pipeline_seconds"))
-        emit("Audit verification", seconds(row, "verify_seconds"))
+        emit("Audit verification (excluded)", seconds(row, "verify_seconds"))
         emit("Relay cache release", seconds(row, "release_pipeline_seconds"))
         emit("Placement commit", seconds(row, "commit_seconds"))
         emit("Persistent chain streams", integer(row, "pipeline_chain_stream_count"))
@@ -96,7 +96,7 @@ def main():
         emit("Peak relay queue depth", integer(row, "pipeline_peak_queue_depth"))
 
     print("-" * 68)
-    emit("Total repair time", seconds(row, "total_seconds"))
+    emit("Total repair time (audit excluded)", seconds(row, "total_seconds"))
     emit("Compute kernel", row.get("compute_kernel_effective", "-") or "-")
     emit("Compute workers", integer(row, "compute_workers"))
     emit("RPC workers", integer(row, "rpc_workers"))

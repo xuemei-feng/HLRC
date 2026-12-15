@@ -114,7 +114,7 @@ def generate(config_path, output):
 
 def set_failed(source, destination, failed_node, node_count):
     if not 0 <= failed_node < node_count:
-        fail("failed node must be in 0..99")
+        fail(f"failed node must be in 0..{node_count - 1}")
     with source.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
         fields = stream.seek(0) or next(csv.reader(stream))
@@ -123,7 +123,7 @@ def set_failed(source, destination, failed_node, node_count):
         fail("invalid placement base")
     chunks = {int(row["chunk_index"]) for row in rows}
     if chunks != set(range(node_count)):
-        fail("placement must contain chunks 0..99 exactly once")
+        fail(f"placement must contain chunks 0..{node_count - 1} exactly once")
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(destination.name + ".tmp")
     with temporary.open("w", newline="") as stream:

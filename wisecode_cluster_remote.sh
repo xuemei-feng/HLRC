@@ -8,6 +8,7 @@ CONFIG="${WISECODE_CONFIG:-$ROOT/project/config/wisecode_cluster.ini}"
 STATE="${WISECODE_STATE:-$ROOT/wisecode-runtime}"
 BUILD="${WISECODE_BUILD:-$ROOT/build-release}"
 PARALLEL="${PARALLEL:-8}"
+STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-120}"
 GENERATOR="$ROOT/project/config/generate_wisecode_cluster.py"
 FORMATTER="$ROOT/project/config/format_wisecode_result.py"
 
@@ -44,7 +45,7 @@ Usage: ./wisecode_cluster_remote.sh ACTION [arguments]
   stop                         Stop WiseCode helpers only; preserve all data
 
 Environment:
-  WISECODE_CONFIG, WISECODE_STATE, WISECODE_BUILD, PARALLEL
+  WISECODE_CONFIG, WISECODE_STATE, WISECODE_BUILD, PARALLEL, STARTUP_TIMEOUT
 EOF
 }
 
@@ -139,6 +140,7 @@ require_binary() {
   [ -x "$BUILD/$name" ] || { echo "Missing binary: $BUILD/$name" >&2; exit 2; }
 }
 validate_local() {
+  [[ "$STARTUP_TIMEOUT" =~ ^[1-9][0-9]*$ ]] || { echo "STARTUP_TIMEOUT must be a positive integer" >&2; return 1; }
   python3 "$GENERATOR" generate --config "$CONFIG" --output "$STATE/.validate" >/dev/null
   rm -rf "$STATE/.validate"
   [ "$NETWORK_RATE" = 0 ] || echo "WARNING: multi-host application limiter is enabled ($NETWORK_RATE kbit/s); synchronized clocks are required." >&2
@@ -147,10 +149,14 @@ validate_local() {
 }
 ssh_check() { remote "$1" true; }
 port_check() { local host="$1"; timeout 3 bash -c "</dev/tcp/$host/$HELPER_PORT"; }
-wait_port() {
-  local host="$1"
-  for _ in $(seq 1 100); do port_check "$host" 2>/dev/null && return 0; sleep .1; done
-  echo "Timeout waiting for $host:$HELPER_PORT" >&2; return 1
+wait_node() {
+  local spec="$1" node host
+  node="${spec%%:*}"
+  host="${spec#*:}"
+  if remote "$host" "deadline=\$((SECONDS+$STARTUP_TIMEOUT)); while [ \$SECONDS -lt \$deadline ]; do if test -f '/tmp/wisecode-ready-$node' && pgrep -f '^$REMOTE_BIN/wise_code_helper_server( |\$)' >/dev/null && timeout 1 bash -c '</dev/tcp/$host/$HELPER_PORT' 2>/dev/null; then exit 0; fi; sleep 1; done; echo 'Helper startup timeout: node=$node host=$host port=$HELPER_PORT' >&2; tail -n 40 '$REMOTE_LOG/helper-$node.log' >&2 2>/dev/null || true; exit 1"; then
+    return 0
+  fi
+  return 1
 }
 
 make_initial_placement() {
@@ -223,7 +229,7 @@ status_node() {
   host="${spec#*:}"
   process="$(remote "$host" "pgrep -fc '^$REMOTE_BIN/wise_code_helper_server( |$)' || true")"
   ready="$(remote "$host" "test -f '/tmp/wisecode-ready-$node' && echo yes || echo no")"
-  if port_check "$host" 2>/dev/null; then tcp=yes; else tcp=no; fi
+  tcp="$(remote "$host" "timeout 1 bash -c '</dev/tcp/$host/$HELPER_PORT' 2>/dev/null && echo yes || echo no")"
   printf 'node=%s host=%s process=%s ready=%s tcp=%s\n' "$node" "$host" "$process" "$ready" "$tcp"
   [ "$process" = 1 ] && [ "$ready" = yes ] && [ "$tcp" = yes ]
 }
@@ -295,7 +301,7 @@ PY
     parallel_items deploy_placement_host "${ALL_DATA_HOSTS[@]}"
     specs=(); for node in $(seq 0 $((NODE_COUNT-1))); do specs+=("$node:${STORAGE_IPS[$node]}"); done; [ "$TARGET_MODE" = spare ] && specs+=("$REPLACEMENT:$CLIENT_IP")
     parallel_items start_node "${specs[@]}"
-    parallel_items wait_port "${ALL_DATA_HOSTS[@]}"
+    parallel_items wait_node "${specs[@]}"
     parallel_items status_node "${specs[@]}"
     echo "All ${#ALL_DATA_HOSTS[@]} WiseCode helpers are ready."
     ;;

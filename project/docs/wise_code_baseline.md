@@ -215,7 +215,7 @@ python3 project/tools/wise_code_multiprocess_demo.py \
   project/config/wise_code_n100_k96_m4_a16_coefficients.json
 ```
 
-The coordinator preloads the node catalog, coefficient artifact, all repair plans/SIMD tables, and channel objects before online timing. `total_seconds` starts immediately before placement CSV load and ends after atomic commit; `placement_lookup_seconds` contains placement file load, validation, and failed-node query only. `helper_server_processes` and `distinct_server_endpoints` are equal in the Phase 3A one-process-per-endpoint orchestration, but both are inferred from distinct placement/node-catalog endpoints rather than remote PID attestation.
+The coordinator preloads the node catalog, coefficient artifact, all repair plans/SIMD tables, and channel objects before online timing. `total_seconds` starts immediately before placement CSV load and ends after atomic commit, excluding the separately reported `verify_seconds` audit read; `placement_lookup_seconds` contains placement file load, validation, and failed-node query only. `helper_server_processes` and `distinct_server_endpoints` are equal in the Phase 3A one-process-per-endpoint orchestration, but both are inferred from distinct placement/node-catalog endpoints rather than remote PID attestation.
 
 Phase 3A removes object, memory, and file sharing between coordinator and helpers, but it is not a real multi-node benchmark: all processes still share one host, kernel, loopback stack, and page cache. Read/write bandwidth fields are coordinator-side application-payload pacing; audit verification bytes are reported separately and are not mixed into repair payload traffic.
 
