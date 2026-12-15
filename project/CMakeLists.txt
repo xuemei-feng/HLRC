@@ -1,6 +1,22 @@
 cmake_minimum_required(VERSION 3.22)
 project(project)
 
+option(WISE_CODE_FAIR_106 "Build WiseCode with the FAIR (106,96,10,100,2,20) profile" OFF)
+if(WISE_CODE_FAIR_106)
+    set(WISE_CODE_COMPILE_DEFINITIONS
+        WISE_CODE_FAIR_106=1 WISE_CODE_N=106 WISE_CODE_K=96 WISE_CODE_M=10
+        WISE_CODE_ALPHA=100 WISE_CODE_B=2 WISE_CODE_N_MSR=20)
+    set(WISE_CODE_ARTIFACT_FILE
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n106_k96_m10_a100_coefficients.json")
+else()
+    set(WISE_CODE_COMPILE_DEFINITIONS
+        WISE_CODE_N=100 WISE_CODE_K=96 WISE_CODE_M=4
+        WISE_CODE_ALPHA=16 WISE_CODE_B=2 WISE_CODE_N_MSR=8)
+    set(WISE_CODE_ARTIFACT_FILE
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+endif()
+add_compile_definitions(${WISE_CODE_COMPILE_DEFINITIONS})
+
 enable_testing()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -1732,7 +1748,7 @@ add_executable(wise_code_coefficient_verifier_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_coefficient_verifier_test.cpp)
 target_link_libraries(wise_code_coefficient_verifier_test PRIVATE wise_code_coefficient_verifier)
 target_compile_definitions(wise_code_coefficient_verifier_test PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 target_compile_options(wise_code_coefficient_verifier_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_coefficient_verifier_test COMMAND wise_code_coefficient_verifier_test)
 set_tests_properties(wise_code_coefficient_verifier_test PROPERTIES TIMEOUT 30)
@@ -1759,7 +1775,7 @@ add_executable(wise_code_reference_codec_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_reference_codec_test.cpp)
 target_link_libraries(wise_code_reference_codec_test PRIVATE wise_code_reference_codec)
 target_compile_definitions(wise_code_reference_codec_test PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 target_compile_options(wise_code_reference_codec_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_reference_codec_test COMMAND wise_code_reference_codec_test)
 set_tests_properties(wise_code_reference_codec_test PROPERTIES TIMEOUT 60)
@@ -1775,7 +1791,7 @@ add_executable(wise_code_step6_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_step6_test.cpp)
 target_link_libraries(wise_code_step6_test PRIVATE wise_code_step6)
 target_compile_definitions(wise_code_step6_test PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 target_compile_options(wise_code_step6_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_step6_test COMMAND wise_code_step6_test)
 set_tests_properties(wise_code_step6_test PROPERTIES TIMEOUT 120)
@@ -1785,7 +1801,7 @@ add_executable(wise_code_step7_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_step7_test.cpp)
 target_link_libraries(wise_code_step7_test PRIVATE wise_code_step6)
 target_compile_definitions(wise_code_step7_test PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 target_compile_options(wise_code_step7_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_step7_test COMMAND wise_code_step7_test)
 set_tests_properties(wise_code_step7_test PROPERTIES TIMEOUT 300)
@@ -1795,13 +1811,13 @@ add_executable(wise_code_single_repair_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_single_repair_benchmark.cpp)
 target_link_libraries(wise_code_single_repair_benchmark PRIVATE wise_code_step6)
 target_compile_definitions(wise_code_single_repair_benchmark PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
 add_test(NAME wise_code_single_repair_benchmark_smoke_test
     COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_single_repair_benchmark_smoke_test.py
             $<TARGET_FILE:wise_code_single_repair_benchmark>
-            ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+            ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_single_repair_benchmark_smoke_test PROPERTIES TIMEOUT 60)
 
 # WiseCode performance baseline phase 2A: local file-backed single-chunk repair.
@@ -1809,19 +1825,19 @@ add_executable(wise_code_file_repair_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_file_repair_benchmark.cpp)
 target_link_libraries(wise_code_file_repair_benchmark PRIVATE wise_code_step6)
 target_compile_definitions(wise_code_file_repair_benchmark PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
 add_test(NAME wise_code_file_repair_benchmark_smoke_test
     COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_file_repair_benchmark_smoke_test.py
             $<TARGET_FILE:wise_code_file_repair_benchmark>
-            ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+            ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_file_repair_benchmark_smoke_test PROPERTIES TIMEOUT 120)
 
 add_library(wise_code_rpc_repair STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/rpc_repair.cpp)
 target_include_directories(wise_code_rpc_repair PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(wise_code_rpc_repair PUBLIC wise_code_repair_proto Threads::Threads)
+target_link_libraries(wise_code_rpc_repair PUBLIC wise_code_repair_proto wise_code_structure Threads::Threads)
 
 # WiseCode performance baseline phase 2B: embedded loopback gRPC repair.
 add_executable(wise_code_rpc_repair_benchmark
@@ -1829,13 +1845,13 @@ add_executable(wise_code_rpc_repair_benchmark
 target_link_libraries(wise_code_rpc_repair_benchmark PRIVATE
     wise_code_step6 wise_code_repair_proto wise_code_rpc_repair Threads::Threads)
 target_compile_definitions(wise_code_rpc_repair_benchmark PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
 add_test(NAME wise_code_rpc_repair_benchmark_smoke_test
     COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_rpc_repair_benchmark_smoke_test.py
             $<TARGET_FILE:wise_code_rpc_repair_benchmark>
-            ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+            ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_rpc_repair_benchmark_smoke_test PROPERTIES TIMEOUT 120)
 
 # WiseCode phase 2C: placement-driven logical-node repair.
@@ -1843,11 +1859,11 @@ add_executable(wise_code_node_repair_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_node_repair_benchmark.cpp)
 target_link_libraries(wise_code_node_repair_benchmark PRIVATE wise_code_step6 wise_code_rpc_repair)
 target_compile_definitions(wise_code_node_repair_benchmark PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 add_test(NAME wise_code_node_repair_benchmark_smoke_test COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_node_repair_benchmark_smoke_test.py
     $<TARGET_FILE:wise_code_node_repair_benchmark>
-    ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+    ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_node_repair_benchmark_smoke_test PROPERTIES TIMEOUT 120)
 add_executable(wise_code_rpc_repair_failure_test
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_rpc_repair_failure_test.cpp)
@@ -1859,6 +1875,7 @@ set_tests_properties(wise_code_rpc_repair_failure_test PROPERTIES TIMEOUT 30)
 add_library(wise_code_distributed_repair STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/distributed_repair.cpp)
 target_include_directories(wise_code_distributed_repair PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(wise_code_distributed_repair PUBLIC wise_code_structure)
 
 add_executable(wise_code_helper_server
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_helper_server.cpp)
@@ -1870,28 +1887,28 @@ add_executable(wise_code_multiprocess_dataset
 target_link_libraries(wise_code_multiprocess_dataset PRIVATE
     wise_code_distributed_repair wise_code_rpc_repair wise_code_step6 wise_code_reference_codec)
 target_compile_definitions(wise_code_multiprocess_dataset PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
 add_executable(wise_code_repair_coordinator
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_repair_coordinator.cpp)
 target_link_libraries(wise_code_repair_coordinator PRIVATE
     wise_code_distributed_repair wise_code_rpc_repair wise_code_step6 wise_code_repair_proto Threads::Threads)
 target_compile_definitions(wise_code_repair_coordinator PRIVATE
-    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
 add_test(NAME wise_code_multiprocess_repair_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_multiprocess_repair_test.py
         $<TARGET_FILE:wise_code_multiprocess_dataset>
         $<TARGET_FILE:wise_code_helper_server>
         $<TARGET_FILE:wise_code_repair_coordinator>
-        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+        ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_multiprocess_repair_test PROPERTIES TIMEOUT 120)
 add_test(NAME wise_code_one_proxy_per_node_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_one_proxy_per_node_test.py
         $<TARGET_FILE:wise_code_multiprocess_dataset>
         $<TARGET_FILE:wise_code_helper_server>
         $<TARGET_FILE:wise_code_repair_coordinator>
-        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json
+        ${WISE_CODE_ARTIFACT_FILE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_multiprocess_demo.py)
 set_tests_properties(wise_code_one_proxy_per_node_test PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE)
 
@@ -1900,5 +1917,22 @@ add_test(NAME wise_code_in_place_repair_test
         $<TARGET_FILE:wise_code_multiprocess_dataset>
         $<TARGET_FILE:wise_code_helper_server>
         $<TARGET_FILE:wise_code_repair_coordinator>
-        ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+        ${WISE_CODE_ARTIFACT_FILE})
 set_tests_properties(wise_code_in_place_repair_test PROPERTIES TIMEOUT 120)
+
+if(WISE_CODE_FAIR_106)
+    add_test(NAME wise_code_fair106_integration_test
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_fair106_integration_test.py
+            $<TARGET_FILE:wise_code_multiprocess_dataset>
+            $<TARGET_FILE:wise_code_helper_server>
+            $<TARGET_FILE:wise_code_repair_coordinator>
+            ${WISE_CODE_ARTIFACT_FILE})
+    set_tests_properties(wise_code_fair106_integration_test PROPERTIES TIMEOUT 480 RUN_SERIAL TRUE)
+endif()
+
+# Keep the selected WiseCode ABI visible to all consumers of WiseCode libraries.
+foreach(_wise_code_target wise_code_gf16 wise_code_structure wise_code_parity_check
+    wise_code_coefficient_verifier wise_code_linear_algebra wise_code_reference_codec
+    wise_code_step6 wise_code_rpc_repair wise_code_distributed_repair)
+    target_compile_definitions(${_wise_code_target} PUBLIC ${WISE_CODE_COMPILE_DEFINITIONS})
+endforeach()

@@ -63,7 +63,7 @@ RepairPlan Repairer::build_plan(std::size_t lost) const {
         result.total_elements += subchunks.size();
     }
     if (result.helpers.size() != Structure::kN - 1U) {
-        throw std::logic_error("single repair plan does not contain all 99 helpers");
+        throw std::logic_error("single repair plan does not contain all required helpers");
     }
     result.total_bytes = result.total_elements * GF16::kSerializedElementSize;
     result.normalized_chunk_traffic =
@@ -652,7 +652,7 @@ ByteRepairResult Repairer::repair_bytes(
     for (std::size_t chunk = 0; chunk < Structure::kN; ++chunk) {
         if (!partial[chunk]) continue;
         if (partial[chunk]->size() != kChunkBytes) {
-            throw std::invalid_argument("each repair byte chunk must be exactly 32 bytes");
+            throw std::invalid_argument("repair byte chunk has the wrong configured size");
         }
         const auto decoded = GF16::deserialize_big_endian(*partial[chunk]);
         ReferenceCodec::Chunk value{};

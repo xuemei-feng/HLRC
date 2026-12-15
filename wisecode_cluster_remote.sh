@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Orchestrate the fixed WiseCode (100,96,4) repair experiment on 102 physical hosts.
+# Orchestrate a configuration-selected WiseCode repair experiment.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -10,7 +10,6 @@ BUILD="${WISECODE_BUILD:-$ROOT/build-release}"
 PARALLEL="${PARALLEL:-8}"
 GENERATOR="$ROOT/project/config/generate_wisecode_cluster.py"
 FORMATTER="$ROOT/project/config/format_wisecode_result.py"
-ARTIFACT_SOURCE="$ROOT/project/config/wise_code_n100_k96_m4_a16_coefficients.json"
 
 ini() {
   python3 - "$CONFIG" "$1" "$2" <<'PY'
@@ -20,6 +19,14 @@ if not c.read(sys.argv[1]): raise SystemExit("cannot read config: "+sys.argv[1])
 print(c.get(sys.argv[2],sys.argv[3],fallback=""))
 PY
 }
+
+NODE_COUNT="$(ini topology storage_node_num)"
+LOGICAL_BYTES="$(ini wisecode logical_chunk_bytes)"
+ARTIFACT_NAME="$(ini wisecode coefficient_artifact)"
+if [ -z "$ARTIFACT_NAME" ]; then
+  if [ "$NODE_COUNT" = 106 ]; then ARTIFACT_NAME=wise_code_n106_k96_m10_a100_coefficients.json; else ARTIFACT_NAME=wise_code_n100_k96_m4_a16_coefficients.json; fi
+fi
+ARTIFACT_SOURCE="$ROOT/project/config/$ARTIFACT_NAME"
 
 usage() {
   cat <<'EOF'
@@ -151,7 +158,7 @@ make_initial_placement() {
   python3 "$GENERATOR" set-failed \
     --source "$STATE/config/placement.base.csv" \
     --destination "$STATE/config/placement.initial.csv" \
-    --failed-node "$failed"
+    --failed-node "$failed" --node-count "$NODE_COUNT"
   cp "$STATE/config/placement.initial.csv" "$STATE/config/placement.active.csv"
 }
 
@@ -174,7 +181,7 @@ deploy_host() {
   fi
   rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$host:$REMOTE_LIB/"
   rsync_retry -a -e "$RSYNC_SSH" \
-    "$STATE/config/wisecode_nodes.csv" "$STATE/config/wisecode_cluster.ini" "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" \
+    "$STATE/config/wisecode_nodes.csv" "$STATE/config/wisecode_cluster.ini" "$STATE/config/$ARTIFACT_NAME" \
     "$SSH_USER@$host:$REMOTE_CONFIG/"
   remote "$host" "LD_LIBRARY_PATH='$REMOTE_LIB' ldd '$REMOTE_BIN/wise_code_helper_server' | (! grep -q 'not found')"
   if [ "$TARGET_MODE" = in-place ] || [ "$host" = "$CLIENT_IP" ]; then
@@ -206,7 +213,7 @@ start_node() {
   else
     [ "$node" = "$REPLACEMENT" ] && replacement="$REPLACEMENT"
   fi
-  remote "$host" "pkill -f '^$REMOTE_BIN/wise_code_helper_server( |$)' 2>/dev/null || true; rm -f '/tmp/wisecode-ready-$node'; nohup env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_helper_server' --listen-address '$host:$HELPER_PORT' --advertise-host '$host' --artifact '$REMOTE_CONFIG/wise_code_n100_k96_m4_a16_coefficients.json' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --placement '$REMOTE_CONFIG/placement.active.csv' --storage-root '$REMOTE_STORAGE' --node-ids '$node' --failed-nodes '$ACTIVE_FAILED' --replacement-node '$replacement' --target-mode '$TARGET_MODE' --chunk-bytes '$CHUNK_BYTES' --read-bandwidth-kbit '$READ_RATE' --write-bandwidth-kbit '$WRITE_RATE' --network-egress-bandwidth-kbit '$NETWORK_RATE' --network-ingress-bandwidth-kbit '$NETWORK_RATE' --pipeline-stream-queue-depth '$QUEUE_DEPTH' --pipeline-prefetch-workers '$PREFETCH_WORKERS' --ready-file '/tmp/wisecode-ready-$node' </dev/null >'$REMOTE_LOG/helper-$node.log' 2>&1 & echo \$! >'$REMOTE_LOG/helper-$node.pid'"
+  remote "$host" "pkill -f '^$REMOTE_BIN/wise_code_helper_server( |$)' 2>/dev/null || true; rm -f '/tmp/wisecode-ready-$node'; nohup env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_helper_server' --listen-address '$host:$HELPER_PORT' --advertise-host '$host' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --placement '$REMOTE_CONFIG/placement.active.csv' --storage-root '$REMOTE_STORAGE' --node-ids '$node' --failed-nodes '$ACTIVE_FAILED' --replacement-node '$replacement' --target-mode '$TARGET_MODE' --logical-chunk-bytes '$LOGICAL_BYTES' --chunk-bytes '$CHUNK_BYTES' --read-bandwidth-kbit '$READ_RATE' --write-bandwidth-kbit '$WRITE_RATE' --network-egress-bandwidth-kbit '$NETWORK_RATE' --network-ingress-bandwidth-kbit '$NETWORK_RATE' --pipeline-stream-queue-depth '$QUEUE_DEPTH' --pipeline-prefetch-workers '$PREFETCH_WORKERS' --ready-file '/tmp/wisecode-ready-$node' </dev/null >'$REMOTE_LOG/helper-$node.log' 2>&1 & echo \$! >'$REMOTE_LOG/helper-$node.pid'"
 }
 
 stop_host() { remote "$1" "pkill -f '^$REMOTE_BIN/wise_code_helper_server( |$)' 2>/dev/null || true; rm -f /tmp/wisecode-ready-*"; }
@@ -238,12 +245,12 @@ case "$ACTION" in
     validate_local
     echo "Topology valid. Checking SSH on ${#ALL_DATA_HOSTS[@]} data-plane hosts..."
     parallel_items ssh_check "${ALL_DATA_HOSTS[@]}"
-    echo "Validation passed: storage=100 target_mode=$TARGET_MODE coordinator=$COORD_IP endpoints=${#ALL_DATA_HOSTS[@]}"
+    echo "Validation passed: storage=$NODE_COUNT target_mode=$TARGET_MODE coordinator=$COORD_IP endpoints=${#ALL_DATA_HOSTS[@]}"
     ;;
   generate)
     validate_local
     FAILED="${2:-$DEFAULT_FAILED}"
-    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -le 99 ] || { echo "failed node must be 0..99" >&2; exit 2; }
+    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -lt "$NODE_COUNT" ] || { echo "failed node must be in configured node range" >&2; exit 2; }
     require_binary wise_code_multiprocess_dataset
     rm -rf "$STATE/staging"
     mkdir -p "$STATE/config" "$STATE/results" "$STATE/staging"
@@ -251,12 +258,12 @@ case "$ACTION" in
     cp "$STATE/config-generated/wisecode_nodes.csv" "$STATE/config/wisecode_nodes.csv"
     cp "$STATE/config-generated/wisecode_cluster.ini" "$STATE/config/wisecode_cluster.ini"
     rm -rf "$STATE/config-generated"
-    cp "$ARTIFACT_SOURCE" "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json"
+    cp "$ARTIFACT_SOURCE" "$STATE/config/$ARTIFACT_NAME"
     ROOTS="$STATE/config/wisecode_staging_roots.csv"
-    { echo 'node_id,storage_root'; for node in $(seq 0 99); do echo "$node,$STATE/staging"; done; [ "$TARGET_MODE" = spare ] && echo "100,$STATE/staging"; } >"$ROOTS"
-    "$BUILD/wise_code_multiprocess_dataset" --artifact "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" --node-catalog "$STATE/config/wisecode_nodes.csv" --storage-roots "$ROOTS" --placement "$STATE/config/placement.base.csv" --chunk-bytes "$CHUNK_BYTES" --lost-node "$FAILED"
+    { echo 'node_id,storage_root'; for node in $(seq 0 $((NODE_COUNT-1))); do echo "$node,$STATE/staging"; done; [ "$TARGET_MODE" = spare ] && echo "$REPLACEMENT,$STATE/staging"; } >"$ROOTS"
+    "$BUILD/wise_code_multiprocess_dataset" --artifact "$STATE/config/$ARTIFACT_NAME" --node-catalog "$STATE/config/wisecode_nodes.csv" --storage-roots "$ROOTS" --placement "$STATE/config/placement.base.csv" --logical-chunk-bytes "$LOGICAL_BYTES" --chunk-bytes "$CHUNK_BYTES" --lost-node "$FAILED"
     make_initial_placement "$FAILED"
-    sha256sum "$STATE/config/wisecode_nodes.csv" "$STATE/config/placement.initial.csv" "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" >"$STATE/config/MANIFEST.sha256"
+    sha256sum "$STATE/config/wisecode_nodes.csv" "$STATE/config/placement.initial.csv" "$STATE/config/$ARTIFACT_NAME" >"$STATE/config/MANIFEST.sha256"
     echo "Generated one stripe in $STATE/staging (failed node $FAILED)."
     ;;
   deploy)
@@ -268,8 +275,8 @@ case "$ACTION" in
     ;;
   distribute)
     validate_local; require_generated
-    specs=(); for node in $(seq 0 99); do specs+=("$node:${STORAGE_IPS[$node]}"); done
-    echo "Distribute 100 staged chunks to local disks..."
+    specs=(); for node in $(seq 0 $((NODE_COUNT-1))); do specs+=("$node:${STORAGE_IPS[$node]}"); done
+    echo "Distribute $NODE_COUNT staged chunks to local disks..."
     parallel_items distribute_node "${specs[@]}"
     if [ "$TARGET_MODE" = spare ]; then remote "$CLIENT_IP" "mkdir -p '$REMOTE_STORAGE/$(printf 'node_%03d' "$REPLACEMENT")'"; fi
     echo "Data distribution completed."
@@ -286,7 +293,7 @@ PY
     export ACTIVE_FAILED
     echo "Distribute active placement and start ${#ALL_DATA_HOSTS[@]} helpers..."
     parallel_items deploy_placement_host "${ALL_DATA_HOSTS[@]}"
-    specs=(); for node in $(seq 0 99); do specs+=("$node:${STORAGE_IPS[$node]}"); done; [ "$TARGET_MODE" = spare ] && specs+=("$REPLACEMENT:$CLIENT_IP")
+    specs=(); for node in $(seq 0 $((NODE_COUNT-1))); do specs+=("$node:${STORAGE_IPS[$node]}"); done; [ "$TARGET_MODE" = spare ] && specs+=("$REPLACEMENT:$CLIENT_IP")
     parallel_items start_node "${specs[@]}"
     parallel_items wait_port "${ALL_DATA_HOSTS[@]}"
     parallel_items status_node "${specs[@]}"
@@ -294,7 +301,7 @@ PY
     ;;
   status)
     validate_local
-    specs=(); for node in $(seq 0 99); do specs+=("$node:${STORAGE_IPS[$node]}"); done; [ "$TARGET_MODE" = spare ] && specs+=("$REPLACEMENT:$CLIENT_IP")
+    specs=(); for node in $(seq 0 $((NODE_COUNT-1))); do specs+=("$node:${STORAGE_IPS[$node]}"); done; [ "$TARGET_MODE" = spare ] && specs+=("$REPLACEMENT:$CLIENT_IP")
     parallel_items status_node "${specs[@]}"
     ;;
   mesh-check)
@@ -306,7 +313,7 @@ PY
   repair)
     MODE="${2:-}"; FAILED="${3:-$DEFAULT_FAILED}"
     [[ "$MODE" = direct || "$MODE" = pipeline ]] || { echo "repair mode must be direct or pipeline" >&2; exit 2; }
-    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -le 99 ] || { echo "failed node must be 0..99" >&2; exit 2; }
+    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -lt "$NODE_COUNT" ] || { echo "failed node must be in configured node range" >&2; exit 2; }
     require_generated; require_binary wise_code_repair_coordinator
     TARGET_NODE="$REPLACEMENT"; TARGET_HOST="$CLIENT_IP"
     if [ "$TARGET_MODE" = in-place ]; then TARGET_NODE="$FAILED"; TARGET_HOST="${STORAGE_IPS[$FAILED]}"; fi
@@ -314,11 +321,11 @@ PY
     mkdir -p "$STATE/results"
     if [ "$MODE" = direct ]; then
       remote_output="$REMOTE_RESULTS/${MODE}-lost${FAILED}-${stamp}.csv"
-      remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/wise_code_n100_k96_m4_a16_coefficients.json' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
+      remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --logical-chunk-bytes '$LOGICAL_BYTES' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
       rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$remote_output" "$output"
       rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_CONFIG/placement.active.csv" "$STATE/config/placement.active.csv"
     else
-      "$BUILD/wise_code_repair_coordinator" --artifact "$STATE/config/wise_code_n100_k96_m4_a16_coefficients.json" --placement "$STATE/config/placement.active.csv" --node-catalog "$STATE/config/wisecode_nodes.csv" --failed-node "$FAILED" --replacement-node "$TARGET_NODE" --target-mode "$TARGET_MODE" --chunk-bytes "$CHUNK_BYTES" --transport-mode pipeline --pipeline-engine stream --pipeline-slice-bytes "$SLICE_BYTES" --pipeline-window "$PIPELINE_WINDOW" --rpc-workers "$RPC_WORKERS" --compute-kernel simd --compute-workers "$COMPUTE_WORKERS" --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms "$DEADLINE" --output "$output"
+      "$BUILD/wise_code_repair_coordinator" --artifact "$STATE/config/$ARTIFACT_NAME" --placement "$STATE/config/placement.active.csv" --node-catalog "$STATE/config/wisecode_nodes.csv" --failed-node "$FAILED" --replacement-node "$TARGET_NODE" --target-mode "$TARGET_MODE" --logical-chunk-bytes "$LOGICAL_BYTES" --chunk-bytes "$CHUNK_BYTES" --transport-mode pipeline --pipeline-engine stream --pipeline-slice-bytes "$SLICE_BYTES" --pipeline-window "$PIPELINE_WINDOW" --rpc-workers "$RPC_WORKERS" --compute-kernel simd --compute-workers "$COMPUTE_WORKERS" --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms "$DEADLINE" --output "$output"
     fi
     cp "$STATE/config/placement.active.csv" "$STATE/results/placement-${MODE}-lost${FAILED}-${stamp}.csv"
     rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_STORAGE/$(printf 'node_%03d' "$TARGET_NODE")/" "$STATE/results/replacement-${MODE}-lost${FAILED}-${stamp}/"
@@ -327,9 +334,9 @@ PY
     ;;
   reset)
     validate_local; require_generated; FAILED="${2:-$DEFAULT_FAILED}"
-    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -le 99 ] || { echo "failed node must be 0..99" >&2; exit 2; }
+    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -lt "$NODE_COUNT" ] || { echo "failed node must be in configured node range" >&2; exit 2; }
     parallel_items stop_host "${ALL_DATA_HOSTS[@]}"
-    python3 "$GENERATOR" set-failed --source "$STATE/config/placement.base.csv" --destination "$STATE/config/placement.initial.csv" --failed-node "$FAILED"
+    python3 "$GENERATOR" set-failed --source "$STATE/config/placement.base.csv" --destination "$STATE/config/placement.initial.csv" --failed-node "$FAILED" --node-count "$NODE_COUNT"
     cp "$STATE/config/placement.initial.csv" "$STATE/config/placement.active.csv"
     if [ "$TARGET_MODE" = in-place ]; then
       target_host="${STORAGE_IPS[$FAILED]}"

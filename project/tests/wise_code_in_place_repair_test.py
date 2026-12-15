@@ -15,12 +15,19 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def port():
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    value = sock.getsockname()[1]
-    sock.close()
-    return value
+def allocate_ports(count):
+    sockets = []
+    values = []
+    try:
+        for _ in range(count):
+            sock = socket.socket()
+            sock.bind(("127.0.0.1", 0))
+            sockets.append(sock)
+            values.append(sock.getsockname()[1])
+        return values
+    finally:
+        for sock in sockets:
+            sock.close()
 
 
 def owner(node):
@@ -31,7 +38,7 @@ def run_repair(coordinator, artifact, placement, nodes, mode):
     return subprocess.run([
         str(coordinator), "--artifact", str(artifact), "--placement", str(placement),
         "--node-catalog", str(nodes), "--failed-node", "0", "--replacement-node", "0",
-        "--target-mode", "in-place", "--chunk-bytes", "4096", "--transport-mode", mode,
+        "--target-mode", "in-place", "--logical-chunk-bytes", "4096", "--chunk-bytes", "4096", "--transport-mode", mode,
         "--pipeline-engine", "stream", "--pipeline-slice-bytes", "32", "--pipeline-window", "4",
         "--rpc-workers", "8", "--compute-kernel", "optimized", "--compute-workers", "4",
         "--read-bandwidth-kbit", "0", "--write-bandwidth-kbit", "0", "--output", "-",
@@ -42,7 +49,7 @@ def main():
     dataset, server, coordinator, artifact = map(pathlib.Path, sys.argv[1:5])
     with tempfile.TemporaryDirectory() as directory:
         root = pathlib.Path(directory)
-        ports = [port() for _ in range(100)]
+        ports = allocate_ports(100)
         roots = [root / f"server{i}" for i in range(100)]
         for storage in roots:
             storage.mkdir()
@@ -60,7 +67,7 @@ def main():
         generated = subprocess.run([
             str(dataset), "--artifact", str(artifact), "--node-catalog", str(nodes),
             "--storage-roots", str(roots_csv), "--placement", str(placement),
-            "--chunk-bytes", "4096", "--lost-node", "0",
+            "--logical-chunk-bytes", "4096", "--chunk-bytes", "4096", "--lost-node", "0",
         ], capture_output=True, text=True, timeout=30)
         require(generated.returncode == 0, generated.stderr)
         pristine_placement = placement.read_bytes()
@@ -78,7 +85,7 @@ def main():
                     "--storage-root", str(roots[index]), "--node-ids", node_ids,
                     "--failed-nodes", "0", "--target-mode", "in-place",
                     "--replacement-node", "0" if index == owner(0) else str(0xFFFFFFFF),
-                    "--chunk-bytes", "4096", "--read-bandwidth-kbit", "0",
+                    "--logical-chunk-bytes", "4096", "--chunk-bytes", "4096", "--read-bandwidth-kbit", "0",
                     "--write-bandwidth-kbit", "0", "--network-egress-bandwidth-kbit", "0",
                     "--network-ingress-bandwidth-kbit", "0", "--pipeline-stream-queue-depth", "8",
                     "--ready-file", str(root / f"ready{index}"),

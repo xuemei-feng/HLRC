@@ -14,7 +14,11 @@ using Matrix64 = std::array<Element, 4096>;
 inline constexpr std::size_t kGroup0Combinations = 270725U;
 inline constexpr std::size_t kGroup1Combinations = 194580U;
 inline constexpr std::size_t kTotalCombinations = 465305U;
+#ifdef WISE_CODE_FAIR_106
+inline constexpr const char* kVerificationScope = "all_single_chunk_repair_matrices";
+#else
 inline constexpr const char* kVerificationScope = "all_intra_group_four_chunk";
+#endif
 struct ValidationOptions {
     std::optional<std::size_t> limit;
     bool stop_on_failure = true;

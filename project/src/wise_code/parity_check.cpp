@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 
 namespace ECProject::WiseCode::ParityCheck {
 namespace {
@@ -15,38 +16,38 @@ std::vector<Entry> select_entries(const std::vector<Entry>& source, Predicate pr
 
 void validate_chunk(std::size_t chunk) {
     if (chunk >= Structure::kN) {
-        throw std::out_of_range("global chunk must be in [0, 99]");
+        throw std::out_of_range("global chunk must be in [0, " + std::to_string(Structure::kN - 1U) + "]");
     }
 }
 
 void validate_block_row(std::size_t row) {
     if (row >= Structure::kBlockRows) {
-        throw std::out_of_range("block row must be in [0, 15]");
+        throw std::out_of_range("block row must be in [0, " + std::to_string(Structure::kBlockRows - 1U) + "]");
     }
 }
 
 void validate_scalar_row(std::size_t row) {
     if (row >= Structure::kScalarRows) {
-        throw std::out_of_range("scalar row must be in [0, 63]");
+        throw std::out_of_range("scalar row must be in [0, " + std::to_string(Structure::kScalarRows - 1U) + "]");
     }
 }
 
 void validate_column(std::size_t column) {
     if (column >= Structure::kBlockColumns) {
-        throw std::out_of_range("global column must be in [0, 1599]");
+        throw std::out_of_range("global column must be in [0, " + std::to_string(Structure::kBlockColumns - 1U) + "]");
     }
 }
 
 }  // namespace
 
 CoefficientVector coefficient_vector(Element lambda) noexcept {
-    const Element lambda_squared = GF16::multiply(lambda, lambda);
-    return CoefficientVector{
-        GF16::kOne,
-        lambda,
-        lambda_squared,
-        GF16::multiply(lambda_squared, lambda),
-    };
+    CoefficientVector result{};
+    Element power = GF16::kOne;
+    for (auto& coefficient : result) {
+        coefficient = power;
+        power = GF16::multiply(power, lambda);
+    }
+    return result;
 }
 
 NumericParityCheck::NumericParityCheck(const LambdaParameters& parameters)

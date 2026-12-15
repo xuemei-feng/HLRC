@@ -42,7 +42,7 @@ struct RepairPlan {
     std::size_t lost_chunk;
     std::size_t s;
     std::size_t x;
-    std::array<std::size_t, 4> selected_block_rows;
+    std::array<std::size_t, Structure::kSelectedBlockRows> selected_block_rows;
     std::vector<HelperRead> helpers;
     std::size_t total_elements;
     std::size_t total_bytes;

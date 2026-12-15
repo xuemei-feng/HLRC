@@ -64,7 +64,7 @@ std::vector<std::vector<std::uint8_t>> Decoder::decode_bytes(
     for (std::size_t chunk = 0; chunk < Structure::kN; ++chunk) {
         if (!partial[chunk]) continue;
         if (partial[chunk]->size() != kChunkBytes) {
-            throw std::invalid_argument("each decoder byte chunk must be exactly 32 bytes");
+            throw std::invalid_argument("decoder byte chunk has the wrong configured size");
         }
         const auto decoded = GF16::deserialize_big_endian(*partial[chunk]);
         ReferenceCodec::Chunk value{};

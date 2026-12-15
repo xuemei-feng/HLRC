@@ -8,7 +8,7 @@
 #include <functional>
 #include <grpcpp/support/async_stream.h>
 #include <grpcpp/support/async_unary_call.h>
-#include <grpcpp/impl/channel_interface.h>
+#include <grpcpp/impl/codegen/channel_interface.h>
 #include <grpcpp/impl/client_unary_call.h>
 #include <grpcpp/support/client_callback.h>
 #include <grpcpp/support/message_allocator.h>

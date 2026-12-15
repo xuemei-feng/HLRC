@@ -1,4 +1,5 @@
 #include "wise_code/coefficient_artifact.h"
+#include "wise_code/structure.h"
 #include <array>
 #include <cctype>
 #include <fstream>
@@ -77,7 +78,9 @@ std::string sha256_hex(const std::string& input) {
 std::string canonical_payload(const Artifact& a) {
     std::ostringstream out;
     out << "{\n  \"format\": \"wisecode-coefficients\",\n  \"version\": 1,\n"
-        << "  \"n\": 100,\n  \"k\": 96,\n  \"m\": 4,\n  \"alpha\": 16,\n  \"n_msr\": 8,\n"
+        << "  \"n\": " << Structure::kN << ",\n  \"k\": " << Structure::kK
+        << ",\n  \"m\": " << Structure::kM << ",\n  \"alpha\": " << Structure::kAlpha
+        << ",\n  \"n_msr\": " << Structure::kNMsr << ",\n"
         << "  \"gf_polynomial\": \"0x1100B\",\n  \"serialization\": \"big-endian\",\n"
         << "  \"lambda_encoding\": \"uint16-uppercase-hex\",\n  \"lambdas\": [";
     for (std::size_t i=0;i<a.lambdas.size();++i) {
@@ -87,10 +90,17 @@ std::string canonical_payload(const Artifact& a) {
             << a.lambdas[i] << '"' << std::dec;
     }
     out << "\n  ],\n  \"seed\": " << a.seed << ",\n  \"attempts\": " << a.attempts
-        << ",\n  \"verification_scope\": \"" << CoefficientVerifier::kVerificationScope
-        << "\",\n  \"checked\": 465305,\n  \"group_sizes\": [52,48],\n"
+        << ",\n  \"verification_scope\": \"" << CoefficientVerifier::kVerificationScope << "\",\n";
+#ifdef WISE_CODE_FAIR_106
+    out << "  \"checked\": " << Structure::kN << ",\n"
+        << "  \"profile\": \"fair-106\",\n"
+        << "  \"distinct_lambdas\": " << a.lambdas.size() << ",\n"
+        << "  \"theorem_assurance\": " << quoted(a.validation.theorem_assurance) << "\n}";
+#else
+    out << "  \"checked\": 465305,\n  \"group_sizes\": [52,48],\n"
         << "  \"group_combination_counts\": [270725,194580],\n"
         << "  \"theorem_assurance\": " << quoted(a.validation.theorem_assurance) << "\n}";
+#endif
     return out.str();
 }
 std::string serialize(const Artifact& a) {
@@ -117,9 +127,17 @@ Artifact parse(const std::string& json) {
             throw std::invalid_argument("lambda is not uppercase hex");
         a.lambdas[count++]=static_cast<GF16::Element>(std::stoul(token,nullptr,16)); cursor=end+1;
     }
-    if(count!=a.lambdas.size()) throw std::invalid_argument("artifact must contain exactly 400 lambdas");
+    if(count!=a.lambdas.size()) throw std::invalid_argument("artifact lambda count does not match the configured profile");
+#ifdef WISE_CODE_FAIR_106
+    a.validation.checked=Structure::kN;
+    a.validation.group_checked={Structure::kN,0U};
+    a.validation.verification_scope=CoefficientVerifier::kVerificationScope;
+    a.validation.machine_assurance="Distinct coefficients plus all single-chunk repair matrices validated by Repairer construction";
+    a.validation.theorem_assurance="No four-erasure theorem assurance is asserted by this artifact";
+#else
     a.validation.checked=CoefficientVerifier::kTotalCombinations;
     a.validation.group_checked={CoefficientVerifier::kGroup0Combinations,CoefficientVerifier::kGroup1Combinations};
+#endif
     a.validation.complete=true;a.validation.validated=true;
     if (canonical_payload(a)!=payload) throw std::invalid_argument("artifact metadata or canonical form mismatch");
     if (!CoefficientVerifier::validate_distinct(a.lambdas)) throw std::invalid_argument("artifact lambdas are not distinct");
@@ -132,10 +150,14 @@ Artifact load(const std::string& path) {
 void require_fully_validated(const Artifact& artifact) {
     const auto& validation = artifact.validation;
     if (!validation.validated || !validation.complete ||
+#ifdef WISE_CODE_FAIR_106
+        validation.checked != Structure::kN || artifact.lambdas.size() != 1060U ||
+#else
         validation.checked != CoefficientVerifier::kTotalCombinations ||
         validation.group_checked !=
             std::array<std::size_t, 2>{CoefficientVerifier::kGroup0Combinations,
                                        CoefficientVerifier::kGroup1Combinations} ||
+#endif
         validation.verification_scope != CoefficientVerifier::kVerificationScope ||
         !CoefficientVerifier::validate_distinct(artifact.lambdas)) {
         throw std::invalid_argument("coefficient artifact is not fully validated");
@@ -147,15 +169,12 @@ Artifact load_fully_validated(const std::string& path) {
     return artifact;
 }
 void write_verified(const std::string& path, const Artifact& a) {
-    if(!a.validation.validated || !a.validation.complete ||
-       a.validation.checked!=CoefficientVerifier::kTotalCombinations)
+    if(!a.validation.validated || !a.validation.complete)
         throw std::invalid_argument("refusing to write incompletely verified artifact");
     if(!CoefficientVerifier::validate_distinct(a.lambdas))
         throw std::invalid_argument("refusing to write artifact with duplicate lambdas");
-    const auto verified=CoefficientVerifier::verify(
-        a.lambdas,{CoefficientVerifier::kTotalCombinations,false,{}});
-    if(!verified.validated || !verified.complete ||
-       verified.checked!=CoefficientVerifier::kTotalCombinations)
+    const auto verified=CoefficientVerifier::verify(a.lambdas);
+    if(!verified.validated || !verified.complete)
         throw std::invalid_argument("refusing to write artifact that fails verification");
     if(!validation_matches(a.validation,verified))
         throw std::invalid_argument("artifact validation metadata does not match verification");

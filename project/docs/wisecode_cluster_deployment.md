@@ -90,3 +90,54 @@ at process startup.
 The first deployment binds each helper directly to its advertised private IP.
 Binding to `0.0.0.0` is not supported by this script because current route and
 ownership checks compare the listening address to catalog endpoints.
+
+## FAIR-106 profile and padding
+
+The FAIR profile is a separate build with `(N,K,M,Alpha,B,N_MSR) =
+(106,96,10,100,2,20)`. It demonstrates the certified single-block repair path;
+it does not claim recovery from all ten simultaneous parity/data failures.
+
+The application-facing logical chunk is 16,777,216 bytes. WiseCode GF(2^16)
+processing requires a whole number of `Alpha * 2 = 200` byte rows, so storage,
+RPC payloads, digests, direct repair, and pipeline repair use the padded encoded
+chunk of 16,777,400 bytes. The final 184 bytes are padding. Files stored by this
+project remain encoded-sized; only a higher-level export consumer may crop them
+back to the logical length.
+
+Build and verify locally:
+
+```sh
+cmake -S project -B build-wise106 \
+  -DCMAKE_BUILD_TYPE=Release -DWISE_CODE_FAIR_106=ON
+cmake --build build-wise106 --parallel 2 --target \
+  wise_code_multiprocess_dataset wise_code_helper_server \
+  wise_code_repair_coordinator
+ctest --test-dir build-wise106 -R wise_code_fair106_integration_test \
+  --output-on-failure
+```
+
+For a physical deployment, copy
+`project/config/wisecode_storage_nodes_106.template` to a private host file and
+replace it with exactly 106 real, unique storage IPv4 addresses. Then update
+`storage_hosts_file`, `client_ip`, and `coordinator_ip` in
+`project/config/wisecode_cluster_106.ini` and run:
+
+```sh
+WISECODE_CONFIG=project/config/wisecode_cluster_106.ini \
+WISECODE_BUILD=build-wise106 ./wisecode_cluster_remote.sh validate
+WISECODE_CONFIG=project/config/wisecode_cluster_106.ini \
+WISECODE_BUILD=build-wise106 ./wisecode_cluster_remote.sh generate 0
+# Continue with deploy, distribute, start, mesh-check, and repair as above.
+```
+
+The physical topology is one coordinator, one client, and 106 storage hosts,
+with one logical chunk per storage host. A site with only 100 storage hosts
+cannot preserve this one-node-per-chunk FAIR topology; aggregating logical nodes
+on fewer hosts is suitable for local integration testing, not an equivalent
+physical deployment.
+
+Pipeline waves cover one subchunk of `encoded_chunk_bytes / Alpha` bytes. Each
+frame carries `Alpha * slice_bytes`; therefore a 32 KiB slice produces a
+3,276,800-byte (3.125 MiB) frame, below the configured 64 MiB gRPC send/receive
+limit. Both unary and stream engines derive wave count from the encoded
+subchunk size rather than the logical length.

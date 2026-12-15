@@ -17,7 +17,7 @@ def main():
         output = pathlib.Path(directory) / "pipeline.csv"
         command = [
             sys.executable, str(demo), str(dataset), str(server), str(coordinator), str(artifact),
-            "--server-count", "101", "--chunk-bytes", "4096",
+            "--server-count", "101", "--logical-chunk-bytes", "4096", "--chunk-bytes", "4096",
             "--transport-mode", "pipeline", "--pipeline-engine", "stream", "--pipeline-slice-bytes", "32",
             "--pipeline-window", "4", "--read-bandwidth-kbit", "0",
             "--write-bandwidth-kbit", "0", "--output", str(output),

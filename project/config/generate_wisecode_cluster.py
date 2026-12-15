@@ -49,16 +49,16 @@ def read_hosts(path):
 
 def validate(parser, config_path):
     expected = positive_int(parser, "topology", "storage_node_num")
-    if expected != 100:
-        fail("WiseCode requires topology.storage_node_num = 100")
+    if expected not in (100, 106):
+        fail("WiseCode requires topology.storage_node_num = 100 or 106")
     hosts_path = pathlib.Path(parser.get("topology", "storage_hosts_file"))
     if not hosts_path.is_absolute():
         hosts_path = config_path.parent / hosts_path
     if not hosts_path.is_file():
         fail(f"storage hosts file not found: {hosts_path}")
     hosts = read_hosts(hosts_path)
-    if len(hosts) != 100:
-        fail(f"storage host count is {len(hosts)}, expected 100")
+    if len(hosts) != expected:
+        fail(f"storage host count is {len(hosts)}, expected {expected}")
     duplicates = sorted({host for host in hosts if hosts.count(host) > 1})
     if duplicates:
         fail("duplicate storage hosts: " + ", ".join(duplicates))
@@ -72,21 +72,24 @@ def validate(parser, config_path):
             fail("coordinator must be distinct from client and storage hosts")
     port = positive_int(parser, "wisecode", "helper_port", 65535)
     chunk = positive_int(parser, "wisecode", "chunk_bytes")
-    if chunk % 32:
-        fail("wisecode.chunk_bytes must be divisible by 32")
+    alpha = 16 if expected == 100 else 100
+    logical = positive_int(parser, "wisecode", "logical_chunk_bytes")
+    encoded = ((logical + alpha * 2 - 1) // (alpha * 2)) * (alpha * 2)
+    if chunk != encoded:
+        fail(f"wisecode.chunk_bytes must equal round_up(logical_chunk_bytes, {alpha * 2}) = {encoded}")
     target_mode = parser.get("wisecode", "target_mode", fallback="spare")
     if target_mode not in {"spare", "in-place"}:
         fail("wisecode.target_mode must be spare or in-place")
     replacement = positive_int(parser, "wisecode", "replacement_node_id", allow_zero=True)
-    if target_mode == "spare" and replacement != 100:
-        fail("spare mode requires wisecode.replacement_node_id = 100")
-    failed = positive_int(parser, "wisecode", "failed_node_id", 99, allow_zero=True)
-    return hosts, client, port, chunk, failed, target_mode
+    if target_mode == "spare" and replacement != expected:
+        fail(f"spare mode requires wisecode.replacement_node_id = {expected}")
+    failed = positive_int(parser, "wisecode", "failed_node_id", expected - 1, allow_zero=True)
+    return hosts, client, port, chunk, failed, target_mode, expected
 
 
 def generate(config_path, output):
     parser = read_config(config_path)
-    hosts, client, port, _, _, target_mode = validate(parser, config_path)
+    hosts, client, port, _, _, target_mode, node_count = validate(parser, config_path)
     output.mkdir(parents=True, exist_ok=True)
     nodes = output / "wisecode_nodes.csv"
     roots = output / "wisecode_staging_roots.csv"
@@ -98,28 +101,28 @@ def generate(config_path, output):
         for node_id, host in enumerate(hosts):
             writer.writerow([node_id, host, port])
         if target_mode == "spare":
-            writer.writerow([100, client, port])
+            writer.writerow([node_count, client, port])
     with roots.open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["node_id", "storage_root"])
-        for node_id in range(101 if target_mode == "spare" else 100):
+        for node_id in range(node_count + 1 if target_mode == "spare" else node_count):
             writer.writerow([node_id, staging])
     shutil.copyfile(config_path, output / "wisecode_cluster.ini")
-    endpoints = 101 if target_mode == "spare" else 100
-    print(f"generated={output} storage_nodes=100 endpoints={endpoints} target_mode={target_mode}")
+    endpoints = node_count + 1 if target_mode == "spare" else node_count
+    print(f"generated={output} storage_nodes={node_count} endpoints={endpoints} target_mode={target_mode}")
 
 
-def set_failed(source, destination, failed_node):
-    if not 0 <= failed_node < 100:
+def set_failed(source, destination, failed_node, node_count):
+    if not 0 <= failed_node < node_count:
         fail("failed node must be in 0..99")
     with source.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
         fields = stream.seek(0) or next(csv.reader(stream))
     expected = ["stripe_id", "chunk_index", "node_id", "host", "port", "relative_path", "version", "state"]
-    if fields != expected or len(rows) != 100:
+    if fields != expected or len(rows) != node_count:
         fail("invalid placement base")
     chunks = {int(row["chunk_index"]) for row in rows}
-    if chunks != set(range(100)):
+    if chunks != set(range(node_count)):
         fail("placement must contain chunks 0..99 exactly once")
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(destination.name + ".tmp")
@@ -143,11 +146,12 @@ def main():
     failed_parser.add_argument("--source", type=pathlib.Path, required=True)
     failed_parser.add_argument("--destination", type=pathlib.Path, required=True)
     failed_parser.add_argument("--failed-node", type=int, required=True)
+    failed_parser.add_argument("--node-count", type=int, default=100)
     args = parser.parse_args()
     if args.command == "generate":
         generate(args.config.resolve(), args.output.resolve())
     else:
-        set_failed(args.source.resolve(), args.destination.resolve(), args.failed_node)
+        set_failed(args.source.resolve(), args.destination.resolve(), args.failed_node, args.node_count)
 
 
 if __name__ == "__main__":

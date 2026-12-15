@@ -59,12 +59,12 @@ ParityChunks Encoder::encode(const DataChunks& data) const {
 
 ParityByteChunks Encoder::encode_bytes(const DataByteChunks& data) const {
     if (data.size() != Structure::kK) {
-        throw std::invalid_argument("reference encoder requires exactly 96 data byte chunks");
+        throw std::invalid_argument("reference encoder requires the configured number of data byte chunks");
     }
     DataChunks elements{};
     for (std::size_t chunk = 0; chunk < data.size(); ++chunk) {
         if (data[chunk].size() != kChunkBytes) {
-            throw std::invalid_argument("each reference encoder byte chunk must be exactly 32 bytes");
+            throw std::invalid_argument("reference encoder byte chunk has the wrong configured size");
         }
         const auto decoded = GF16::deserialize_big_endian(data[chunk]);
         std::copy(decoded.begin(), decoded.end(), elements[chunk].begin());
