@@ -81,7 +81,7 @@ namespace ECProject
     bool append(int append_size);
     bool sub_append(int append_size);
     bool sub_append_in_rep_mode(int append_size);
-    bool set();
+    bool set(double *encode_time_seconds = nullptr);
     bool sub_set(int block_num);
     std::shared_ptr<char[]> get_degraded_read_block(int stripe_id, int failed_block_id);
     std::shared_ptr<char[]> get_degraded_read_block_breakdown(int stripe_id, int failed_block_id, double &total_time, double &disk_io_time, double &network_time, double &encode_time);
@@ -89,7 +89,8 @@ namespace ECProject
     bool recovery(int stripe_id, int failed_block_id);
     bool recovery_with_sources(int stripe_id, int failed_block_id,
                                const std::vector<int> &source_block_ids,
-                               double &recovery_time);
+                               double &recovery_time,
+                               MultiRecoveryBreakdown *breakdown = nullptr);
     bool multi_recovery_with_sources(
         int stripe_id, const std::vector<std::vector<int>> &failed_block_ids,
         const std::vector<std::vector<int>> &source_block_ids, double &recovery_time,

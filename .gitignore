@@ -14,5 +14,7 @@ logs/*
 .clangd
 project/compile_commands.json
 project/build/
+/project/build-ppr/
+/project/.cache/clangd/
 /wondershaper
 /build/

@@ -1383,7 +1383,8 @@ int main(int argc, char **argv)
   }
   else
   {
-    if (!client.set())
+    double encode_time_seconds = 0.0;
+    if (!client.set(&encode_time_seconds))
     {
       std::cerr << "Error: failed to create the benchmark stripe." << std::endl;
       return 1;
@@ -1399,6 +1400,17 @@ int main(int argc, char **argv)
       return 1;
     }
     stripe_id = created.front();
+    const double data_mib = static_cast<double>(config->k) * config->BlockSize / (1024.0 * 1024.0);
+    std::cout << "Encoding result: code=" << config->CodeType
+              << ", k=" << config->k << ", r=" << config->r << ", z=" << config->z
+              << ", block_size_bytes=" << config->BlockSize << ", stripe=" << stripe_id
+              << ", encode_time_s=" << encode_time_seconds
+              << ", encode_throughput_MiBps=";
+    if (std::isfinite(encode_time_seconds) && encode_time_seconds > 0.0)
+      std::cout << data_mib / encode_time_seconds;
+    else
+      std::cout << "N/A";
+    std::cout << std::endl;
   }
 
   std::cout << "Repair benchmark: code=" << repair_plan.code_type
@@ -1451,12 +1463,38 @@ int main(int argc, char **argv)
       std::vector<double> task_times;
       ECProject::MultiRecoveryBreakdown breakdown;
       bool succeeded = failure_type == "single"
-          ? client.recovery_with_sources(stripe_id, failed_ids[0][0], source_ids[0], recovery_time)
+          ? client.recovery_with_sources(stripe_id, failed_ids[0][0], source_ids[0],
+                                         recovery_time, &breakdown)
           : client.multi_recovery_with_sources(stripe_id, failed_ids, source_ids, recovery_time,
                                                test_case.optimal_g0_d0_chain,
                                                test_case.sum_task_times ? &task_times : nullptr,
                                                failure_type == "muti" ? &breakdown : nullptr);
       const double wall_time = recovery_time;
+      if (!warming_up && failure_type == "single")
+      {
+        std::cout << "Single-block decode timing [" << repair_plan.code_type << "] "
+                  << test_case.failed_name << ", round=" << round
+                  << ", source_blocks=" << source_ids[0].size()
+                  << ", block_size_bytes=" << config->BlockSize;
+        if (!succeeded)
+          std::cout << ": status=repair_failed";
+        else
+        {
+          const double decode_time = breakdown.coefficient_solve_time + breakdown.avx2_encode_time;
+          const double block_mib = config->BlockSize / (1024.0 * 1024.0);
+          std::cout << ", repair_time_s=" << wall_time;
+          if (std::isfinite(breakdown.coefficient_solve_time) && breakdown.coefficient_solve_time >= 0.0 &&
+              std::isfinite(breakdown.avx2_encode_time) && breakdown.avx2_encode_time > 0.0 &&
+              std::isfinite(decode_time) && std::isfinite(block_mib / decode_time))
+            std::cout << ": status=ok, coefficient_solve_s=" << breakdown.coefficient_solve_time
+                      << ", table_init_and_reconstruct_s=" << breakdown.avx2_encode_time
+                      << ", decode_time_s=" << decode_time
+                      << ", decode_throughput_MiBps=" << block_mib / decode_time;
+          else
+            std::cout << ": status=timing_unavailable (missing or invalid proxy timing)";
+        }
+        std::cout << std::endl;
+      }
       if (succeeded && failure_type == "muti")
       {
         if (breakdown.per_output_write_back_times.size() != failed_ids[0].size())

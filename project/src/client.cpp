@@ -366,8 +366,10 @@ namespace ECProject
   }
 
   // add a stripe each time
-  bool Client::set()
+  bool Client::set(double *encode_time_seconds)
   {
+    if (encode_time_seconds != nullptr)
+      *encode_time_seconds = 0.0;
     if (m_pre_allocated_buffer == nullptr)
     {
       std::cerr << "[SET] Client was constructed without a set buffer" << std::endl;
@@ -431,6 +433,8 @@ namespace ECProject
       {
         parity_ptr_array.insert(parity_ptr_array.end(), local_parity_ptr_array.begin(), local_parity_ptr_array.end());
       }
+      const auto encode_start = encode_time_seconds == nullptr
+          ? std::chrono::steady_clock::time_point{} : std::chrono::steady_clock::now();
       if (m_sys_config->CodeType == "UniLRC")
       {
         //ECProject::encode_unilrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
@@ -468,6 +472,9 @@ namespace ECProject
       {
         ECProject::encode_olrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
       }
+      const double encode_elapsed = encode_time_seconds == nullptr ? 0.0
+          : std::chrono::duration<double>(std::chrono::steady_clock::now() - encode_start).count();
+
       for (int i = 0; i < reply.append_keys_size(); i++)
       {
         threads.push_back(std::thread(&Client::async_append_to_proxies,
@@ -484,6 +491,8 @@ namespace ECProject
 
       if (all_true)
       {
+        if (encode_time_seconds != nullptr)
+          *encode_time_seconds = encode_elapsed;
         std::cout << "[SET437] Client " << m_clientID << " set successfully!" << std::endl;
         return true;
       }
@@ -713,8 +722,11 @@ namespace ECProject
 
   bool Client::recovery_with_sources(int stripe_id, int failed_block_id,
                                      const std::vector<int> &source_block_ids,
-                                     double &recovery_time)
+                                     double &recovery_time,
+                                     MultiRecoveryBreakdown *breakdown)
   {
+    if (breakdown != nullptr)
+      *breakdown = MultiRecoveryBreakdown{};
     grpc::ClientContext context;
     coordinator_proto::CustomRecoveryRequest request;
     request.set_stripe_id(stripe_id);
@@ -729,6 +741,11 @@ namespace ECProject
     {
       std::cout << "[Client] custom recovery failed: " << status.error_message() << std::endl;
       return false;
+    }
+    if (breakdown != nullptr)
+    {
+      breakdown->coefficient_solve_time = reply.coefficient_solve_time();
+      breakdown->avx2_encode_time = reply.avx2_encode_time();
     }
     return true;
   }

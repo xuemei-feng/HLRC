@@ -2154,7 +2154,11 @@ namespace ECProject
     grpc::Status status = m_proxy_ptrs[failed_proxy_ip + ":" + std::to_string(failed_proxy_port)]->recovery(
         &proxy_context, proxy_request, &proxy_reply);
     if (status.ok())
+    {
+      recoveryReply->set_coefficient_solve_time(proxy_reply.coefficient_solve_time());
+      recoveryReply->set_avx2_encode_time(proxy_reply.avx2_encode_time());
       return finish(grpc::Status::OK);
+    }
     return finish(grpc::Status(grpc::StatusCode::INTERNAL,
                                "custom recovery failed: " + status.error_message()));
   }

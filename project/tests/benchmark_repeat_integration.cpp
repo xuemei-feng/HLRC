@@ -4,6 +4,8 @@
 #include <grpcpp/grpcpp.h>
 #include <atomic>
 #include <chrono>
+#include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -30,7 +32,7 @@ class Fixture final : public coordinator_proto::coordinatorService::Service {
 public:
     std::atomic<int> set_calls{0}, single_calls{0}, multi_calls{0};
     std::atomic<int> fail_at{0}, warmup_calls{0};
-    std::atomic<bool> omit_task_times{false};
+    std::atomic<bool> omit_task_times{false}, omit_single_timing{false};
     std::atomic<size_t> received{0};
     std::mutex mutex;
     std::vector<int> stripes{7}, repaired;
@@ -45,7 +47,7 @@ public:
         for (int id : stripes) reply->add_stripe_ids(id);
         return grpc::Status::OK;
     }
-    grpc::Status uploadSetValue(grpc::ServerContext *, const coordinator_proto::RequestProxyIPPort *,
+    grpc::Status uploadSetValue(grpc::ServerContext *, const coordinator_proto::RequestProxyIPPort *request,
                                coordinator_proto::ReplyProxyIPsPorts *reply) override
     {
         ++set_calls;
@@ -53,9 +55,13 @@ public:
             std::lock_guard<std::mutex> lock(mutex);
             stripes.push_back(stripes.back() + 1);
         }
-        const auto data = ECProject::get_data_block_num_per_group(64, 3, 5, "NLRC");
-        const auto global = ECProject::get_global_parity_block_num_per_group(64, 3, 5, "NLRC");
-        const auto local = ECProject::get_local_parity_block_num_per_group(64, 3, 5, "NLRC");
+        const bool olrc_k96 = request->valuesizebytes() == 96 * 4096;
+        const int k = olrc_k96 ? 96 : 64;
+        const int z = olrc_k96 ? 7 : 5;
+        const std::string code = olrc_k96 ? "OLRC" : "NLRC";
+        const auto data = ECProject::get_data_block_num_per_group(k, 3, z, code);
+        const auto global = ECProject::get_global_parity_block_num_per_group(k, 3, z, code);
+        const auto local = ECProject::get_local_parity_block_num_per_group(k, 3, z, code);
         size_t total = 0;
         for (size_t i = 0; i < data.size(); ++i) {
             const size_t size = (data[i] + global[i] + local[i]) * 4096;
@@ -84,7 +90,14 @@ public:
     }
     grpc::Status customRecovery(grpc::ServerContext *, const coordinator_proto::CustomRecoveryRequest *request,
                                 coordinator_proto::RecoveryReply *reply) override
-    { return result(request->stripe_id(), ++single_calls, reply); }
+    {
+        const auto status = result(request->stripe_id(), ++single_calls, reply);
+        if (status.ok() && !omit_single_timing) {
+            reply->set_coefficient_solve_time(0.002);
+            reply->set_avx2_encode_time(0.003);
+        }
+        return status;
+    }
     grpc::Status customDoubleRecovery(grpc::ServerContext *,
         const coordinator_proto::CustomDoubleRecoveryRequest *request,
         coordinator_proto::RecoveryReply *reply) override
@@ -190,6 +203,11 @@ int main(int argc, char **argv)
         require(first.first == 0, first.second);
         require(fixture->set_calls == 1 && fixture->single_calls == 8, "new stripe was not created exactly once");
         fixture->require_stripe(8);
+        size_t timing_count = 0;
+        for (size_t pos = 0; (pos = first.second.find("Single-block decode timing [", pos))
+                              != std::string::npos; ++pos)
+            ++timing_count;
+        require(timing_count == 6, "warmup leaked into single-block timing: " + first.second);
         require(first.second.find("success=3/3 min=0.01 median=0.01 p95=0.01 max=0.01 s") != std::string::npos,
                 "warmup contaminated measured statistics: " + first.second);
         std::cout << "PASS: one set, one fixed stripe, 3 measured rounds, warmup excluded" << std::endl;
@@ -215,11 +233,16 @@ int main(int argc, char **argv)
         fixture->reset(2, 1);
         auto warmup_failure = run(argv[1], directory, {"single", "--stripe-id", "8", "--repeat", "3", "--warmup", "1"});
         require(warmup_failure.first != 0 && fixture->single_calls == 1 &&
-                warmup_failure.second.find("Measured round") == std::string::npos, "warmup failure was ignored");
+                warmup_failure.second.find("Measured round") == std::string::npos &&
+                warmup_failure.second.find("Single-block decode timing [") == std::string::npos,
+                "warmup failure was ignored or reported as a measured sample");
         fixture->reset(0, 1);
         auto failure = run(argv[1], directory, {"single", "--stripe-id", "8", "--repeat", "3"});
         require(failure.first != 0 && fixture->single_calls == 6 &&
                 failure.second.find("success=2/3") != std::string::npos, "failed repair counted as successful sample");
+        require(failure.second.find("Single-block decode timing [NLRC] L0, round=1, source_blocks=22, "
+                                    "block_size_bytes=4096: status=repair_failed\n") != std::string::npos,
+                "failed decode must be reported without throughput: " + failure.second);
         require(fixture->set_calls == 1, "unexpected additional stripe creation");
         std::cout << "PASS: warmup abort and measured failure counts remain explicit" << std::endl;
 
@@ -1238,6 +1261,43 @@ int main(int argc, char **argv)
         std::cout << "PASS: HLRC k64/k96/k128 double/triple/quadruple, AzureLRC k64/k96/k128 multi-block timings, OptimalLRC k64/k96/k128 double/triple/quadruple timings, and UniformLRC k64/k96/k128 double/triple/quadruple timings, sums"
                   << ", shared global timing; NLRC k64/k96/k128 multi-block task-time sums"
                   << "; stale replies" << std::endl;
+        write_config("OLRC", 7, 96);
+        fixture->reset(1);
+        auto olrc_new = run(argv[1], directory, {"single", "--warmup", "1", "--repeat", "2"}, 96);
+        require(olrc_new.first == 0 && fixture->set_calls == 2 && fixture->single_calls == 3,
+                olrc_new.second);
+        const auto encoding_pos = olrc_new.second.find("Encoding result:");
+        require(encoding_pos != std::string::npos &&
+                olrc_new.second.find("Encoding result:", encoding_pos + 1) == std::string::npos,
+                "expected exactly one encoding record: " + olrc_new.second);
+        double seconds = 0.0, mib_per_second = 0.0;
+        require(std::sscanf(olrc_new.second.c_str() + encoding_pos,
+                            "Encoding result: code=OLRC, k=96, r=3, z=7, block_size_bytes=4096, "
+                            "stripe=9, encode_time_s=%lf, encode_throughput_MiBps=%lf",
+                            &seconds, &mib_per_second) == 2 &&
+                seconds > 0.0 && mib_per_second > 0.0 &&
+                std::abs(seconds * mib_per_second - 0.375) < 1e-5,
+                "invalid encoding timing or throughput: " + olrc_new.second);
+        for (const int round : {1, 2})
+            require(olrc_new.second.find("Single-block decode timing [OLRC] L0, round=" +
+                        std::to_string(round) +
+                        ", source_blocks=27, block_size_bytes=4096, repair_time_s=0.01: status=ok, "
+                        "coefficient_solve_s=0.002, table_init_and_reconstruct_s=0.003, "
+                        "decode_time_s=0.005, decode_throughput_MiBps=0.78125\n") !=
+                        std::string::npos, "incorrect single-block timing or throughput: " + olrc_new.second);
+        fixture->reset();
+        fixture->omit_single_timing = true;
+        auto olrc_reused = run(argv[1], directory, {"single", "--stripe-id", "9"}, 96);
+        require(olrc_reused.first == 0 && fixture->set_calls == 2 && fixture->single_calls == 1 &&
+                olrc_reused.second.find("Encoding result:") == std::string::npos,
+                "existing stripe must not report an encoding sample: " + olrc_reused.second);
+        require(olrc_reused.second.find("Single-block decode timing [OLRC] L0, round=1, source_blocks=27, "
+                                        "block_size_bytes=4096, repair_time_s=0.01: status=timing_unavailable")
+                    != std::string::npos &&
+                olrc_reused.second.find("decode_throughput_MiBps=") == std::string::npos,
+                "missing timing must be reported without throughput: " + olrc_reused.second);
+        std::cout << "PASS: OLRC k96 reports encoding only for a new stripe" << std::endl;
+
         server->Shutdown();
         std::filesystem::remove_all(directory);
         std::_Exit(0);
