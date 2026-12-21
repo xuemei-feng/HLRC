@@ -444,7 +444,7 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
                                     subchunk_bytes, item.coefficient);
                 }
             } else {
-                constexpr std::size_t kTileBytes = 64U * 1024U;
+                constexpr std::size_t kTileBytes = 256U * 1024U;
                 const auto& tables = nibble_tables();
                 for (std::size_t tile = 0U; tile < subchunk_bytes; tile += kTileBytes) {
                     const std::size_t bytes = std::min(kTileBytes, subchunk_bytes - tile);

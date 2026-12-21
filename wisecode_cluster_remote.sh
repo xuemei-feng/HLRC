@@ -40,6 +40,8 @@ Usage: ./wisecode_cluster_remote.sh ACTION [arguments]
   status                       Check helper process, ready file, and TCP port
   mesh-check                   Verify the full helper-to-helper TCP mesh
   repair direct|pipeline [N]   Run one repair for failed node N
+  throughput MODE [N] [W] [I]  Benchmark end-to-end cluster decode
+  codec-throughput [N] [W] [I] Benchmark pure encode/decode on the client host
   reset [N]                    Stop, restore initial placement N, remove replacement, restart
   collect [DESTINATION]        Collect helper logs and placement/results
   stop                         Stop WiseCode helpers only; preserve all data
@@ -169,13 +171,14 @@ make_initial_placement() {
 }
 
 prepare_runtime_libs() {
+  local binary="${1:-$BUILD/wise_code_helper_server}"
   rm -rf "$LOCAL_RUNTIME_LIB"
   mkdir -p "$LOCAL_RUNTIME_LIB"
   local library
   while IFS= read -r library; do
     [ -f "$library" ] || continue
     cp -L "$library" "$LOCAL_RUNTIME_LIB/$(basename "$library")"
-  done < <(ldd "$BUILD/wise_code_helper_server" | awk '/=> \/.*\// {print $3}')
+  done < <(ldd "$binary" | awk '/=> \/.*\// {print $3}')
 }
 
 deploy_host() {
@@ -337,6 +340,48 @@ PY
     rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_STORAGE/$(printf 'node_%03d' "$TARGET_NODE")/" "$STATE/results/replacement-${MODE}-lost${FAILED}-${stamp}/"
     echo "Repair completed: $output"
     python3 "$FORMATTER" "$output" "$FAILED" "$TARGET_MODE" "$NETWORK_RATE"
+    ;;
+  codec-throughput)
+    LOST="${2:-0}"; WARMUP="${3:-2}"; ITERATIONS="${4:-10}"
+    [[ "$LOST" =~ ^[0-9]+$ ]] && [ "$LOST" -lt "$NODE_COUNT" ] || { echo "lost node must be in configured node range" >&2; exit 2; }
+    [[ "$WARMUP" =~ ^[0-9]+$ ]] || { echo "warmup must be a non-negative integer" >&2; exit 2; }
+    [[ "$ITERATIONS" =~ ^[1-9][0-9]*$ ]] || { echo "iterations must be a positive integer" >&2; exit 2; }
+    require_binary wise_code_codec_benchmark
+    prepare_runtime_libs "$BUILD/wise_code_codec_benchmark"
+    stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+    output="$STATE/results/codec-throughput-client-${CLIENT_IP}-lost${LOST}-${stamp}.csv"
+    remote_output="$REMOTE_RESULTS/codec-throughput-lost${LOST}-${stamp}.csv"
+    mkdir -p "$STATE/results"
+    remote "$CLIENT_IP" "mkdir -p '$REMOTE_BIN' '$REMOTE_LIB' '$REMOTE_CONFIG' '$REMOTE_RESULTS'"
+    rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_codec_benchmark" "$SSH_USER@$CLIENT_IP:$REMOTE_BIN/"
+    rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$CLIENT_IP:$REMOTE_LIB/"
+    rsync_retry -a -e "$RSYNC_SSH" "$ARTIFACT_SOURCE" "$SSH_USER@$CLIENT_IP:$REMOTE_CONFIG/"
+    echo "Running pure WiseCode encode/decode on client host $CLIENT_IP..."
+    remote_once "$CLIENT_IP" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_codec_benchmark' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --chunk-bytes '$CHUNK_BYTES' --lost '$LOST' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --warmup '$WARMUP' --iterations '$ITERATIONS' --output '$remote_output'"
+    rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$CLIENT_IP:$remote_output" "$output"
+    python3 "$ROOT/project/config/summarize_wisecode_codec.py" "$output" "$CLIENT_IP"
+    ;;
+  throughput)
+    MODE="${2:-direct}"; FAILED="${3:-$DEFAULT_FAILED}"; WARMUP="${4:-1}"; ITERATIONS="${5:-5}"
+    [[ "$MODE" = direct || "$MODE" = pipeline ]] || { echo "throughput mode must be direct or pipeline" >&2; exit 2; }
+    [[ "$FAILED" =~ ^[0-9]+$ ]] && [ "$FAILED" -lt "$NODE_COUNT" ] || { echo "failed node must be in configured node range" >&2; exit 2; }
+    [[ "$WARMUP" =~ ^[0-9]+$ ]] || { echo "warmup must be a non-negative integer" >&2; exit 2; }
+    [[ "$ITERATIONS" =~ ^[1-9][0-9]*$ ]] || { echo "iterations must be a positive integer" >&2; exit 2; }
+    require_generated; require_binary wise_code_repair_coordinator
+    BENCHMARK_DIR="$STATE/results/throughput-${MODE}-lost${FAILED}-$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p "$BENCHMARK_DIR"
+    total_runs=$((WARMUP + ITERATIONS))
+    for run in $(seq 1 "$total_runs"); do
+      if [ "$run" -le "$WARMUP" ]; then phase=warmup; sample="$run"; else phase=sample; sample=$((run-WARMUP)); fi
+      echo "Throughput $phase $sample: reset and repair $MODE lost node $FAILED"
+      "$0" reset "$FAILED" >"$BENCHMARK_DIR/${phase}-${sample}-reset.log" 2>&1
+      before="$(find "$STATE/results" -maxdepth 1 -type f -name "${MODE}-lost${FAILED}-*.csv" -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+      "$0" repair "$MODE" "$FAILED" >"$BENCHMARK_DIR/${phase}-${sample}-repair.log" 2>&1
+      result="$(find "$STATE/results" -maxdepth 1 -type f -name "${MODE}-lost${FAILED}-*.csv" -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
+      [ -n "$result" ] && [ "$result" != "$before" ] || { echo "repair result CSV was not created; see $BENCHMARK_DIR/${phase}-${sample}-repair.log" >&2; exit 1; }
+      cp "$result" "$BENCHMARK_DIR/${phase}-${sample}.csv"
+    done
+    python3 "$ROOT/project/config/summarize_wisecode_throughput.py" "$BENCHMARK_DIR" "$MODE" "$FAILED"
     ;;
   reset)
     validate_local; require_generated; FAILED="${2:-$DEFAULT_FAILED}"
