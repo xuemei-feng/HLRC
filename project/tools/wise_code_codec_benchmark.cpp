@@ -42,7 +42,7 @@ void print_help(std::ostream& out) {
         << "  --warmup N            Unmeasured operations (default: 1)\n"
         << "  --iterations N        Measured operations (default: 3)\n"
         << "  --lost N              Lost chunk index, 0..99 (default: 0)\n"
-        << "  --compute-kernel NAME scalar|optimized|simd-shift|simd (default: simd)\n"
+        << "  --compute-kernel NAME scalar|optimized|simd-shift|simd|simd-fused4|simd-fused8 (default: simd)\n"
         << "  --compute-workers N   Encode/decode workers (default: 16)\n"
         << "  --output PATH|-       CSV destination (default: stdout)\n"
         << "  --artifact PATH       Coefficient artifact\n"
@@ -61,7 +61,9 @@ S::BulkRecoveryKernel parse_kernel(const std::string& value) {
     if (value == "optimized") return S::BulkRecoveryKernel::Optimized;
     if (value == "simd-shift") return S::BulkRecoveryKernel::SimdShift;
     if (value == "simd") return S::BulkRecoveryKernel::Simd;
-    throw std::invalid_argument("--compute-kernel must be scalar, optimized, simd-shift, or simd");
+    if (value == "simd-fused4") return S::BulkRecoveryKernel::SimdFused4;
+    if (value == "simd-fused8") return S::BulkRecoveryKernel::SimdFused8;
+    throw std::invalid_argument("invalid --compute-kernel; see --help");
 }
 Options parse_options(int argc, char** argv) {
     Options o;
@@ -141,7 +143,16 @@ void write_row(std::ostream& out, const std::string& operation, const Options& o
         << o.chunk_bytes << ',' << o.compute_workers << ',' << S::bulk_recovery_kernel_name(o.compute_kernel) << ','
         << o.warmup << ',' << o.iterations << ',' << payload << ',' << helpers << ',' << std::fixed << std::setprecision(6)
         << s.mean << ',' << s.median << ',' << s.p95 << ',' << s.p99 << ',' << s.minimum << ',' << s.maximum << ','
-        << ops << ',' << (static_cast<double>(payload) * ops / 1048576.0) << ',' << scope << '\n';
+        << ops << ',' << (static_cast<double>(payload) * ops / 1048576.0) << ',' << scope << ',';
+    if (operation == "decode") {
+        out << S::bulk_recovery_kernel_name(S::effective_bulk_recovery_kernel(o.compute_kernel));
+    }
+    out << ',';
+    for (std::size_t i = 0; i < t.microseconds.size(); ++i) {
+        if (i != 0U) out << ';';
+        out << t.microseconds[i];
+    }
+    out << '\n';
 }
 int run(const Options& o) {
     C::Encoder encoder(o.artifact); S::Repairer repairer(o.artifact);
@@ -154,7 +165,7 @@ int run(const Options& o) {
     const auto decode = benchmark_decode(o, repairer, chunks, subchunk_bytes);
     std::ofstream file; std::ostream* out = &std::cout;
     if (o.output != "-") { file.open(o.output, std::ios::trunc); if (!file) throw std::runtime_error("cannot open output file: " + o.output); out = &file; }
-    *out << "operation,n,k,lost,chunk_bytes,compute_workers,compute_kernel,warmup,iterations,payload_bytes_per_operation,helper_bytes_per_operation,mean_us_per_operation,median_us_per_operation,p95_us_per_operation,p99_us_per_operation,min_us_per_operation,max_us_per_operation,operations_per_second,effective_payload_mib_per_second,measured_scope\n";
+    *out << "operation,n,k,lost,chunk_bytes,compute_workers,compute_kernel,warmup,iterations,payload_bytes_per_operation,helper_bytes_per_operation,mean_us_per_operation,median_us_per_operation,p95_us_per_operation,p99_us_per_operation,min_us_per_operation,max_us_per_operation,operations_per_second,effective_payload_mib_per_second,measured_scope,decode_kernel_effective,sample_us\n";
     write_row(*out, "encode", o, encode, W::Structure::kK * o.chunk_bytes, 0U, "Encoder::encode_bulk_bytes_with_reader including output and intermediate allocation");
     write_row(*out, "decode", o, decode, o.chunk_bytes, helper_bytes, "Repairer::recover_bulk_bytes_with_reader including output allocation");
     std::cerr << "Completed bulk codec benchmark; checksum=" << benchmark_sink << '\n'; return 0;

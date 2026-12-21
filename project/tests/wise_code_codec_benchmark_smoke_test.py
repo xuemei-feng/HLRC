@@ -33,6 +33,9 @@ def main():
                        "min_us_per_operation", "max_us_per_operation",
                        "operations_per_second", "effective_payload_mib_per_second"]
     for row in rows:
+        samples = [float(value) for value in row["sample_us"].split(";")]
+        require(len(samples) == int(row["iterations"]) and all(value > 0 for value in samples),
+                "expected positive timings for each measured iteration")
         for field in positive_fields:
             require(float(row[field]) > 0.0, f"{row['operation']} {field} was not positive")
 

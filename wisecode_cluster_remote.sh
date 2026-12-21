@@ -41,13 +41,16 @@ Usage: ./wisecode_cluster_remote.sh ACTION [arguments]
   mesh-check                   Verify the full helper-to-helper TCP mesh
   repair direct|pipeline [N]   Run one repair for failed node N
   throughput MODE [N] [W] [I]  Benchmark end-to-end cluster decode
-  codec-throughput [N] [W] [I] Benchmark pure encode/decode on the client host
+  codec-throughput [N] [W] [I] [KERNEL]
+                               Benchmark pure encode/decode on the client host
   reset [N]                    Stop, restore initial placement N, remove replacement, restart
   collect [DESTINATION]        Collect helper logs and placement/results
   stop                         Stop WiseCode helpers only; preserve all data
 
 Environment:
   WISECODE_CONFIG, WISECODE_STATE, WISECODE_BUILD, PARALLEL, STARTUP_TIMEOUT
+  WISECODE_DIRECT_KERNEL=simd|simd-fused4|simd-fused8 (direct repair only)
+  WISECODE_CODEC_HOST (pure codec host; defaults to topology.client_ip)
 EOF
 }
 
@@ -329,8 +332,10 @@ PY
     stamp="$(date -u +%Y%m%dT%H%M%SZ)"; output="$STATE/results/${MODE}-lost${FAILED}-${stamp}.csv"
     mkdir -p "$STATE/results"
     if [ "$MODE" = direct ]; then
+      KERNEL="${WISECODE_DIRECT_KERNEL:-simd}"
+      case "$KERNEL" in simd|simd-fused4|simd-fused8) ;; *) echo "invalid direct kernel: $KERNEL" >&2; exit 2 ;; esac
       remote_output="$REMOTE_RESULTS/${MODE}-lost${FAILED}-${stamp}.csv"
-      remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --logical-chunk-bytes '$LOGICAL_BYTES' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
+      remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --logical-chunk-bytes '$LOGICAL_BYTES' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel '$KERNEL' --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
       rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$remote_output" "$output"
       rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$REMOTE_CONFIG/placement.active.csv" "$STATE/config/placement.active.csv"
     else
@@ -342,24 +347,26 @@ PY
     python3 "$FORMATTER" "$output" "$FAILED" "$TARGET_MODE" "$NETWORK_RATE"
     ;;
   codec-throughput)
-    LOST="${2:-0}"; WARMUP="${3:-2}"; ITERATIONS="${4:-10}"
+    CODEC_HOST="${WISECODE_CODEC_HOST:-$CLIENT_IP}"
+    LOST="${2:-0}"; WARMUP="${3:-2}"; ITERATIONS="${4:-10}"; KERNEL="${5:-simd}"
+    case "$KERNEL" in simd|simd-fused4|simd-fused8) ;; *) echo "invalid codec kernel: $KERNEL" >&2; exit 2 ;; esac
     [[ "$LOST" =~ ^[0-9]+$ ]] && [ "$LOST" -lt "$NODE_COUNT" ] || { echo "lost node must be in configured node range" >&2; exit 2; }
     [[ "$WARMUP" =~ ^[0-9]+$ ]] || { echo "warmup must be a non-negative integer" >&2; exit 2; }
     [[ "$ITERATIONS" =~ ^[1-9][0-9]*$ ]] || { echo "iterations must be a positive integer" >&2; exit 2; }
     require_binary wise_code_codec_benchmark
     prepare_runtime_libs "$BUILD/wise_code_codec_benchmark"
     stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-    output="$STATE/results/codec-throughput-client-${CLIENT_IP}-lost${LOST}-${stamp}.csv"
-    remote_output="$REMOTE_RESULTS/codec-throughput-lost${LOST}-${stamp}.csv"
+    output="$STATE/results/codec-throughput-client-${CODEC_HOST}-lost${LOST}-${KERNEL}-${stamp}.csv"
+    remote_output="$REMOTE_RESULTS/codec-throughput-lost${LOST}-${KERNEL}-${stamp}.csv"
     mkdir -p "$STATE/results"
-    remote "$CLIENT_IP" "mkdir -p '$REMOTE_BIN' '$REMOTE_LIB' '$REMOTE_CONFIG' '$REMOTE_RESULTS'"
-    rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_codec_benchmark" "$SSH_USER@$CLIENT_IP:$REMOTE_BIN/"
-    rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$CLIENT_IP:$REMOTE_LIB/"
-    rsync_retry -a -e "$RSYNC_SSH" "$ARTIFACT_SOURCE" "$SSH_USER@$CLIENT_IP:$REMOTE_CONFIG/"
-    echo "Running pure WiseCode encode/decode on client host $CLIENT_IP..."
-    remote_once "$CLIENT_IP" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_codec_benchmark' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --chunk-bytes '$CHUNK_BYTES' --lost '$LOST' --compute-kernel simd --compute-workers '$COMPUTE_WORKERS' --warmup '$WARMUP' --iterations '$ITERATIONS' --output '$remote_output'"
-    rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$CLIENT_IP:$remote_output" "$output"
-    python3 "$ROOT/project/config/summarize_wisecode_codec.py" "$output" "$CLIENT_IP"
+    remote "$CODEC_HOST" "mkdir -p '$REMOTE_BIN' '$REMOTE_LIB' '$REMOTE_CONFIG' '$REMOTE_RESULTS'"
+    rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_codec_benchmark" "$SSH_USER@$CODEC_HOST:$REMOTE_BIN/"
+    rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$CODEC_HOST:$REMOTE_LIB/"
+    rsync_retry -a -e "$RSYNC_SSH" "$ARTIFACT_SOURCE" "$SSH_USER@$CODEC_HOST:$REMOTE_CONFIG/"
+    echo "Running pure WiseCode encode/decode on client host $CODEC_HOST..."
+    remote_once "$CODEC_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_codec_benchmark' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --chunk-bytes '$CHUNK_BYTES' --lost '$LOST' --compute-kernel '$KERNEL' --compute-workers '$COMPUTE_WORKERS' --warmup '$WARMUP' --iterations '$ITERATIONS' --output '$remote_output'"
+    rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$CODEC_HOST:$remote_output" "$output"
+    python3 "$ROOT/project/config/summarize_wisecode_codec.py" "$output" "$CODEC_HOST"
     ;;
   throughput)
     MODE="${2:-direct}"; FAILED="${3:-$DEFAULT_FAILED}"; WARMUP="${4:-1}"; ITERATIONS="${5:-5}"

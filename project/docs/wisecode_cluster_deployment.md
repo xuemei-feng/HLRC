@@ -73,6 +73,23 @@ Use `reset 4` before testing the second repair traffic class. A run must not reu
 an already committed `placement.active.csv`, because helpers load placement only
 at process startup.
 
+## Compare pure decode kernels
+
+Build `wise_code_codec_benchmark`, then compare the default AVX2 path and the
+optional source-major kernels on the same client host:
+
+```sh
+./wisecode_cluster_remote.sh codec-throughput 0 2 10 simd
+./wisecode_cluster_remote.sh codec-throughput 0 2 10 simd-fused4
+./wisecode_cluster_remote.sh codec-throughput 0 2 10 simd-fused8
+```
+
+The fused kernels apply to bulk single-chunk decode in the (100,96) build;
+encoding and pipeline repair are unchanged. The CSV records the effective
+decode kernel. For a deployed direct repair, rebuild and deploy the coordinator,
+then set `WISECODE_DIRECT_KERNEL=simd-fused8` on the `repair direct` or
+`throughput direct` command. The default remains `simd`.
+
 ## Safety and checks
 
 - `validate` rejects a host count other than 100, duplicates, malformed addresses,

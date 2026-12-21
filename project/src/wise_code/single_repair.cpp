@@ -37,6 +37,12 @@ Repairer::Repairer(const std::string& artifact_path)
         plans_[lost] = build_plan(lost);
         bulk_coefficients_[lost] = build_bulk_coefficients(plans_[lost]);
         output_coefficients_[lost] = organize_bulk_coefficients(bulk_coefficients_[lost]);
+#if WISE_CODE_HAS_AVX2_TARGET
+        if constexpr (Structure::kAlpha == 16U) {
+            fused_plans_[lost][0] = build_fused_plan(lost, 4U);
+            fused_plans_[lost][1] = build_fused_plan(lost, 8U);
+        }
+#endif
     }
 }
 
@@ -124,6 +130,30 @@ Repairer::OutputCoefficients Repairer::organize_bulk_coefficients(
         }
     }
     return result;
+}
+
+Repairer::FusedPlan Repairer::build_fused_plan(std::size_t lost, std::size_t width) const {
+    FusedPlan plan(Structure::kAlpha / width);
+    const auto& coefficients = bulk_coefficients_[lost];
+    for (std::size_t group = 0; group < plan.size(); ++group) {
+        auto& entry = plan[group];
+        for (std::size_t slot = 0; slot < width; ++slot) {
+            const auto index = group * width + slot;
+            // Put outputs differing in the repaired digit in the same group.
+            entry.outputs[slot] = plans_[lost].s == 0U ? index :
+                (index % Structure::kM) * Structure::kM + index / Structure::kM;
+        }
+        for (std::size_t input = 0; input < coefficients.size(); ++input) {
+            FusedInput term{input};
+            bool used = false;
+            for (std::size_t slot = 0; slot < width; ++slot) {
+                term.coefficients[slot] = coefficients[input].outputs[entry.outputs[slot]];
+                used |= term.coefficients[slot] != GF16::kZero;
+            }
+            if (used) entry.inputs.push_back(term);
+        }
+    }
+    return plan;
 }
 
 namespace {
@@ -347,6 +377,63 @@ void native_to_big_endian_avx2(std::uint8_t* destination, std::size_t bytes) noe
         destination[offset + 1U] = static_cast<std::uint8_t>(value & 0xFFU);
     }
 }
+struct FusedTerm {
+    std::uint8_t* destination;
+    const CoefficientLookup* lookup;
+    GF16::Element coefficient;
+};
+
+__attribute__((target("avx2"), always_inline))
+inline __m256i multiply_prepared_avx2(const __m256i (&indices)[4],
+                                    const CoefficientLookup& lookup) noexcept {
+    auto product = _mm256_setzero_si256();
+    for (int p = 0; p < 4; ++p) {
+        const auto lo = _mm256_broadcastsi128_si256(_mm_load_si128(
+            reinterpret_cast<const __m128i*>(lookup[p].low.data())));
+        const auto hi = _mm256_broadcastsi128_si256(_mm_load_si128(
+            reinterpret_cast<const __m128i*>(lookup[p].high.data())));
+        product = _mm256_xor_si256(product, _mm256_unpacklo_epi8(
+            _mm256_shuffle_epi8(lo, indices[p]), _mm256_shuffle_epi8(hi, indices[p])));
+    }
+    return product;
+}
+
+__attribute__((target("avx2")))
+void accumulate_fused_avx2(const std::uint8_t* source, std::size_t bytes,
+                          const FusedTerm* terms, std::size_t count) noexcept {
+    if (count == 1U) {
+        accumulate_table_avx2(source, terms[0].destination, bytes,
+                              terms[0].coefficient, *terms[0].lookup);
+        return;
+    }
+    const auto swap = _mm256_setr_epi8(
+        1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14,
+        1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14);
+    const auto zero = _mm256_setzero_si256();
+    const auto mask = _mm256_set1_epi16(15);
+    std::size_t offset = 0;
+    for (; offset + 32U <= bytes; offset += 32U) {
+        const auto value = _mm256_shuffle_epi8(_mm256_loadu_si256(
+            reinterpret_cast<const __m256i*>(source + offset)), swap);
+        const __m256i indices[4] = {
+            _mm256_packus_epi16(_mm256_and_si256(value, mask), zero),
+            _mm256_packus_epi16(_mm256_and_si256(_mm256_srli_epi16(value, 4), mask), zero),
+            _mm256_packus_epi16(_mm256_and_si256(_mm256_srli_epi16(value, 8), mask), zero),
+            _mm256_packus_epi16(_mm256_srli_epi16(value, 12), zero)};
+        for (std::size_t i = 0; i < count; ++i) {
+            auto* dest = reinterpret_cast<__m256i*>(terms[i].destination + offset);
+            const auto product = terms[i].coefficient == GF16::kOne ? value :
+                multiply_prepared_avx2(indices, *terms[i].lookup);
+            _mm256_storeu_si256(dest, _mm256_xor_si256(_mm256_loadu_si256(dest), product));
+        }
+    }
+    if (offset != bytes) {
+        for (std::size_t i = 0; i < count; ++i) {
+            accumulate_table_avx2(source + offset, terms[i].destination + offset,
+                                  bytes - offset, terms[i].coefficient, *terms[i].lookup);
+        }
+    }
+}
 #endif
 }  // namespace
 
@@ -356,14 +443,22 @@ const char* bulk_recovery_kernel_name(BulkRecoveryKernel kernel) noexcept {
         case BulkRecoveryKernel::Optimized: return "optimized";
         case BulkRecoveryKernel::SimdShift: return "simd-shift";
         case BulkRecoveryKernel::Simd: return "simd";
+        case BulkRecoveryKernel::SimdFused4: return "simd-fused4";
+        case BulkRecoveryKernel::SimdFused8: return "simd-fused8";
     }
     return "unknown";
 }
 
 BulkRecoveryKernel effective_bulk_recovery_kernel(BulkRecoveryKernel requested) noexcept {
     if (requested != BulkRecoveryKernel::Simd &&
-        requested != BulkRecoveryKernel::SimdShift) return requested;
+        requested != BulkRecoveryKernel::SimdShift &&
+        requested != BulkRecoveryKernel::SimdFused4 &&
+        requested != BulkRecoveryKernel::SimdFused8) return requested;
 #if WISE_CODE_HAS_AVX2_TARGET
+    if (Structure::kAlpha != 16U && (requested == BulkRecoveryKernel::SimdFused4 ||
+                                    requested == BulkRecoveryKernel::SimdFused8)) {
+        requested = BulkRecoveryKernel::Simd;
+    }
     __builtin_cpu_init();
     return __builtin_cpu_supports("avx2") ? requested : BulkRecoveryKernel::Optimized;
 #else
@@ -464,13 +559,54 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
         }
     };
     constexpr std::size_t kParallelThresholdBytes = 64U * 1024U;
+    std::size_t tasks = Structure::kAlpha;
+#if WISE_CODE_HAS_AVX2_TARGET
+    const bool fused = effective_kernel == BulkRecoveryKernel::SimdFused4 ||
+                       effective_kernel == BulkRecoveryKernel::SimdFused8;
+    const std::size_t width = effective_kernel == BulkRecoveryKernel::SimdFused8 ? 8U : 4U;
+    const auto& fused_plan = fused_plans_[lost][width == 8U ? 1U : 0U];
+    const auto groups = fused_plan.size();
+    constexpr std::size_t kFusedTileBytes = 64U * 1024U;
+    const auto tiles = 1U + (subchunk_bytes - 1U) / kFusedTileBytes;
+    if (fused) tasks = groups * tiles;
+#endif
+    const auto recover_task = [&](std::size_t task) {
+#if WISE_CODE_HAS_AVX2_TARGET
+        if (fused) {
+            // Each task owns a disjoint output group and byte range.
+            const auto group = task % groups;
+            const auto tile = task / groups * kFusedTileBytes;
+            const auto bytes = std::min(kFusedTileBytes, subchunk_bytes - tile);
+            const auto& tables = nibble_tables();
+            std::array<std::uint8_t*, 8> destinations{};
+            const auto& entry = fused_plan[group];
+            for (std::size_t i = 0; i < width; ++i) {
+                destinations[i] = recovered.data() + entry.outputs[i] * subchunk_bytes + tile;
+            }
+            for (const auto& input : entry.inputs) {
+                std::array<FusedTerm, 8> terms;
+                std::size_t count = 0;
+                for (std::size_t i = 0; i < width; ++i) {
+                    const auto coefficient = input.coefficients[i];
+                    if (coefficient != GF16::kZero) {
+                        terms[count++] = {destinations[i], &tables[coefficient], coefficient};
+                    }
+                }
+                accumulate_fused_avx2(inputs[input.input_index].data + tile, bytes, terms.data(), count);
+            }
+            for (std::size_t i = 0; i < width; ++i) {
+                native_to_big_endian_avx2(destinations[i], bytes);
+            }
+            return;
+        }
+#endif
+        recover_output(task);
+    };
     const std::size_t worker_count = subchunk_bytes < kParallelThresholdBytes
-        ? 1U : std::min({options.workers, Structure::kAlpha,
+        ? 1U : std::min({options.workers, tasks,
                          std::max<std::size_t>(1U, std::thread::hardware_concurrency())});
     if (worker_count == 1U) {
-        for (std::size_t output = 0; output < Structure::kAlpha; ++output) {
-            recover_output(output);
-        }
+        for (std::size_t task = 0; task < tasks; ++task) recover_task(task);
         return recovered;
     }
 
@@ -479,9 +615,8 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
     try {
         for (std::size_t worker = 0; worker < worker_count; ++worker) {
             workers.emplace_back([&, worker] {
-                for (std::size_t output = worker; output < Structure::kAlpha;
-                     output += worker_count) {
-                    recover_output(output);
+                for (std::size_t task = worker; task < tasks; task += worker_count) {
+                    recover_task(task);
                 }
             });
         }
@@ -531,7 +666,9 @@ std::vector<std::uint8_t> Repairer::compute_partial_slice(
     }
     const std::size_t bytes = symbols * GF16::kSerializedElementSize;
     std::vector<std::uint8_t> result(Structure::kAlpha * bytes, 0U);
-    const auto effective = effective_bulk_recovery_kernel(kernel);
+    const bool fused = kernel == BulkRecoveryKernel::SimdFused4 ||
+                       kernel == BulkRecoveryKernel::SimdFused8;
+    const auto effective = effective_bulk_recovery_kernel(fused ? BulkRecoveryKernel::Simd : kernel);
     for (std::size_t i = 0; i < input_indices.size(); ++i) {
         const auto index = input_indices[i];
         if (index >= bulk_coefficients_[lost].size() || inputs[i].data == nullptr ||
