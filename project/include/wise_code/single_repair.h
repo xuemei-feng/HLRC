@@ -87,6 +87,10 @@ public:
         std::size_t lost, std::size_t symbols_per_subchunk,
         const BulkHelperReader& reader,
         BulkRecoveryOptions options = {}) const;
+    void recover_bulk_bytes_into_with_reader(
+        std::size_t lost, std::size_t symbols_per_subchunk,
+        const BulkHelperReader& reader, std::uint8_t* recovered,
+        std::size_t recovered_size, BulkRecoveryOptions options = {}) const;
     std::vector<std::uint8_t> recover_bulk_bytes_scalar_with_reader(
         std::size_t lost, std::size_t symbols_per_subchunk,
         const BulkHelperReader& reader) const;

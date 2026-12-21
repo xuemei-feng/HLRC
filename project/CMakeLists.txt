@@ -1790,6 +1790,46 @@ target_compile_options(wise_code_step7_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_step7_test COMMAND wise_code_step7_test)
 set_tests_properties(wise_code_step7_test PROPERTIES TIMEOUT 300)
 
+# WiseCode MiB-scale systematic bulk encoding and single-chunk decoding.
+add_library(wise_code_bulk_codec STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wise_code/bulk_codec.cpp)
+target_include_directories(wise_code_bulk_codec PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(wise_code_bulk_codec PUBLIC wise_code_reference_codec Threads::Threads)
+
+add_executable(wise_code_bulk_codec_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_bulk_codec_test.cpp)
+target_link_libraries(wise_code_bulk_codec_test PRIVATE wise_code_bulk_codec wise_code_step6)
+target_compile_definitions(wise_code_bulk_codec_test PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+add_test(NAME wise_code_bulk_codec_test COMMAND wise_code_bulk_codec_test)
+set_tests_properties(wise_code_bulk_codec_test PROPERTIES TIMEOUT 60)
+
+add_executable(wise_code_bulk_codec_benchmark
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_bulk_codec_benchmark.cpp)
+target_link_libraries(wise_code_bulk_codec_benchmark PRIVATE wise_code_bulk_codec wise_code_step6)
+target_compile_definitions(wise_code_bulk_codec_benchmark PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+add_test(NAME wise_code_bulk_codec_benchmark_smoke_test
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_bulk_codec_benchmark_smoke_test.py
+            $<TARGET_FILE:wise_code_bulk_codec_benchmark>
+            ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+set_tests_properties(wise_code_bulk_codec_benchmark_smoke_test PROPERTIES TIMEOUT 60)
+
+# WiseCode in-memory reference encoding throughput baseline.
+add_executable(wise_code_encode_benchmark
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_encode_benchmark.cpp)
+target_link_libraries(wise_code_encode_benchmark PRIVATE wise_code_reference_codec)
+target_compile_definitions(wise_code_encode_benchmark PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json")
+
+add_test(NAME wise_code_encode_benchmark_smoke_test
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_encode_benchmark_smoke_test.py
+            $<TARGET_FILE:wise_code_encode_benchmark>
+            ${CMAKE_CURRENT_SOURCE_DIR}/config/wise_code_n100_k96_m4_a16_coefficients.json)
+set_tests_properties(wise_code_encode_benchmark_smoke_test PROPERTIES TIMEOUT 60)
+
 # WiseCode single-chunk in-memory repair compute baseline.
 add_executable(wise_code_single_repair_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_single_repair_benchmark.cpp)

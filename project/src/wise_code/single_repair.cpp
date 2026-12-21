@@ -374,6 +374,22 @@ BulkRecoveryKernel effective_bulk_recovery_kernel(BulkRecoveryKernel requested) 
 std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
     std::size_t lost, std::size_t symbols_per_subchunk,
     const BulkHelperReader& reader, BulkRecoveryOptions options) const {
+    if (symbols_per_subchunk == 0U ||
+        symbols_per_subchunk > std::numeric_limits<std::size_t>::max() /
+            GF16::kSerializedElementSize / Structure::kAlpha) {
+        throw std::invalid_argument("invalid symbols per subchunk");
+    }
+    std::vector<std::uint8_t> recovered(
+        Structure::kAlpha * symbols_per_subchunk * GF16::kSerializedElementSize);
+    recover_bulk_bytes_into_with_reader(lost, symbols_per_subchunk, reader,
+                                        recovered.data(), recovered.size(), options);
+    return recovered;
+}
+
+void Repairer::recover_bulk_bytes_into_with_reader(
+    std::size_t lost, std::size_t symbols_per_subchunk,
+    const BulkHelperReader& reader, std::uint8_t* recovered_data,
+    std::size_t recovered_size, BulkRecoveryOptions options) const {
     if (!reader) throw std::invalid_argument("bulk helper reader must not be empty");
     if (lost >= Structure::kN) throw std::invalid_argument("lost chunk index out of range");
     if (symbols_per_subchunk == 0U) {
@@ -402,13 +418,16 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
         inputs.push_back(input);
     }
 
-    std::vector<std::uint8_t> recovered(
-        Structure::kAlpha * subchunk_bytes, static_cast<std::uint8_t>(0U));
+    const std::size_t expected_size = Structure::kAlpha * subchunk_bytes;
+    if (recovered_data == nullptr || recovered_size != expected_size) {
+        throw std::invalid_argument("bulk recovered output view has invalid size");
+    }
+    std::memset(recovered_data, 0, recovered_size);
     const auto& tables = fast_field_tables();
     const auto accumulate = [&](std::size_t output, std::size_t input_index,
                                 GF16::Element coefficient) {
         const auto* source = inputs[input_index].data;
-        auto* destination = recovered.data() + output * subchunk_bytes;
+        auto* destination = recovered_data + output * subchunk_bytes;
         for (std::size_t offset = 0; offset < subchunk_bytes; offset += 2U) {
             const auto input_value = static_cast<GF16::Element>(
                 (static_cast<GF16::Element>(source[offset]) << 8U) |
@@ -430,14 +449,14 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
                 if (coefficient != GF16::kZero) accumulate(output, input, coefficient);
             }
         }
-        return recovered;
+        return;
     }
 
     const auto recover_output = [&](std::size_t output) {
         if (effective_kernel == BulkRecoveryKernel::SimdShift ||
             effective_kernel == BulkRecoveryKernel::Simd) {
 #if WISE_CODE_HAS_AVX2_TARGET
-            auto* destination = recovered.data() + output * subchunk_bytes;
+            auto* destination = recovered_data + output * subchunk_bytes;
             if (effective_kernel == BulkRecoveryKernel::SimdShift) {
                 for (const auto& item : output_coefficients_[lost][output]) {
                     accumulate_avx2(inputs[item.input_index].data, destination,
@@ -471,7 +490,7 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
         for (std::size_t output = 0; output < Structure::kAlpha; ++output) {
             recover_output(output);
         }
-        return recovered;
+        return;
     }
 
     std::vector<std::thread> workers;
@@ -490,7 +509,7 @@ std::vector<std::uint8_t> Repairer::recover_bulk_bytes_with_reader(
         throw;
     }
     for (auto& worker : workers) worker.join();
-    return recovered;
+    return;
 }
 
 std::vector<std::uint8_t> Repairer::recover_bulk_bytes_scalar_with_reader(

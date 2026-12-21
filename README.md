@@ -242,6 +242,33 @@ The systematic encoder forms the data-side product densely in `O(64 * 1536)` fie
 For the full construction rationale, exact guarantees, and step-by-step status, see `project/docs/wise_code_baseline.md`. The main sources are in `project/include/wise_code/`, `project/src/wise_code/`, `project/tools/`, and `project/tests/`.
 
 
+### MiB-scale bulk codec throughput
+
+`wise_code_bulk_codec_benchmark` measures systematic encoding and low-traffic single-chunk recovery with real contiguous chunks. The default chunk size is 16 MiB, split into 16 contiguous 1 MiB subchunks. Setup, allocation, input generation, and correctness verification are outside the timed region. Use one worker for the closest comparison with the single-threaded HLRC microbenchmark:
+
+```sh
+cmake --build build-release --parallel 2 --target wise_code_bulk_codec_benchmark
+./build-release/wise_code_bulk_codec_benchmark \
+  --chunk-bytes 16777216 --workers 1 --warmup 1 --iterations 3 \
+  --operation both --lost 0 --output /tmp/wise_code_bulk.csv
+```
+
+The encoding row reports useful input throughput using `96 * chunk_bytes`; the decoding row reports recovered-output throughput using one `chunk_bytes`, matching the HLRC numerator conventions. It also reports actual low-traffic helper bytes. `--workers 1` is the comparison baseline; larger values measure aggregate multi-thread throughput and must not be compared with a single-thread HLRC result. The benchmark requires roughly 1.7 GiB for 100 chunks plus encoding workspace at the default size.
+
+### Reference encoding throughput baseline
+
+The `wise_code_encode_benchmark` executable measures steady-state `Encoder::encode` throughput. Encoder setup, input generation, and correctness verification are outside the timed region. Build and run it in Release mode:
+
+```sh
+cmake -S project -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release --parallel 2 --target wise_code_encode_benchmark
+./build-release/wise_code_encode_benchmark \
+  --lanes 64 --warmup 20 --iterations 100 \
+  --output /tmp/wise_code_encode.csv
+```
+
+`--lanes` is a serial batch of independent stripes, not a worker count. The CSV reports stripes per second, useful input throughput (3072 bytes per stripe), and parity output throughput (128 bytes per stripe). This is a fixed 32-byte-chunk reference-codec microbenchmark, not a MiB-scale bulk encoding benchmark.
+
 ### Single-chunk in-memory repair performance baseline (phase 1)
 
 The `wise_code_single_repair_benchmark` executable measures fixed-configuration in-memory compute. Build it in Release mode and run, for example:

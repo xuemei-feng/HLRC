@@ -18,3 +18,5 @@ project/build/
 /build/
 /build-release/
 /wisecode-runtime/
+project/.cache/
+project/build-ppr/
