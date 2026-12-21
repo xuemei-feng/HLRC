@@ -1806,6 +1806,19 @@ target_compile_options(wise_code_step7_test PRIVATE -UNDEBUG)
 add_test(NAME wise_code_step7_test COMMAND wise_code_step7_test)
 set_tests_properties(wise_code_step7_test PROPERTIES TIMEOUT 300)
 
+# WiseCode full-chunk bulk encode/direct-repair throughput benchmark.
+add_executable(wise_code_codec_benchmark
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_codec_benchmark.cpp)
+target_link_libraries(wise_code_codec_benchmark PRIVATE wise_code_step6)
+target_compile_definitions(wise_code_codec_benchmark PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
+add_test(NAME wise_code_codec_benchmark_smoke_test
+    COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/wise_code_codec_benchmark_smoke_test.py
+            $<TARGET_FILE:wise_code_codec_benchmark>
+            ${WISE_CODE_ARTIFACT_FILE})
+set_tests_properties(wise_code_codec_benchmark_smoke_test PROPERTIES TIMEOUT 60)
+
 # WiseCode single-chunk in-memory repair compute baseline.
 add_executable(wise_code_single_repair_benchmark
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_single_repair_benchmark.cpp)

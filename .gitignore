@@ -19,3 +19,5 @@ project/build/
 /build-release/
 /wisecode-runtime/
 /build-wise106/
+build-wisecode-throughput/
+project/.cache/clangd/

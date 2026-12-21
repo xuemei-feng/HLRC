@@ -185,12 +185,56 @@ void test_reference_encoder() {
 
 }
 
+
+void test_bulk_encoder() {
+    R::Encoder encoder(WISE_CODE_ARTIFACT_PATH);
+    for (const std::size_t symbols : {1U, 33U}) {
+        for (const std::size_t workers : {1U, 3U}) {
+            const std::size_t subchunk_bytes = symbols * GF::kSerializedElementSize;
+            std::vector<std::vector<std::uint8_t>> streams(
+                W::Structure::kK, std::vector<std::uint8_t>(W::Structure::kAlpha * subchunk_bytes));
+            std::vector<R::DataChunks> lanes(symbols);
+            for (std::size_t lane = 0; lane < symbols; ++lane) {
+                for (std::size_t chunk = 0; chunk < W::Structure::kK; ++chunk) {
+                    for (std::size_t subchunk = 0; subchunk < W::Structure::kAlpha; ++subchunk) {
+                        const auto value = static_cast<GF::Element>(
+                            (lane * 1049U + chunk * 257U + subchunk * 4051U + 0x1234U) & 0xffffU);
+                        lanes[lane][chunk][subchunk] = value;
+                        const auto offset = subchunk * subchunk_bytes + lane * 2U;
+                        streams[chunk][offset] = static_cast<std::uint8_t>(value >> 8U);
+                        streams[chunk][offset + 1U] = static_cast<std::uint8_t>(value);
+                    }
+                }
+            }
+            const auto bulk = encoder.encode_bulk_bytes_with_reader(symbols,
+                [&](std::size_t chunk, std::size_t subchunk) {
+                    return R::BulkByteView{streams[chunk].data() + subchunk * subchunk_bytes,
+                                           subchunk_bytes};
+                }, workers);
+            for (std::size_t lane = 0; lane < symbols; ++lane) {
+                const auto scalar = encoder.encode(lanes[lane]);
+                for (std::size_t chunk = 0; chunk < scalar.size(); ++chunk) {
+                    for (std::size_t subchunk = 0; subchunk < W::Structure::kAlpha; ++subchunk) {
+                        const auto offset = subchunk * subchunk_bytes + lane * 2U;
+                        const auto value = static_cast<GF::Element>(
+                            (static_cast<GF::Element>(bulk[chunk][offset]) << 8U) |
+                            bulk[chunk][offset + 1U]);
+                        require(value == scalar[chunk][subchunk],
+                                "bulk and scalar encoders disagree");
+                    }
+                }
+            }
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
     try {
         test_linear_algebra();
         test_reference_encoder();
+        test_bulk_encoder();
         std::cout << "WiseCode Step 5 reference encoder tests passed\n";
         return 0;
     } catch (const std::exception& error) {
