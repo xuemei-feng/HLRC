@@ -1,0 +1,41 @@
+Config path: project/config/parameterConfiguration.xml
+Configuration Parameters:
+  AlignedSize: 4096 bytes
+  UnitSize: 8192 bytes
+  BlockSize: 16777216 bytes
+  alpha: 0
+  z: 4
+  n: 103
+  k: 96
+  r: 3
+  (n, k, r, z): (103, 96, 3, 4)
+  NodeNum: 103 nodes
+  CoordinatorIP: 172.16.2.99
+  ClientIP: 172.16.2.54
+  CoordinatorPort: 55555
+  AppendMode: UNILRC_MODE
+  CodeType: UniformLRC
+Warm-up: 2 iteration(s)
+Measuring: 10 iteration(s)
+
+=== Encoding benchmark rounds ===
+Round 1/10: encode_time_s=1.23873, encode_throughput_MBps=1300.21
+Round 2/10: encode_time_s=1.23471, encode_throughput_MBps=1304.45
+Round 3/10: encode_time_s=1.23929, encode_throughput_MBps=1299.62
+Round 4/10: encode_time_s=1.23858, encode_throughput_MBps=1300.38
+Round 5/10: encode_time_s=1.24518, encode_throughput_MBps=1293.48
+Round 6/10: encode_time_s=1.23289, encode_throughput_MBps=1306.37
+Round 7/10: encode_time_s=1.24254, encode_throughput_MBps=1296.22
+Round 8/10: encode_time_s=1.23165, encode_throughput_MBps=1307.69
+Round 9/10: encode_time_s=1.2365, encode_throughput_MBps=1302.56
+Round 10/10: encode_time_s=1.24838, encode_throughput_MBps=1290.16
+
+=== Encoding benchmark result ===
+CodeType: UniformLRC
+k=96 r=3 z=4 BlockSize=16777216
+encode_time_avg_s: 1.23885
+encode_time_median_s: 1.23873
+encode_time_min_s: 1.23165
+encode_time_max_s: 1.24838
+encode_throughput_avg_MBps: 1300.09
+encode_throughput_median_MBps: 1300.21

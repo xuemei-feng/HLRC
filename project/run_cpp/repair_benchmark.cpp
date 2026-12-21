@@ -1400,14 +1400,14 @@ int main(int argc, char **argv)
       return 1;
     }
     stripe_id = created.front();
-    const double data_mib = static_cast<double>(config->k) * config->BlockSize / (1024.0 * 1024.0);
+    const double data_mb = static_cast<double>(config->k) * config->BlockSize / 1000000.0;
     std::cout << "Encoding result: code=" << config->CodeType
               << ", k=" << config->k << ", r=" << config->r << ", z=" << config->z
               << ", block_size_bytes=" << config->BlockSize << ", stripe=" << stripe_id
               << ", encode_time_s=" << encode_time_seconds
-              << ", encode_throughput_MiBps=";
+              << ", encode_throughput_MBps=";
     if (std::isfinite(encode_time_seconds) && encode_time_seconds > 0.0)
-      std::cout << data_mib / encode_time_seconds;
+      std::cout << data_mb / encode_time_seconds;
     else
       std::cout << "N/A";
     std::cout << std::endl;
@@ -1481,15 +1481,15 @@ int main(int argc, char **argv)
         else
         {
           const double decode_time = breakdown.coefficient_solve_time + breakdown.avx2_encode_time;
-          const double block_mib = config->BlockSize / (1024.0 * 1024.0);
+          const double block_mb = config->BlockSize / 1000000.0;
           std::cout << ", repair_time_s=" << wall_time;
           if (std::isfinite(breakdown.coefficient_solve_time) && breakdown.coefficient_solve_time >= 0.0 &&
               std::isfinite(breakdown.avx2_encode_time) && breakdown.avx2_encode_time > 0.0 &&
-              std::isfinite(decode_time) && std::isfinite(block_mib / decode_time))
+              std::isfinite(decode_time) && std::isfinite(block_mb / decode_time))
             std::cout << ": status=ok, coefficient_solve_s=" << breakdown.coefficient_solve_time
                       << ", table_init_and_reconstruct_s=" << breakdown.avx2_encode_time
                       << ", decode_time_s=" << decode_time
-                      << ", decode_throughput_MiBps=" << block_mib / decode_time;
+                      << ", decode_throughput_MBps=" << block_mb / decode_time;
           else
             std::cout << ": status=timing_unavailable (missing or invalid proxy timing)";
         }

@@ -143,13 +143,21 @@ int main(int argc, char **argv)
     times.push_back(std::chrono::duration<double>(t1 - t0).count());
   }
 
+  const double data_mb = static_cast<double>(k) * block_size / 1000000.0;
+  std::cout << "\n=== Encoding benchmark rounds ===\n";
+  for (std::size_t i = 0; i < times.size(); ++i)
+  {
+    std::cout << "Round " << i + 1 << "/" << times.size()
+              << ": encode_time_s=" << times[i]
+              << ", encode_throughput_MBps=" << (data_mb / times[i]) << '\n';
+  }
+
   std::sort(times.begin(), times.end());
   double sum = std::accumulate(times.begin(), times.end(), 0.0);
   double avg = sum / measure_iters;
   double median = times[static_cast<size_t>(measure_iters / 2)];
   double min_t = times.front();
   double max_t = times.back();
-  double data_mb = static_cast<double>(k) * block_size / 1024.0 / 1024.0;
 
   std::cout << "\n=== Encoding benchmark result ===" << std::endl;
   std::cout << "CodeType: " << cfg->CodeType << std::endl;

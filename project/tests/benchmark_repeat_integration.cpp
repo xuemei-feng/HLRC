@@ -1270,20 +1270,20 @@ int main(int argc, char **argv)
         require(encoding_pos != std::string::npos &&
                 olrc_new.second.find("Encoding result:", encoding_pos + 1) == std::string::npos,
                 "expected exactly one encoding record: " + olrc_new.second);
-        double seconds = 0.0, mib_per_second = 0.0;
+        double seconds = 0.0, mb_per_second = 0.0;
         require(std::sscanf(olrc_new.second.c_str() + encoding_pos,
                             "Encoding result: code=OLRC, k=96, r=3, z=7, block_size_bytes=4096, "
-                            "stripe=9, encode_time_s=%lf, encode_throughput_MiBps=%lf",
-                            &seconds, &mib_per_second) == 2 &&
-                seconds > 0.0 && mib_per_second > 0.0 &&
-                std::abs(seconds * mib_per_second - 0.375) < 1e-5,
+                            "stripe=9, encode_time_s=%lf, encode_throughput_MBps=%lf",
+                            &seconds, &mb_per_second) == 2 &&
+                seconds > 0.0 && mb_per_second > 0.0 &&
+                std::abs(seconds * mb_per_second - 0.393216) < 1e-5,
                 "invalid encoding timing or throughput: " + olrc_new.second);
         for (const int round : {1, 2})
             require(olrc_new.second.find("Single-block decode timing [OLRC] L0, round=" +
                         std::to_string(round) +
                         ", source_blocks=27, block_size_bytes=4096, repair_time_s=0.01: status=ok, "
                         "coefficient_solve_s=0.002, table_init_and_reconstruct_s=0.003, "
-                        "decode_time_s=0.005, decode_throughput_MiBps=0.78125\n") !=
+                        "decode_time_s=0.005, decode_throughput_MBps=0.8192\n") !=
                         std::string::npos, "incorrect single-block timing or throughput: " + olrc_new.second);
         fixture->reset();
         fixture->omit_single_timing = true;
@@ -1294,7 +1294,7 @@ int main(int argc, char **argv)
         require(olrc_reused.second.find("Single-block decode timing [OLRC] L0, round=1, source_blocks=27, "
                                         "block_size_bytes=4096, repair_time_s=0.01: status=timing_unavailable")
                     != std::string::npos &&
-                olrc_reused.second.find("decode_throughput_MiBps=") == std::string::npos,
+                olrc_reused.second.find("decode_throughput_MBps=") == std::string::npos,
                 "missing timing must be reported without throughput: " + olrc_reused.second);
         std::cout << "PASS: OLRC k96 reports encoding only for a new stripe" << std::endl;
 

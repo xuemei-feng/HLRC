@@ -1,0 +1,121 @@
+Configuration Parameters:
+  AlignedSize: 4096 bytes
+  UnitSize: 8192 bytes
+  BlockSize: 16777216 bytes
+  alpha: 0
+  z: 7
+  n: 106
+  k: 96
+  r: 3
+  (n, k, r, z): (106, 96, 3, 7)
+  NodeNum: 106 nodes
+  CoordinatorIP: 172.16.2.99
+  ClientIP: 172.16.2.54
+  CoordinatorPort: 55555
+  AppendMode: UNILRC_MODE
+  CodeType: ALRC
+Current code type: ALRC
+Hello Repair benchmark (ALRC): 172.16.2.54:44444
+[SET437] Client 172.16.2.54:44444 set successfully!
+Encoding result: code=ALRC, k=96, r=3, z=7, block_size_bytes=16777216, stripe=1, encode_time_s=1.75717, encode_throughput_MBps=916.597
+Repair benchmark: code=ALRC, k=96, r=3, z=7, failure=single, stripe=1, repeat=10, warmup=1
+Warmup round 1/1, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Warmup [ALRC] L0: 1.70984 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Warmup [ALRC] G0: 7.02975 s
+Measured round 1/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=1, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.70999: status=ok, coefficient_solve_s=1.3361e-05, table_init_and_reconstruct_s=0.0247618, decode_time_s=0.0247752, decode_throughput_MBps=677.179
+Result [ALRC] L0: 1.70999 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=1, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.01895: status=ok, coefficient_solve_s=5.1824e-05, table_init_and_reconstruct_s=0.345397, decode_time_s=0.345449, decode_throughput_MBps=48.5664
+Result [ALRC] G0: 7.01895 s
+Measured round 2/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=2, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.69983: status=ok, coefficient_solve_s=1.3066e-05, table_init_and_reconstruct_s=0.0252407, decode_time_s=0.0252538, decode_throughput_MBps=664.345
+Result [ALRC] L0: 1.69983 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=2, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.01402: status=ok, coefficient_solve_s=3.661e-05, table_init_and_reconstruct_s=0.349827, decode_time_s=0.349864, decode_throughput_MBps=47.9536
+Result [ALRC] G0: 7.01402 s
+Measured round 3/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=3, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.70299: status=ok, coefficient_solve_s=1.394e-05, table_init_and_reconstruct_s=0.026991, decode_time_s=0.0270049, decode_throughput_MBps=621.266
+Result [ALRC] L0: 1.70299 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=3, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.02415: status=ok, coefficient_solve_s=3.7683e-05, table_init_and_reconstruct_s=0.363367, decode_time_s=0.363405, decode_throughput_MBps=46.1667
+Result [ALRC] G0: 7.02415 s
+Measured round 4/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=4, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.70334: status=ok, coefficient_solve_s=1.2436e-05, table_init_and_reconstruct_s=0.0295061, decode_time_s=0.0295185, decode_throughput_MBps=568.363
+Result [ALRC] L0: 1.70334 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=4, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.02777: status=ok, coefficient_solve_s=3.6112e-05, table_init_and_reconstruct_s=0.363106, decode_time_s=0.363142, decode_throughput_MBps=46.2002
+Result [ALRC] G0: 7.02777 s
+Measured round 5/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=5, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.69438: status=ok, coefficient_solve_s=1.5647e-05, table_init_and_reconstruct_s=0.0244546, decode_time_s=0.0244703, decode_throughput_MBps=685.616
+Result [ALRC] L0: 1.69438 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=5, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.05377: status=ok, coefficient_solve_s=3.6885e-05, table_init_and_reconstruct_s=0.38325, decode_time_s=0.383287, decode_throughput_MBps=43.7719
+Result [ALRC] G0: 7.05377 s
+Measured round 6/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=6, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.91571: status=ok, coefficient_solve_s=1.2819e-05, table_init_and_reconstruct_s=0.0249725, decode_time_s=0.0249853, decode_throughput_MBps=671.483
+Result [ALRC] L0: 1.91571 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=6, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.04268: status=ok, coefficient_solve_s=4.5376e-05, table_init_and_reconstruct_s=0.391157, decode_time_s=0.391202, decode_throughput_MBps=42.8863
+Result [ALRC] G0: 7.04268 s
+Measured round 7/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=7, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.69497: status=ok, coefficient_solve_s=1.3389e-05, table_init_and_reconstruct_s=0.0251827, decode_time_s=0.0251961, decode_throughput_MBps=665.865
+Result [ALRC] L0: 1.69497 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=7, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.0007: status=ok, coefficient_solve_s=3.6697e-05, table_init_and_reconstruct_s=0.345613, decode_time_s=0.34565, decode_throughput_MBps=48.5382
+Result [ALRC] G0: 7.0007 s
+Measured round 8/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=8, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.91545: status=ok, coefficient_solve_s=1.252e-05, table_init_and_reconstruct_s=0.0269724, decode_time_s=0.0269849, decode_throughput_MBps=621.727
+Result [ALRC] L0: 1.91545 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=8, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.02425: status=ok, coefficient_solve_s=3.6486e-05, table_init_and_reconstruct_s=0.371335, decode_time_s=0.371372, decode_throughput_MBps=45.1763
+Result [ALRC] G0: 7.02425 s
+Measured round 9/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=9, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.70737: status=ok, coefficient_solve_s=2.1789e-05, table_init_and_reconstruct_s=0.0283138, decode_time_s=0.0283356, decode_throughput_MBps=592.091
+Result [ALRC] L0: 1.70737 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=9, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.00963: status=ok, coefficient_solve_s=3.638e-05, table_init_and_reconstruct_s=0.360753, decode_time_s=0.36079, decode_throughput_MBps=46.5014
+Result [ALRC] G0: 7.00963 s
+Measured round 10/10, stripe=1
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+Single-block decode timing [ALRC] L0, round=10, source_blocks=24, block_size_bytes=16777216, repair_time_s=1.91836: status=ok, coefficient_solve_s=1.4498e-05, table_init_and_reconstruct_s=0.0283286, decode_time_s=0.028343, decode_throughput_MBps=591.934
+Result [ALRC] L0: 1.91836 s
+Case G0
+  task failed=[96], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95]
+Single-block decode timing [ALRC] G0, round=10, source_blocks=96, block_size_bytes=16777216, repair_time_s=7.02776: status=ok, coefficient_solve_s=3.6606e-05, table_init_and_reconstruct_s=0.372826, decode_time_s=0.372863, decode_throughput_MBps=44.9956
+Result [ALRC] G0: 7.02776 s
+Summary [ALRC] L0: success=10/10 min=1.69438 median=1.70535 p95=1.91836 max=1.91836 s
+Summary [ALRC] G0: success=10/10 min=7.0007 median=7.0242 p95=7.05377 max=7.05377 s
+Benchmark completed: code=ALRC, result=SUCCESS

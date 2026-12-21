@@ -1,0 +1,77 @@
+Configuration Parameters:
+  AlignedSize: 4096 bytes
+  UnitSize: 8192 bytes
+  BlockSize: 16777216 bytes
+  alpha: 0
+  z: 7
+  n: 106
+  k: 96
+  r: 3
+  (n, k, r, z): (106, 96, 3, 7)
+  NodeNum: 106 nodes
+  CoordinatorIP: 172.16.2.99
+  ClientIP: 172.16.2.54
+  CoordinatorPort: 55555
+  AppendMode: UNILRC_MODE
+  CodeType: OLRC
+Current code type: OLRC
+Hello Repair benchmark (OLRC): 172.16.2.54:44444
+[SET437] Client 172.16.2.54:44444 set successfully!
+Encoding result: code=OLRC, k=96, r=3, z=7, block_size_bytes=16777216, stripe=4, encode_time_s=1.74414, encode_throughput_MBps=923.445
+Repair benchmark: code=OLRC, k=96, r=3, z=7, failure=single, stripe=4, repeat=10, warmup=1
+Warmup round 1/1, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Warmup [OLRC] L0: 1.9207 s
+Measured round 1/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=1, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.91711: status=ok, coefficient_solve_s=2.8105e-05, table_init_and_reconstruct_s=0.0282515, decode_time_s=0.0282796, decode_throughput_MBps=593.262
+Result [OLRC] L0: 1.91711 s
+Measured round 2/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=2, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.90597: status=ok, coefficient_solve_s=2.907e-05, table_init_and_reconstruct_s=0.0292965, decode_time_s=0.0293255, decode_throughput_MBps=572.103
+Result [OLRC] L0: 1.90597 s
+Measured round 3/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=3, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.91092: status=ok, coefficient_solve_s=3.5617e-05, table_init_and_reconstruct_s=0.0324407, decode_time_s=0.0324763, decode_throughput_MBps=516.599
+Result [OLRC] L0: 1.91092 s
+Measured round 4/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=4, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.92182: status=ok, coefficient_solve_s=2.967e-05, table_init_and_reconstruct_s=0.0353371, decode_time_s=0.0353668, decode_throughput_MBps=474.377
+Result [OLRC] L0: 1.92182 s
+Measured round 5/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=5, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.91948: status=ok, coefficient_solve_s=4.4508e-05, table_init_and_reconstruct_s=0.0381495, decode_time_s=0.038194, decode_throughput_MBps=439.263
+Result [OLRC] L0: 1.91948 s
+Measured round 6/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=6, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.9313: status=ok, coefficient_solve_s=2.9065e-05, table_init_and_reconstruct_s=0.0418144, decode_time_s=0.0418434, decode_throughput_MBps=400.952
+Result [OLRC] L0: 1.9313 s
+Measured round 7/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=7, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.92477: status=ok, coefficient_solve_s=3.096e-05, table_init_and_reconstruct_s=0.0425232, decode_time_s=0.0425542, decode_throughput_MBps=394.255
+Result [OLRC] L0: 1.92477 s
+Measured round 8/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=8, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.92078: status=ok, coefficient_solve_s=2.8722e-05, table_init_and_reconstruct_s=0.04221, decode_time_s=0.0422387, decode_throughput_MBps=397.2
+Result [OLRC] L0: 1.92078 s
+Measured round 9/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=9, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.92378: status=ok, coefficient_solve_s=2.8778e-05, table_init_and_reconstruct_s=0.0420378, decode_time_s=0.0420666, decode_throughput_MBps=398.825
+Result [OLRC] L0: 1.92378 s
+Measured round 10/10, stripe=4
+Case L0
+  task failed=[99], sources=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,96,97,98]
+Single-block decode timing [OLRC] L0, round=10, source_blocks=27, block_size_bytes=16777216, repair_time_s=1.92641: status=ok, coefficient_solve_s=2.895e-05, table_init_and_reconstruct_s=0.0423034, decode_time_s=0.0423324, decode_throughput_MBps=396.321
+Result [OLRC] L0: 1.92641 s
+Summary [OLRC] L0: success=10/10 min=1.90597 median=1.9213 p95=1.9313 max=1.9313 s
+Benchmark completed: code=OLRC, result=SUCCESS
