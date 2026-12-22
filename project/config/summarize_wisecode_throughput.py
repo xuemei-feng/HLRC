@@ -45,6 +45,11 @@ def main():
     summarize("End-to-end logical decode throughput", logical, "MiB/s")
     summarize("End-to-end repair latency", [value * 1000.0 for value in total], "ms")
     if mode == "direct":
+        print("\nMeasured GF decode samples (output throughput):")
+        for index, row in enumerate(rows, 1):
+            seconds = float(row["compute_seconds"])
+            throughput = rate(int(row["encoded_chunk_bytes"]), seconds)
+            print(f"  round {index}: {throughput:.3f} MiB/s  ({seconds * 1000.0:.3f} ms)")
         summarize("Helper gather payload throughput", [
             rate(int(row["logical_payload_bytes"]), float(row["gather_seconds"])) for row in rows
         ], "MiB/s")

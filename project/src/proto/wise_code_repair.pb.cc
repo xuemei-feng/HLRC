@@ -72,6 +72,41 @@ struct ReadRangesReplyDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ReadRangesReplyDefaultTypeInternal _ReadRangesReply_default_instance_;
+PROTOBUF_CONSTEXPR StoreChunkRequest::StoreChunkRequest(
+    ::_pbi::ConstantInitialized): _impl_{
+    /*decltype(_impl_.data_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.attempt_id_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.stripe_id_)*/uint64_t{0u}
+  , /*decltype(_impl_.logical_node_id_)*/0u
+  , /*decltype(_impl_.chunk_index_)*/0u
+  , /*decltype(_impl_.sync_write_)*/false
+  , /*decltype(_impl_._cached_size_)*/{}} {}
+struct StoreChunkRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR StoreChunkRequestDefaultTypeInternal()
+      : _instance(::_pbi::ConstantInitialized{}) {}
+  ~StoreChunkRequestDefaultTypeInternal() {}
+  union {
+    StoreChunkRequest _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 StoreChunkRequestDefaultTypeInternal _StoreChunkRequest_default_instance_;
+PROTOBUF_CONSTEXPR StoreChunkReply::StoreChunkReply(
+    ::_pbi::ConstantInitialized): _impl_{
+    /*decltype(_impl_.path_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
+  , /*decltype(_impl_.storage_write_bytes_)*/uint64_t{0u}
+  , /*decltype(_impl_.write_seconds_)*/0
+  , /*decltype(_impl_.sync_seconds_)*/0
+  , /*decltype(_impl_.ok_)*/false
+  , /*decltype(_impl_._cached_size_)*/{}} {}
+struct StoreChunkReplyDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR StoreChunkReplyDefaultTypeInternal()
+      : _instance(::_pbi::ConstantInitialized{}) {}
+  ~StoreChunkReplyDefaultTypeInternal() {}
+  union {
+    StoreChunkReply _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 StoreChunkReplyDefaultTypeInternal _StoreChunkReply_default_instance_;
 PROTOBUF_CONSTEXPR WriteReplacementRequest::WriteReplacementRequest(
     ::_pbi::ConstantInitialized): _impl_{
     /*decltype(_impl_.data_)*/{&::_pbi::fixed_address_empty_string, ::_pbi::ConstantInitialized{}}
@@ -498,7 +533,7 @@ struct ReleasePipelineRelayReplyDefaultTypeInternal {
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ReleasePipelineRelayReplyDefaultTypeInternal _ReleasePipelineRelayReply_default_instance_;
 }  // namespace wise_code_repair_proto
-static ::_pb::Metadata file_level_metadata_wise_5fcode_5frepair_2eproto[29];
+static ::_pb::Metadata file_level_metadata_wise_5fcode_5frepair_2eproto[31];
 static constexpr ::_pb::EnumDescriptor const** file_level_enum_descriptors_wise_5fcode_5frepair_2eproto = nullptr;
 static constexpr ::_pb::ServiceDescriptor const** file_level_service_descriptors_wise_5fcode_5frepair_2eproto = nullptr;
 
@@ -536,6 +571,29 @@ const uint32_t TableStruct_wise_5fcode_5frepair_2eproto::offsets[] PROTOBUF_SECT
   PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::ReadRangesReply, _impl_.storage_read_seconds_),
   PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::ReadRangesReply, _impl_.logical_node_id_),
   PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::ReadRangesReply, _impl_.chunk_index_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  ~0u,  // no _inlined_string_donated_
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.stripe_id_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.logical_node_id_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.chunk_index_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.data_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.sync_write_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkRequest, _impl_.attempt_id_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  ~0u,  // no _inlined_string_donated_
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _impl_.ok_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _impl_.storage_write_bytes_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _impl_.write_seconds_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _impl_.sync_seconds_),
+  PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::StoreChunkReply, _impl_.path_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::wise_code_repair_proto::WriteReplacementRequest, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -810,38 +868,42 @@ static const ::_pbi::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protode
   { 0, -1, -1, sizeof(::wise_code_repair_proto::Range)},
   { 8, -1, -1, sizeof(::wise_code_repair_proto::ReadRangesRequest)},
   { 21, -1, -1, sizeof(::wise_code_repair_proto::ReadRangesReply)},
-  { 33, -1, -1, sizeof(::wise_code_repair_proto::WriteReplacementRequest)},
-  { 46, -1, -1, sizeof(::wise_code_repair_proto::WriteReplacementReply)},
-  { 59, -1, -1, sizeof(::wise_code_repair_proto::PrepareAttemptRequest)},
-  { 69, -1, -1, sizeof(::wise_code_repair_proto::PrepareAttemptReply)},
-  { 76, -1, -1, sizeof(::wise_code_repair_proto::ReadReplacementRequest)},
-  { 86, -1, -1, sizeof(::wise_code_repair_proto::ReadReplacementReply)},
-  { 96, -1, -1, sizeof(::wise_code_repair_proto::PipelineIdentity)},
-  { 109, -1, -1, sizeof(::wise_code_repair_proto::PipelineInputRef)},
-  { 118, -1, -1, sizeof(::wise_code_repair_proto::ReadPipelineInputsRequest)},
-  { 131, -1, -1, sizeof(::wise_code_repair_proto::ReadPipelineInputsReply)},
-  { 139, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineAttemptRequest)},
-  { 147, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineAttemptReply)},
-  { 154, -1, -1, sizeof(::wise_code_repair_proto::PipelineSliceRequest)},
-  { 166, -1, -1, sizeof(::wise_code_repair_proto::PipelineSliceReply)},
-  { 183, -1, -1, sizeof(::wise_code_repair_proto::FinalizePipelineAttemptRequest)},
-  { 190, -1, -1, sizeof(::wise_code_repair_proto::FinalizePipelineAttemptReply)},
-  { 200, -1, -1, sizeof(::wise_code_repair_proto::PipelineAttemptStatusRequest)},
-  { 207, -1, -1, sizeof(::wise_code_repair_proto::PipelineAttemptStatusReply)},
-  { 219, -1, -1, sizeof(::wise_code_repair_proto::ReserveIngressRequest)},
-  { 231, -1, -1, sizeof(::wise_code_repair_proto::ReserveIngressReply)},
-  { 240, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineRelayRequest)},
-  { 248, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineRelayReply)},
-  { 262, -1, -1, sizeof(::wise_code_repair_proto::PipelineFrame)},
-  { 274, -1, -1, sizeof(::wise_code_repair_proto::PipelineStreamReply)},
-  { 288, -1, -1, sizeof(::wise_code_repair_proto::ReleasePipelineRelayRequest)},
-  { 295, -1, -1, sizeof(::wise_code_repair_proto::ReleasePipelineRelayReply)},
+  { 33, -1, -1, sizeof(::wise_code_repair_proto::StoreChunkRequest)},
+  { 45, -1, -1, sizeof(::wise_code_repair_proto::StoreChunkReply)},
+  { 56, -1, -1, sizeof(::wise_code_repair_proto::WriteReplacementRequest)},
+  { 69, -1, -1, sizeof(::wise_code_repair_proto::WriteReplacementReply)},
+  { 82, -1, -1, sizeof(::wise_code_repair_proto::PrepareAttemptRequest)},
+  { 92, -1, -1, sizeof(::wise_code_repair_proto::PrepareAttemptReply)},
+  { 99, -1, -1, sizeof(::wise_code_repair_proto::ReadReplacementRequest)},
+  { 109, -1, -1, sizeof(::wise_code_repair_proto::ReadReplacementReply)},
+  { 119, -1, -1, sizeof(::wise_code_repair_proto::PipelineIdentity)},
+  { 132, -1, -1, sizeof(::wise_code_repair_proto::PipelineInputRef)},
+  { 141, -1, -1, sizeof(::wise_code_repair_proto::ReadPipelineInputsRequest)},
+  { 154, -1, -1, sizeof(::wise_code_repair_proto::ReadPipelineInputsReply)},
+  { 162, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineAttemptRequest)},
+  { 170, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineAttemptReply)},
+  { 177, -1, -1, sizeof(::wise_code_repair_proto::PipelineSliceRequest)},
+  { 189, -1, -1, sizeof(::wise_code_repair_proto::PipelineSliceReply)},
+  { 206, -1, -1, sizeof(::wise_code_repair_proto::FinalizePipelineAttemptRequest)},
+  { 213, -1, -1, sizeof(::wise_code_repair_proto::FinalizePipelineAttemptReply)},
+  { 223, -1, -1, sizeof(::wise_code_repair_proto::PipelineAttemptStatusRequest)},
+  { 230, -1, -1, sizeof(::wise_code_repair_proto::PipelineAttemptStatusReply)},
+  { 242, -1, -1, sizeof(::wise_code_repair_proto::ReserveIngressRequest)},
+  { 254, -1, -1, sizeof(::wise_code_repair_proto::ReserveIngressReply)},
+  { 263, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineRelayRequest)},
+  { 271, -1, -1, sizeof(::wise_code_repair_proto::PreparePipelineRelayReply)},
+  { 285, -1, -1, sizeof(::wise_code_repair_proto::PipelineFrame)},
+  { 297, -1, -1, sizeof(::wise_code_repair_proto::PipelineStreamReply)},
+  { 311, -1, -1, sizeof(::wise_code_repair_proto::ReleasePipelineRelayRequest)},
+  { 318, -1, -1, sizeof(::wise_code_repair_proto::ReleasePipelineRelayReply)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
   &::wise_code_repair_proto::_Range_default_instance_._instance,
   &::wise_code_repair_proto::_ReadRangesRequest_default_instance_._instance,
   &::wise_code_repair_proto::_ReadRangesReply_default_instance_._instance,
+  &::wise_code_repair_proto::_StoreChunkRequest_default_instance_._instance,
+  &::wise_code_repair_proto::_StoreChunkReply_default_instance_._instance,
   &::wise_code_repair_proto::_WriteReplacementRequest_default_instance_._instance,
   &::wise_code_repair_proto::_WriteReplacementReply_default_instance_._instance,
   &::wise_code_repair_proto::_PrepareAttemptRequest_default_instance_._instance,
@@ -882,144 +944,153 @@ const char descriptor_table_protodef_wise_5fcode_5frepair_2eproto[] PROTOBUF_SEC
   "\n\010payloads\030\001 \003(\014\022\032\n\022storage_read_bytes\030\002"
   " \001(\004\022\027\n\017read_operations\030\003 \001(\004\022\034\n\024storage"
   "_read_seconds\030\004 \001(\001\022\027\n\017logical_node_id\030\005"
-  " \001(\r\022\023\n\013chunk_index\030\006 \001(\r\"\255\001\n\027WriteRepla"
-  "cementRequest\022\021\n\tstripe_id\030\001 \001(\004\022\027\n\017logi"
-  "cal_node_id\030\002 \001(\r\022\023\n\013chunk_index\030\003 \001(\r\022\014"
-  "\n\004data\030\004 \001(\014\022\022\n\nsync_write\030\005 \001(\010\022\033\n\023repl"
-  "acement_node_id\030\006 \001(\r\022\022\n\nattempt_id\030\007 \001("
-  "\t\"\251\001\n\025WriteReplacementReply\022\033\n\023storage_w"
-  "rite_bytes\030\001 \001(\004\022\030\n\020write_operations\030\002 \001"
-  "(\004\022\025\n\rwrite_seconds\030\003 \001(\001\022\024\n\014sync_second"
-  "s\030\004 \001(\001\022\014\n\004path\030\005 \001(\t\022\n\n\002ok\030\006 \001(\010\022\022\n\natt"
-  "empt_id\030\007 \001(\t\"p\n\025PrepareAttemptRequest\022\021"
-  "\n\tstripe_id\030\001 \001(\004\022\023\n\013chunk_index\030\002 \001(\r\022\033"
-  "\n\023replacement_node_id\030\003 \001(\r\022\022\n\nattempt_i"
-  "d\030\004 \001(\t\"!\n\023PrepareAttemptReply\022\n\n\002ok\030\001 \001"
-  "(\010\"q\n\026ReadReplacementRequest\022\021\n\tstripe_i"
-  "d\030\001 \001(\004\022\023\n\013chunk_index\030\002 \001(\r\022\033\n\023replacem"
-  "ent_node_id\030\003 \001(\r\022\022\n\nattempt_id\030\004 \001(\t\"r\n"
-  "\024ReadReplacementReply\022\014\n\004data\030\001 \001(\014\022\032\n\022s"
-  "torage_read_bytes\030\002 \001(\004\022\034\n\024storage_read_"
-  "seconds\030\003 \001(\001\022\022\n\nattempt_id\030\004 \001(\t\"\251\001\n\020Pi"
-  "pelineIdentity\022\021\n\tstripe_id\030\001 \001(\004\022\022\n\nlos"
-  "t_chunk\030\002 \001(\r\022\033\n\023replacement_node_id\030\003 \001"
-  "(\r\022\022\n\nattempt_id\030\004 \001(\t\022\023\n\013plan_digest\030\005 "
-  "\001(\t\022\023\n\013chunk_bytes\030\006 \001(\004\022\023\n\013slice_bytes\030"
-  "\007 \001(\004\"N\n\020PipelineInputRef\022\023\n\013input_index"
-  "\030\001 \001(\004\022\023\n\013chunk_index\030\002 \001(\r\022\020\n\010subchunk\030"
-  "\003 \001(\r\"\202\002\n\031ReadPipelineInputsRequest\022:\n\010i"
-  "dentity\030\001 \001(\0132(.wise_code_repair_proto.P"
-  "ipelineIdentity\022\024\n\014slice_offset\030\002 \001(\004\022\016\n"
-  "\006length\030\003 \001(\004\0228\n\006inputs\030\004 \003(\0132(.wise_cod"
-  "e_repair_proto.PipelineInputRef\022\031\n\021reque"
-  "ster_address\030\005 \001(\t\022\031\n\021requester_node_id\030"
-  "\006 \001(\r\022\023\n\013transfer_id\030\007 \001(\t\"G\n\027ReadPipeli"
-  "neInputsReply\022\020\n\010payloads\030\001 \003(\014\022\032\n\022stora"
-  "ge_read_bytes\030\002 \001(\004\"s\n\035PreparePipelineAt"
-  "temptRequest\022:\n\010identity\030\001 \001(\0132(.wise_co"
-  "de_repair_proto.PipelineIdentity\022\026\n\016expe"
-  "cted_waves\030\002 \001(\004\")\n\033PreparePipelineAttem"
-  "ptReply\022\n\n\002ok\030\001 \001(\010\"\264\001\n\024PipelineSliceReq"
-  "uest\022:\n\010identity\030\001 \001(\0132(.wise_code_repai"
-  "r_proto.PipelineIdentity\022\022\n\nwave_index\030\002"
-  " \001(\004\022\024\n\014slice_offset\030\003 \001(\004\022\016\n\006length\030\004 \001"
-  "(\004\022\021\n\thop_index\030\005 \001(\r\022\023\n\013accumulator\030\006 \001"
-  "(\014\"\256\002\n\022PipelineSliceReply\022\n\n\002ok\030\001 \001(\010\022\032\n"
-  "\022storage_read_bytes\030\002 \001(\004\022\032\n\022local_helpe"
-  "r_bytes\030\003 \001(\004\022\033\n\023remote_helper_bytes\030\004 \001"
-  "(\004\022\033\n\023logical_chain_bytes\030\005 \001(\004\022\035\n\025netwo"
-  "rk_payload_bytes\030\006 \001(\004\022\021\n\thop_count\030\007 \001("
-  "\004\022\024\n\014fanout_terms\030\010 \001(\004\022\027\n\017duplicate_wav"
-  "es\030\t \001(\004\022\035\n\025peak_concurrent_waves\030\n \001(\004\022"
-  "\032\n\022egress_paced_bytes\030\013 \001(\004\"\\\n\036FinalizeP"
-  "ipelineAttemptRequest\022:\n\010identity\030\001 \001(\0132"
-  "(.wise_code_repair_proto.PipelineIdentit"
-  "y\"q\n\034FinalizePipelineAttemptReply\022\n\n\002ok\030"
-  "\001 \001(\010\022\014\n\004path\030\002 \001(\t\022\032\n\022replacement_diges"
-  "t\030\003 \001(\t\022\033\n\023storage_write_bytes\030\004 \001(\004\"Z\n\034"
-  "PipelineAttemptStatusRequest\022:\n\010identity"
-  "\030\001 \001(\0132(.wise_code_repair_proto.Pipeline"
-  "Identity\"\246\001\n\032PipelineAttemptStatusReply\022"
-  "\020\n\010prepared\030\001 \001(\010\022\021\n\tfinalized\030\002 \001(\010\022\026\n\016"
-  "received_waves\030\003 \001(\004\022\026\n\016expected_waves\030\004"
-  " \001(\004\022\032\n\022replacement_digest\030\005 \001(\t\022\027\n\017dupl"
-  "icate_waves\030\006 \001(\004\"\227\001\n\025ReserveIngressRequ"
-  "est\022\023\n\013transfer_id\030\001 \001(\t\022\026\n\016sender_node_"
-  "id\030\002 \001(\r\022\030\n\020receiver_node_id\030\003 \001(\r\022\025\n\rpa"
-  "yload_bytes\030\004 \001(\004\022\022\n\nattempt_id\030\005 \001(\t\022\014\n"
-  "\004kind\030\006 \001(\t\"N\n\023ReserveIngressReply\022\n\n\002ok"
-  "\030\001 \001(\010\022\030\n\020deadline_unix_ns\030\002 \001(\003\022\021\n\tdupl"
-  "icate\030\003 \001(\010\"t\n\033PreparePipelineRelayReque"
-  "st\022:\n\010identity\030\001 \001(\0132(.wise_code_repair_"
-  "proto.PipelineIdentity\022\031\n\021participant_in"
-  "dex\030\002 \001(\r\"\360\001\n\031PreparePipelineRelayReply\022"
-  "\n\n\002ok\030\001 \001(\010\022\032\n\022storage_read_bytes\030\002 \001(\004\022"
-  "\032\n\022local_helper_bytes\030\003 \001(\004\022\033\n\023remote_he"
-  "lper_bytes\030\004 \001(\004\022\030\n\020source_rpc_count\030\005 \001"
-  "(\004\022\024\n\014fanout_terms\030\006 \001(\004\022\035\n\025source_endpo"
-  "int_count\030\007 \001(\004\022#\n\033peak_concurrent_sourc"
-  "e_rpcs\030\010 \001(\004\"\255\001\n\rPipelineFrame\022:\n\010identi"
-  "ty\030\001 \001(\0132(.wise_code_repair_proto.Pipeli"
-  "neIdentity\022\022\n\nwave_index\030\002 \001(\004\022\024\n\014slice_"
-  "offset\030\003 \001(\004\022\016\n\006length\030\004 \001(\004\022\021\n\thop_inde"
-  "x\030\005 \001(\r\022\023\n\013accumulator\030\006 \001(\014\"\323\001\n\023Pipelin"
-  "eStreamReply\022\n\n\002ok\030\001 \001(\010\022\r\n\005waves\030\002 \001(\004\022"
-  "\032\n\022chain_stream_count\030\003 \001(\004\022\023\n\013frame_cou"
-  "nt\030\004 \001(\004\022\033\n\023logical_chain_bytes\030\005 \001(\004\022\035\n"
-  "\025network_payload_bytes\030\006 \001(\004\022\030\n\020peak_que"
-  "ue_depth\030\007 \001(\004\022\032\n\022egress_paced_bytes\030\010 \001"
-  "(\004\"Y\n\033ReleasePipelineRelayRequest\022:\n\010ide"
-  "ntity\030\001 \001(\0132(.wise_code_repair_proto.Pip"
-  "elineIdentity\"\'\n\031ReleasePipelineRelayRep"
-  "ly\022\n\n\002ok\030\001 \001(\0102\233\r\n\025WiseCodeRepairService"
-  "\022`\n\nReadRanges\022).wise_code_repair_proto."
-  "ReadRangesRequest\032\'.wise_code_repair_pro"
-  "to.ReadRangesReply\022r\n\020WriteReplacement\022/"
-  ".wise_code_repair_proto.WriteReplacement"
-  "Request\032-.wise_code_repair_proto.WriteRe"
-  "placementReply\022l\n\016PrepareAttempt\022-.wise_"
-  "code_repair_proto.PrepareAttemptRequest\032"
-  "+.wise_code_repair_proto.PrepareAttemptR"
-  "eply\022o\n\017ReadReplacement\022..wise_code_repa"
-  "ir_proto.ReadReplacementRequest\032,.wise_c"
-  "ode_repair_proto.ReadReplacementReply\022x\n"
-  "\022ReadPipelineInputs\0221.wise_code_repair_p"
-  "roto.ReadPipelineInputsRequest\032/.wise_co"
-  "de_repair_proto.ReadPipelineInputsReply\022"
-  "\204\001\n\026PreparePipelineAttempt\0225.wise_code_r"
-  "epair_proto.PreparePipelineAttemptReques"
-  "t\0323.wise_code_repair_proto.PreparePipeli"
-  "neAttemptReply\022p\n\024ExecutePipelineSlice\022,"
-  ".wise_code_repair_proto.PipelineSliceReq"
-  "uest\032*.wise_code_repair_proto.PipelineSl"
-  "iceReply\022n\n\022RelayPipelineSlice\022,.wise_co"
-  "de_repair_proto.PipelineSliceRequest\032*.w"
-  "ise_code_repair_proto.PipelineSliceReply"
-  "\022\207\001\n\027FinalizePipelineAttempt\0226.wise_code"
-  "_repair_proto.FinalizePipelineAttemptReq"
-  "uest\0324.wise_code_repair_proto.FinalizePi"
-  "pelineAttemptReply\022\204\001\n\030GetPipelineAttemp"
-  "tStatus\0224.wise_code_repair_proto.Pipelin"
-  "eAttemptStatusRequest\0322.wise_code_repair"
-  "_proto.PipelineAttemptStatusReply\022l\n\016Res"
-  "erveIngress\022-.wise_code_repair_proto.Res"
-  "erveIngressRequest\032+.wise_code_repair_pr"
-  "oto.ReserveIngressReply\022~\n\024PreparePipeli"
-  "neRelay\0223.wise_code_repair_proto.Prepare"
-  "PipelineRelayRequest\0321.wise_code_repair_"
-  "proto.PreparePipelineRelayReply\022k\n\023Pipel"
-  "ineFrameStream\022%.wise_code_repair_proto."
-  "PipelineFrame\032+.wise_code_repair_proto.P"
-  "ipelineStreamReply(\001\022~\n\024ReleasePipelineR"
-  "elay\0223.wise_code_repair_proto.ReleasePip"
-  "elineRelayRequest\0321.wise_code_repair_pro"
-  "to.ReleasePipelineRelayReplyb\006proto3"
+  " \001(\r\022\023\n\013chunk_index\030\006 \001(\r\"\212\001\n\021StoreChunk"
+  "Request\022\021\n\tstripe_id\030\001 \001(\004\022\027\n\017logical_no"
+  "de_id\030\002 \001(\r\022\023\n\013chunk_index\030\003 \001(\r\022\014\n\004data"
+  "\030\004 \001(\014\022\022\n\nsync_write\030\005 \001(\010\022\022\n\nattempt_id"
+  "\030\006 \001(\t\"u\n\017StoreChunkReply\022\n\n\002ok\030\001 \001(\010\022\033\n"
+  "\023storage_write_bytes\030\002 \001(\004\022\025\n\rwrite_seco"
+  "nds\030\003 \001(\001\022\024\n\014sync_seconds\030\004 \001(\001\022\014\n\004path\030"
+  "\005 \001(\t\"\255\001\n\027WriteReplacementRequest\022\021\n\tstr"
+  "ipe_id\030\001 \001(\004\022\027\n\017logical_node_id\030\002 \001(\r\022\023\n"
+  "\013chunk_index\030\003 \001(\r\022\014\n\004data\030\004 \001(\014\022\022\n\nsync"
+  "_write\030\005 \001(\010\022\033\n\023replacement_node_id\030\006 \001("
+  "\r\022\022\n\nattempt_id\030\007 \001(\t\"\251\001\n\025WriteReplaceme"
+  "ntReply\022\033\n\023storage_write_bytes\030\001 \001(\004\022\030\n\020"
+  "write_operations\030\002 \001(\004\022\025\n\rwrite_seconds\030"
+  "\003 \001(\001\022\024\n\014sync_seconds\030\004 \001(\001\022\014\n\004path\030\005 \001("
+  "\t\022\n\n\002ok\030\006 \001(\010\022\022\n\nattempt_id\030\007 \001(\t\"p\n\025Pre"
+  "pareAttemptRequest\022\021\n\tstripe_id\030\001 \001(\004\022\023\n"
+  "\013chunk_index\030\002 \001(\r\022\033\n\023replacement_node_i"
+  "d\030\003 \001(\r\022\022\n\nattempt_id\030\004 \001(\t\"!\n\023PrepareAt"
+  "temptReply\022\n\n\002ok\030\001 \001(\010\"q\n\026ReadReplacemen"
+  "tRequest\022\021\n\tstripe_id\030\001 \001(\004\022\023\n\013chunk_ind"
+  "ex\030\002 \001(\r\022\033\n\023replacement_node_id\030\003 \001(\r\022\022\n"
+  "\nattempt_id\030\004 \001(\t\"r\n\024ReadReplacementRepl"
+  "y\022\014\n\004data\030\001 \001(\014\022\032\n\022storage_read_bytes\030\002 "
+  "\001(\004\022\034\n\024storage_read_seconds\030\003 \001(\001\022\022\n\natt"
+  "empt_id\030\004 \001(\t\"\251\001\n\020PipelineIdentity\022\021\n\tst"
+  "ripe_id\030\001 \001(\004\022\022\n\nlost_chunk\030\002 \001(\r\022\033\n\023rep"
+  "lacement_node_id\030\003 \001(\r\022\022\n\nattempt_id\030\004 \001"
+  "(\t\022\023\n\013plan_digest\030\005 \001(\t\022\023\n\013chunk_bytes\030\006"
+  " \001(\004\022\023\n\013slice_bytes\030\007 \001(\004\"N\n\020PipelineInp"
+  "utRef\022\023\n\013input_index\030\001 \001(\004\022\023\n\013chunk_inde"
+  "x\030\002 \001(\r\022\020\n\010subchunk\030\003 \001(\r\"\202\002\n\031ReadPipeli"
+  "neInputsRequest\022:\n\010identity\030\001 \001(\0132(.wise"
+  "_code_repair_proto.PipelineIdentity\022\024\n\014s"
+  "lice_offset\030\002 \001(\004\022\016\n\006length\030\003 \001(\004\0228\n\006inp"
+  "uts\030\004 \003(\0132(.wise_code_repair_proto.Pipel"
+  "ineInputRef\022\031\n\021requester_address\030\005 \001(\t\022\031"
+  "\n\021requester_node_id\030\006 \001(\r\022\023\n\013transfer_id"
+  "\030\007 \001(\t\"G\n\027ReadPipelineInputsReply\022\020\n\010pay"
+  "loads\030\001 \003(\014\022\032\n\022storage_read_bytes\030\002 \001(\004\""
+  "s\n\035PreparePipelineAttemptRequest\022:\n\010iden"
+  "tity\030\001 \001(\0132(.wise_code_repair_proto.Pipe"
+  "lineIdentity\022\026\n\016expected_waves\030\002 \001(\004\")\n\033"
+  "PreparePipelineAttemptReply\022\n\n\002ok\030\001 \001(\010\""
+  "\264\001\n\024PipelineSliceRequest\022:\n\010identity\030\001 \001"
+  "(\0132(.wise_code_repair_proto.PipelineIden"
+  "tity\022\022\n\nwave_index\030\002 \001(\004\022\024\n\014slice_offset"
+  "\030\003 \001(\004\022\016\n\006length\030\004 \001(\004\022\021\n\thop_index\030\005 \001("
+  "\r\022\023\n\013accumulator\030\006 \001(\014\"\256\002\n\022PipelineSlice"
+  "Reply\022\n\n\002ok\030\001 \001(\010\022\032\n\022storage_read_bytes\030"
+  "\002 \001(\004\022\032\n\022local_helper_bytes\030\003 \001(\004\022\033\n\023rem"
+  "ote_helper_bytes\030\004 \001(\004\022\033\n\023logical_chain_"
+  "bytes\030\005 \001(\004\022\035\n\025network_payload_bytes\030\006 \001"
+  "(\004\022\021\n\thop_count\030\007 \001(\004\022\024\n\014fanout_terms\030\010 "
+  "\001(\004\022\027\n\017duplicate_waves\030\t \001(\004\022\035\n\025peak_con"
+  "current_waves\030\n \001(\004\022\032\n\022egress_paced_byte"
+  "s\030\013 \001(\004\"\\\n\036FinalizePipelineAttemptReques"
+  "t\022:\n\010identity\030\001 \001(\0132(.wise_code_repair_p"
+  "roto.PipelineIdentity\"q\n\034FinalizePipelin"
+  "eAttemptReply\022\n\n\002ok\030\001 \001(\010\022\014\n\004path\030\002 \001(\t\022"
+  "\032\n\022replacement_digest\030\003 \001(\t\022\033\n\023storage_w"
+  "rite_bytes\030\004 \001(\004\"Z\n\034PipelineAttemptStatu"
+  "sRequest\022:\n\010identity\030\001 \001(\0132(.wise_code_r"
+  "epair_proto.PipelineIdentity\"\246\001\n\032Pipelin"
+  "eAttemptStatusReply\022\020\n\010prepared\030\001 \001(\010\022\021\n"
+  "\tfinalized\030\002 \001(\010\022\026\n\016received_waves\030\003 \001(\004"
+  "\022\026\n\016expected_waves\030\004 \001(\004\022\032\n\022replacement_"
+  "digest\030\005 \001(\t\022\027\n\017duplicate_waves\030\006 \001(\004\"\227\001"
+  "\n\025ReserveIngressRequest\022\023\n\013transfer_id\030\001"
+  " \001(\t\022\026\n\016sender_node_id\030\002 \001(\r\022\030\n\020receiver"
+  "_node_id\030\003 \001(\r\022\025\n\rpayload_bytes\030\004 \001(\004\022\022\n"
+  "\nattempt_id\030\005 \001(\t\022\014\n\004kind\030\006 \001(\t\"N\n\023Reser"
+  "veIngressReply\022\n\n\002ok\030\001 \001(\010\022\030\n\020deadline_u"
+  "nix_ns\030\002 \001(\003\022\021\n\tduplicate\030\003 \001(\010\"t\n\033Prepa"
+  "rePipelineRelayRequest\022:\n\010identity\030\001 \001(\013"
+  "2(.wise_code_repair_proto.PipelineIdenti"
+  "ty\022\031\n\021participant_index\030\002 \001(\r\"\360\001\n\031Prepar"
+  "ePipelineRelayReply\022\n\n\002ok\030\001 \001(\010\022\032\n\022stora"
+  "ge_read_bytes\030\002 \001(\004\022\032\n\022local_helper_byte"
+  "s\030\003 \001(\004\022\033\n\023remote_helper_bytes\030\004 \001(\004\022\030\n\020"
+  "source_rpc_count\030\005 \001(\004\022\024\n\014fanout_terms\030\006"
+  " \001(\004\022\035\n\025source_endpoint_count\030\007 \001(\004\022#\n\033p"
+  "eak_concurrent_source_rpcs\030\010 \001(\004\"\255\001\n\rPip"
+  "elineFrame\022:\n\010identity\030\001 \001(\0132(.wise_code"
+  "_repair_proto.PipelineIdentity\022\022\n\nwave_i"
+  "ndex\030\002 \001(\004\022\024\n\014slice_offset\030\003 \001(\004\022\016\n\006leng"
+  "th\030\004 \001(\004\022\021\n\thop_index\030\005 \001(\r\022\023\n\013accumulat"
+  "or\030\006 \001(\014\"\323\001\n\023PipelineStreamReply\022\n\n\002ok\030\001"
+  " \001(\010\022\r\n\005waves\030\002 \001(\004\022\032\n\022chain_stream_coun"
+  "t\030\003 \001(\004\022\023\n\013frame_count\030\004 \001(\004\022\033\n\023logical_"
+  "chain_bytes\030\005 \001(\004\022\035\n\025network_payload_byt"
+  "es\030\006 \001(\004\022\030\n\020peak_queue_depth\030\007 \001(\004\022\032\n\022eg"
+  "ress_paced_bytes\030\010 \001(\004\"Y\n\033ReleasePipelin"
+  "eRelayRequest\022:\n\010identity\030\001 \001(\0132(.wise_c"
+  "ode_repair_proto.PipelineIdentity\"\'\n\031Rel"
+  "easePipelineRelayReply\022\n\n\002ok\030\001 \001(\0102\375\r\n\025W"
+  "iseCodeRepairService\022`\n\nReadRanges\022).wis"
+  "e_code_repair_proto.ReadRangesRequest\032\'."
+  "wise_code_repair_proto.ReadRangesReply\022`"
+  "\n\nStoreChunk\022).wise_code_repair_proto.St"
+  "oreChunkRequest\032\'.wise_code_repair_proto"
+  ".StoreChunkReply\022r\n\020WriteReplacement\022/.w"
+  "ise_code_repair_proto.WriteReplacementRe"
+  "quest\032-.wise_code_repair_proto.WriteRepl"
+  "acementReply\022l\n\016PrepareAttempt\022-.wise_co"
+  "de_repair_proto.PrepareAttemptRequest\032+."
+  "wise_code_repair_proto.PrepareAttemptRep"
+  "ly\022o\n\017ReadReplacement\022..wise_code_repair"
+  "_proto.ReadReplacementRequest\032,.wise_cod"
+  "e_repair_proto.ReadReplacementReply\022x\n\022R"
+  "eadPipelineInputs\0221.wise_code_repair_pro"
+  "to.ReadPipelineInputsRequest\032/.wise_code"
+  "_repair_proto.ReadPipelineInputsReply\022\204\001"
+  "\n\026PreparePipelineAttempt\0225.wise_code_rep"
+  "air_proto.PreparePipelineAttemptRequest\032"
+  "3.wise_code_repair_proto.PreparePipeline"
+  "AttemptReply\022p\n\024ExecutePipelineSlice\022,.w"
+  "ise_code_repair_proto.PipelineSliceReque"
+  "st\032*.wise_code_repair_proto.PipelineSlic"
+  "eReply\022n\n\022RelayPipelineSlice\022,.wise_code"
+  "_repair_proto.PipelineSliceRequest\032*.wis"
+  "e_code_repair_proto.PipelineSliceReply\022\207"
+  "\001\n\027FinalizePipelineAttempt\0226.wise_code_r"
+  "epair_proto.FinalizePipelineAttemptReque"
+  "st\0324.wise_code_repair_proto.FinalizePipe"
+  "lineAttemptReply\022\204\001\n\030GetPipelineAttemptS"
+  "tatus\0224.wise_code_repair_proto.PipelineA"
+  "ttemptStatusRequest\0322.wise_code_repair_p"
+  "roto.PipelineAttemptStatusReply\022l\n\016Reser"
+  "veIngress\022-.wise_code_repair_proto.Reser"
+  "veIngressRequest\032+.wise_code_repair_prot"
+  "o.ReserveIngressReply\022~\n\024PreparePipeline"
+  "Relay\0223.wise_code_repair_proto.PreparePi"
+  "pelineRelayRequest\0321.wise_code_repair_pr"
+  "oto.PreparePipelineRelayReply\022k\n\023Pipelin"
+  "eFrameStream\022%.wise_code_repair_proto.Pi"
+  "pelineFrame\032+.wise_code_repair_proto.Pip"
+  "elineStreamReply(\001\022~\n\024ReleasePipelineRel"
+  "ay\0223.wise_code_repair_proto.ReleasePipel"
+  "ineRelayRequest\0321.wise_code_repair_proto"
+  ".ReleasePipelineRelayReplyb\006proto3"
   ;
 static ::_pbi::once_flag descriptor_table_wise_5fcode_5frepair_2eproto_once;
 const ::_pbi::DescriptorTable descriptor_table_wise_5fcode_5frepair_2eproto = {
-    false, false, 5716, descriptor_table_protodef_wise_5fcode_5frepair_2eproto,
+    false, false, 6074, descriptor_table_protodef_wise_5fcode_5frepair_2eproto,
     "wise_code_repair.proto",
-    &descriptor_table_wise_5fcode_5frepair_2eproto_once, nullptr, 0, 29,
+    &descriptor_table_wise_5fcode_5frepair_2eproto_once, nullptr, 0, 31,
     schemas, file_default_instances, TableStruct_wise_5fcode_5frepair_2eproto::offsets,
     file_level_metadata_wise_5fcode_5frepair_2eproto, file_level_enum_descriptors_wise_5fcode_5frepair_2eproto,
     file_level_service_descriptors_wise_5fcode_5frepair_2eproto,
@@ -1969,6 +2040,697 @@ void ReadRangesReply::InternalSwap(ReadRangesReply* other) {
 
 // ===================================================================
 
+class StoreChunkRequest::_Internal {
+ public:
+};
+
+StoreChunkRequest::StoreChunkRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  SharedCtor(arena, is_message_owned);
+  // @@protoc_insertion_point(arena_constructor:wise_code_repair_proto.StoreChunkRequest)
+}
+StoreChunkRequest::StoreChunkRequest(const StoreChunkRequest& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  StoreChunkRequest* const _this = this; (void)_this;
+  new (&_impl_) Impl_{
+      decltype(_impl_.data_){}
+    , decltype(_impl_.attempt_id_){}
+    , decltype(_impl_.stripe_id_){}
+    , decltype(_impl_.logical_node_id_){}
+    , decltype(_impl_.chunk_index_){}
+    , decltype(_impl_.sync_write_){}
+    , /*decltype(_impl_._cached_size_)*/{}};
+
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  _impl_.data_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.data_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_data().empty()) {
+    _this->_impl_.data_.Set(from._internal_data(), 
+      _this->GetArenaForAllocation());
+  }
+  _impl_.attempt_id_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.attempt_id_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_attempt_id().empty()) {
+    _this->_impl_.attempt_id_.Set(from._internal_attempt_id(), 
+      _this->GetArenaForAllocation());
+  }
+  ::memcpy(&_impl_.stripe_id_, &from._impl_.stripe_id_,
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.sync_write_) -
+    reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.sync_write_));
+  // @@protoc_insertion_point(copy_constructor:wise_code_repair_proto.StoreChunkRequest)
+}
+
+inline void StoreChunkRequest::SharedCtor(
+    ::_pb::Arena* arena, bool is_message_owned) {
+  (void)arena;
+  (void)is_message_owned;
+  new (&_impl_) Impl_{
+      decltype(_impl_.data_){}
+    , decltype(_impl_.attempt_id_){}
+    , decltype(_impl_.stripe_id_){uint64_t{0u}}
+    , decltype(_impl_.logical_node_id_){0u}
+    , decltype(_impl_.chunk_index_){0u}
+    , decltype(_impl_.sync_write_){false}
+    , /*decltype(_impl_._cached_size_)*/{}
+  };
+  _impl_.data_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.data_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  _impl_.attempt_id_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.attempt_id_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+}
+
+StoreChunkRequest::~StoreChunkRequest() {
+  // @@protoc_insertion_point(destructor:wise_code_repair_proto.StoreChunkRequest)
+  if (auto *arena = _internal_metadata_.DeleteReturnArena<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>()) {
+  (void)arena;
+    return;
+  }
+  SharedDtor();
+}
+
+inline void StoreChunkRequest::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  _impl_.data_.Destroy();
+  _impl_.attempt_id_.Destroy();
+}
+
+void StoreChunkRequest::SetCachedSize(int size) const {
+  _impl_._cached_size_.Set(size);
+}
+
+void StoreChunkRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:wise_code_repair_proto.StoreChunkRequest)
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.data_.ClearToEmpty();
+  _impl_.attempt_id_.ClearToEmpty();
+  ::memset(&_impl_.stripe_id_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&_impl_.sync_write_) -
+      reinterpret_cast<char*>(&_impl_.stripe_id_)) + sizeof(_impl_.sync_write_));
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* StoreChunkRequest::_InternalParse(const char* ptr, ::_pbi::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    uint32_t tag;
+    ptr = ::_pbi::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // uint64 stripe_id = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
+          _impl_.stripe_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 logical_node_id = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 16)) {
+          _impl_.logical_node_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint32 chunk_index = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 24)) {
+          _impl_.chunk_index_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // bytes data = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 34)) {
+          auto str = _internal_mutable_data();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // bool sync_write = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 40)) {
+          _impl_.sync_write_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // string attempt_id = 6;
+      case 6:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 50)) {
+          auto str = _internal_mutable_attempt_id();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "wise_code_repair_proto.StoreChunkRequest.attempt_id"));
+        } else
+          goto handle_unusual;
+        continue;
+      default:
+        goto handle_unusual;
+    }  // switch
+  handle_unusual:
+    if ((tag == 0) || ((tag & 7) == 4)) {
+      CHK_(ptr);
+      ctx->SetLastTag(tag);
+      goto message_done;
+    }
+    ptr = UnknownFieldParse(
+        tag,
+        _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+        ptr, ctx);
+    CHK_(ptr != nullptr);
+  }  // while
+message_done:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto message_done;
+#undef CHK_
+}
+
+uint8_t* StoreChunkRequest::_InternalSerialize(
+    uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:wise_code_repair_proto.StoreChunkRequest)
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // uint64 stripe_id = 1;
+  if (this->_internal_stripe_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(1, this->_internal_stripe_id(), target);
+  }
+
+  // uint32 logical_node_id = 2;
+  if (this->_internal_logical_node_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(2, this->_internal_logical_node_id(), target);
+  }
+
+  // uint32 chunk_index = 3;
+  if (this->_internal_chunk_index() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt32ToArray(3, this->_internal_chunk_index(), target);
+  }
+
+  // bytes data = 4;
+  if (!this->_internal_data().empty()) {
+    target = stream->WriteBytesMaybeAliased(
+        4, this->_internal_data(), target);
+  }
+
+  // bool sync_write = 5;
+  if (this->_internal_sync_write() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(5, this->_internal_sync_write(), target);
+  }
+
+  // string attempt_id = 6;
+  if (!this->_internal_attempt_id().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_attempt_id().data(), static_cast<int>(this->_internal_attempt_id().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "wise_code_repair_proto.StoreChunkRequest.attempt_id");
+    target = stream->WriteStringMaybeAliased(
+        6, this->_internal_attempt_id(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:wise_code_repair_proto.StoreChunkRequest)
+  return target;
+}
+
+size_t StoreChunkRequest::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:wise_code_repair_proto.StoreChunkRequest)
+  size_t total_size = 0;
+
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // bytes data = 4;
+  if (!this->_internal_data().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_data());
+  }
+
+  // string attempt_id = 6;
+  if (!this->_internal_attempt_id().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_attempt_id());
+  }
+
+  // uint64 stripe_id = 1;
+  if (this->_internal_stripe_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_stripe_id());
+  }
+
+  // uint32 logical_node_id = 2;
+  if (this->_internal_logical_node_id() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_logical_node_id());
+  }
+
+  // uint32 chunk_index = 3;
+  if (this->_internal_chunk_index() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(this->_internal_chunk_index());
+  }
+
+  // bool sync_write = 5;
+  if (this->_internal_sync_write() != 0) {
+    total_size += 1 + 1;
+  }
+
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData StoreChunkRequest::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSourceCheck,
+    StoreChunkRequest::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*StoreChunkRequest::GetClassData() const { return &_class_data_; }
+
+
+void StoreChunkRequest::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg) {
+  auto* const _this = static_cast<StoreChunkRequest*>(&to_msg);
+  auto& from = static_cast<const StoreChunkRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:wise_code_repair_proto.StoreChunkRequest)
+  GOOGLE_DCHECK_NE(&from, _this);
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_data().empty()) {
+    _this->_internal_set_data(from._internal_data());
+  }
+  if (!from._internal_attempt_id().empty()) {
+    _this->_internal_set_attempt_id(from._internal_attempt_id());
+  }
+  if (from._internal_stripe_id() != 0) {
+    _this->_internal_set_stripe_id(from._internal_stripe_id());
+  }
+  if (from._internal_logical_node_id() != 0) {
+    _this->_internal_set_logical_node_id(from._internal_logical_node_id());
+  }
+  if (from._internal_chunk_index() != 0) {
+    _this->_internal_set_chunk_index(from._internal_chunk_index());
+  }
+  if (from._internal_sync_write() != 0) {
+    _this->_internal_set_sync_write(from._internal_sync_write());
+  }
+  _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void StoreChunkRequest::CopyFrom(const StoreChunkRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:wise_code_repair_proto.StoreChunkRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool StoreChunkRequest::IsInitialized() const {
+  return true;
+}
+
+void StoreChunkRequest::InternalSwap(StoreChunkRequest* other) {
+  using std::swap;
+  auto* lhs_arena = GetArenaForAllocation();
+  auto* rhs_arena = other->GetArenaForAllocation();
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.data_, lhs_arena,
+      &other->_impl_.data_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.attempt_id_, lhs_arena,
+      &other->_impl_.attempt_id_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(StoreChunkRequest, _impl_.sync_write_)
+      + sizeof(StoreChunkRequest::_impl_.sync_write_)
+      - PROTOBUF_FIELD_OFFSET(StoreChunkRequest, _impl_.stripe_id_)>(
+          reinterpret_cast<char*>(&_impl_.stripe_id_),
+          reinterpret_cast<char*>(&other->_impl_.stripe_id_));
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata StoreChunkRequest::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
+      file_level_metadata_wise_5fcode_5frepair_2eproto[3]);
+}
+
+// ===================================================================
+
+class StoreChunkReply::_Internal {
+ public:
+};
+
+StoreChunkReply::StoreChunkReply(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  SharedCtor(arena, is_message_owned);
+  // @@protoc_insertion_point(arena_constructor:wise_code_repair_proto.StoreChunkReply)
+}
+StoreChunkReply::StoreChunkReply(const StoreChunkReply& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  StoreChunkReply* const _this = this; (void)_this;
+  new (&_impl_) Impl_{
+      decltype(_impl_.path_){}
+    , decltype(_impl_.storage_write_bytes_){}
+    , decltype(_impl_.write_seconds_){}
+    , decltype(_impl_.sync_seconds_){}
+    , decltype(_impl_.ok_){}
+    , /*decltype(_impl_._cached_size_)*/{}};
+
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  _impl_.path_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.path_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (!from._internal_path().empty()) {
+    _this->_impl_.path_.Set(from._internal_path(), 
+      _this->GetArenaForAllocation());
+  }
+  ::memcpy(&_impl_.storage_write_bytes_, &from._impl_.storage_write_bytes_,
+    static_cast<size_t>(reinterpret_cast<char*>(&_impl_.ok_) -
+    reinterpret_cast<char*>(&_impl_.storage_write_bytes_)) + sizeof(_impl_.ok_));
+  // @@protoc_insertion_point(copy_constructor:wise_code_repair_proto.StoreChunkReply)
+}
+
+inline void StoreChunkReply::SharedCtor(
+    ::_pb::Arena* arena, bool is_message_owned) {
+  (void)arena;
+  (void)is_message_owned;
+  new (&_impl_) Impl_{
+      decltype(_impl_.path_){}
+    , decltype(_impl_.storage_write_bytes_){uint64_t{0u}}
+    , decltype(_impl_.write_seconds_){0}
+    , decltype(_impl_.sync_seconds_){0}
+    , decltype(_impl_.ok_){false}
+    , /*decltype(_impl_._cached_size_)*/{}
+  };
+  _impl_.path_.InitDefault();
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+    _impl_.path_.Set("", GetArenaForAllocation());
+  #endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+}
+
+StoreChunkReply::~StoreChunkReply() {
+  // @@protoc_insertion_point(destructor:wise_code_repair_proto.StoreChunkReply)
+  if (auto *arena = _internal_metadata_.DeleteReturnArena<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>()) {
+  (void)arena;
+    return;
+  }
+  SharedDtor();
+}
+
+inline void StoreChunkReply::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  _impl_.path_.Destroy();
+}
+
+void StoreChunkReply::SetCachedSize(int size) const {
+  _impl_._cached_size_.Set(size);
+}
+
+void StoreChunkReply::Clear() {
+// @@protoc_insertion_point(message_clear_start:wise_code_repair_proto.StoreChunkReply)
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.path_.ClearToEmpty();
+  ::memset(&_impl_.storage_write_bytes_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&_impl_.ok_) -
+      reinterpret_cast<char*>(&_impl_.storage_write_bytes_)) + sizeof(_impl_.ok_));
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* StoreChunkReply::_InternalParse(const char* ptr, ::_pbi::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    uint32_t tag;
+    ptr = ::_pbi::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // bool ok = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 8)) {
+          _impl_.ok_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // uint64 storage_write_bytes = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 16)) {
+          _impl_.storage_write_bytes_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else
+          goto handle_unusual;
+        continue;
+      // double write_seconds = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 25)) {
+          _impl_.write_seconds_ = ::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr);
+          ptr += sizeof(double);
+        } else
+          goto handle_unusual;
+        continue;
+      // double sync_seconds = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 33)) {
+          _impl_.sync_seconds_ = ::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr);
+          ptr += sizeof(double);
+        } else
+          goto handle_unusual;
+        continue;
+      // string path = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<uint8_t>(tag) == 42)) {
+          auto str = _internal_mutable_path();
+          ptr = ::_pbi::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+          CHK_(::_pbi::VerifyUTF8(str, "wise_code_repair_proto.StoreChunkReply.path"));
+        } else
+          goto handle_unusual;
+        continue;
+      default:
+        goto handle_unusual;
+    }  // switch
+  handle_unusual:
+    if ((tag == 0) || ((tag & 7) == 4)) {
+      CHK_(ptr);
+      ctx->SetLastTag(tag);
+      goto message_done;
+    }
+    ptr = UnknownFieldParse(
+        tag,
+        _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+        ptr, ctx);
+    CHK_(ptr != nullptr);
+  }  // while
+message_done:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto message_done;
+#undef CHK_
+}
+
+uint8_t* StoreChunkReply::_InternalSerialize(
+    uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:wise_code_repair_proto.StoreChunkReply)
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // bool ok = 1;
+  if (this->_internal_ok() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(1, this->_internal_ok(), target);
+  }
+
+  // uint64 storage_write_bytes = 2;
+  if (this->_internal_storage_write_bytes() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteUInt64ToArray(2, this->_internal_storage_write_bytes(), target);
+  }
+
+  // double write_seconds = 3;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_write_seconds = this->_internal_write_seconds();
+  uint64_t raw_write_seconds;
+  memcpy(&raw_write_seconds, &tmp_write_seconds, sizeof(tmp_write_seconds));
+  if (raw_write_seconds != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteDoubleToArray(3, this->_internal_write_seconds(), target);
+  }
+
+  // double sync_seconds = 4;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_sync_seconds = this->_internal_sync_seconds();
+  uint64_t raw_sync_seconds;
+  memcpy(&raw_sync_seconds, &tmp_sync_seconds, sizeof(tmp_sync_seconds));
+  if (raw_sync_seconds != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::_pbi::WireFormatLite::WriteDoubleToArray(4, this->_internal_sync_seconds(), target);
+  }
+
+  // string path = 5;
+  if (!this->_internal_path().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_path().data(), static_cast<int>(this->_internal_path().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "wise_code_repair_proto.StoreChunkReply.path");
+    target = stream->WriteStringMaybeAliased(
+        5, this->_internal_path(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:wise_code_repair_proto.StoreChunkReply)
+  return target;
+}
+
+size_t StoreChunkReply::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:wise_code_repair_proto.StoreChunkReply)
+  size_t total_size = 0;
+
+  uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string path = 5;
+  if (!this->_internal_path().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_path());
+  }
+
+  // uint64 storage_write_bytes = 2;
+  if (this->_internal_storage_write_bytes() != 0) {
+    total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(this->_internal_storage_write_bytes());
+  }
+
+  // double write_seconds = 3;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_write_seconds = this->_internal_write_seconds();
+  uint64_t raw_write_seconds;
+  memcpy(&raw_write_seconds, &tmp_write_seconds, sizeof(tmp_write_seconds));
+  if (raw_write_seconds != 0) {
+    total_size += 1 + 8;
+  }
+
+  // double sync_seconds = 4;
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_sync_seconds = this->_internal_sync_seconds();
+  uint64_t raw_sync_seconds;
+  memcpy(&raw_sync_seconds, &tmp_sync_seconds, sizeof(tmp_sync_seconds));
+  if (raw_sync_seconds != 0) {
+    total_size += 1 + 8;
+  }
+
+  // bool ok = 1;
+  if (this->_internal_ok() != 0) {
+    total_size += 1 + 1;
+  }
+
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData StoreChunkReply::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSourceCheck,
+    StoreChunkReply::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*StoreChunkReply::GetClassData() const { return &_class_data_; }
+
+
+void StoreChunkReply::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg) {
+  auto* const _this = static_cast<StoreChunkReply*>(&to_msg);
+  auto& from = static_cast<const StoreChunkReply&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:wise_code_repair_proto.StoreChunkReply)
+  GOOGLE_DCHECK_NE(&from, _this);
+  uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_path().empty()) {
+    _this->_internal_set_path(from._internal_path());
+  }
+  if (from._internal_storage_write_bytes() != 0) {
+    _this->_internal_set_storage_write_bytes(from._internal_storage_write_bytes());
+  }
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_write_seconds = from._internal_write_seconds();
+  uint64_t raw_write_seconds;
+  memcpy(&raw_write_seconds, &tmp_write_seconds, sizeof(tmp_write_seconds));
+  if (raw_write_seconds != 0) {
+    _this->_internal_set_write_seconds(from._internal_write_seconds());
+  }
+  static_assert(sizeof(uint64_t) == sizeof(double), "Code assumes uint64_t and double are the same size.");
+  double tmp_sync_seconds = from._internal_sync_seconds();
+  uint64_t raw_sync_seconds;
+  memcpy(&raw_sync_seconds, &tmp_sync_seconds, sizeof(tmp_sync_seconds));
+  if (raw_sync_seconds != 0) {
+    _this->_internal_set_sync_seconds(from._internal_sync_seconds());
+  }
+  if (from._internal_ok() != 0) {
+    _this->_internal_set_ok(from._internal_ok());
+  }
+  _this->_internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void StoreChunkReply::CopyFrom(const StoreChunkReply& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:wise_code_repair_proto.StoreChunkReply)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool StoreChunkReply::IsInitialized() const {
+  return true;
+}
+
+void StoreChunkReply::InternalSwap(StoreChunkReply* other) {
+  using std::swap;
+  auto* lhs_arena = GetArenaForAllocation();
+  auto* rhs_arena = other->GetArenaForAllocation();
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &_impl_.path_, lhs_arena,
+      &other->_impl_.path_, rhs_arena
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(StoreChunkReply, _impl_.ok_)
+      + sizeof(StoreChunkReply::_impl_.ok_)
+      - PROTOBUF_FIELD_OFFSET(StoreChunkReply, _impl_.storage_write_bytes_)>(
+          reinterpret_cast<char*>(&_impl_.storage_write_bytes_),
+          reinterpret_cast<char*>(&other->_impl_.storage_write_bytes_));
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata StoreChunkReply::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
+      file_level_metadata_wise_5fcode_5frepair_2eproto[4]);
+}
+
+// ===================================================================
+
 class WriteReplacementRequest::_Internal {
  public:
 };
@@ -2344,7 +3106,7 @@ void WriteReplacementRequest::InternalSwap(WriteReplacementRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata WriteReplacementRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[3]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[5]);
 }
 
 // ===================================================================
@@ -2753,7 +3515,7 @@ void WriteReplacementReply::InternalSwap(WriteReplacementReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata WriteReplacementReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[4]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[6]);
 }
 
 // ===================================================================
@@ -3040,7 +3802,7 @@ void PrepareAttemptRequest::InternalSwap(PrepareAttemptRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PrepareAttemptRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[5]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[7]);
 }
 
 // ===================================================================
@@ -3218,7 +3980,7 @@ void PrepareAttemptReply::InternalSwap(PrepareAttemptReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PrepareAttemptReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[6]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[8]);
 }
 
 // ===================================================================
@@ -3505,7 +4267,7 @@ void ReadReplacementRequest::InternalSwap(ReadReplacementRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReadReplacementRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[7]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[9]);
 }
 
 // ===================================================================
@@ -3825,7 +4587,7 @@ void ReadReplacementReply::InternalSwap(ReadReplacementReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReadReplacementReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[8]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[10]);
 }
 
 // ===================================================================
@@ -4210,7 +4972,7 @@ void PipelineIdentity::InternalSwap(PipelineIdentity* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineIdentity::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[9]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[11]);
 }
 
 // ===================================================================
@@ -4445,7 +5207,7 @@ void PipelineInputRef::InternalSwap(PipelineInputRef* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineInputRef::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[10]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[12]);
 }
 
 // ===================================================================
@@ -4857,7 +5619,7 @@ void ReadPipelineInputsRequest::InternalSwap(ReadPipelineInputsRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReadPipelineInputsRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[11]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[13]);
 }
 
 // ===================================================================
@@ -5069,7 +5831,7 @@ void ReadPipelineInputsReply::InternalSwap(ReadPipelineInputsReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReadPipelineInputsReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[12]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[14]);
 }
 
 // ===================================================================
@@ -5293,7 +6055,7 @@ void PreparePipelineAttemptRequest::InternalSwap(PreparePipelineAttemptRequest* 
 ::PROTOBUF_NAMESPACE_ID::Metadata PreparePipelineAttemptRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[13]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[15]);
 }
 
 // ===================================================================
@@ -5471,7 +6233,7 @@ void PreparePipelineAttemptReply::InternalSwap(PreparePipelineAttemptReply* othe
 ::PROTOBUF_NAMESPACE_ID::Metadata PreparePipelineAttemptReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[14]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[16]);
 }
 
 // ===================================================================
@@ -5818,7 +6580,7 @@ void PipelineSliceRequest::InternalSwap(PipelineSliceRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineSliceRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[15]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[17]);
 }
 
 // ===================================================================
@@ -6245,7 +7007,7 @@ void PipelineSliceReply::InternalSwap(PipelineSliceReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineSliceReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[16]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[18]);
 }
 
 // ===================================================================
@@ -6438,7 +7200,7 @@ void FinalizePipelineAttemptRequest::InternalSwap(FinalizePipelineAttemptRequest
 ::PROTOBUF_NAMESPACE_ID::Metadata FinalizePipelineAttemptRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[17]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[19]);
 }
 
 // ===================================================================
@@ -6751,7 +7513,7 @@ void FinalizePipelineAttemptReply::InternalSwap(FinalizePipelineAttemptReply* ot
 ::PROTOBUF_NAMESPACE_ID::Metadata FinalizePipelineAttemptReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[18]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[20]);
 }
 
 // ===================================================================
@@ -6944,7 +7706,7 @@ void PipelineAttemptStatusRequest::InternalSwap(PipelineAttemptStatusRequest* ot
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineAttemptStatusRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[19]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[21]);
 }
 
 // ===================================================================
@@ -7279,7 +8041,7 @@ void PipelineAttemptStatusReply::InternalSwap(PipelineAttemptStatusReply* other)
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineAttemptStatusReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[20]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[22]);
 }
 
 // ===================================================================
@@ -7666,7 +8428,7 @@ void ReserveIngressRequest::InternalSwap(ReserveIngressRequest* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReserveIngressRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[21]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[23]);
 }
 
 // ===================================================================
@@ -7901,7 +8663,7 @@ void ReserveIngressReply::InternalSwap(ReserveIngressReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReserveIngressReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[22]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[24]);
 }
 
 // ===================================================================
@@ -8125,7 +8887,7 @@ void PreparePipelineRelayRequest::InternalSwap(PreparePipelineRelayRequest* othe
 ::PROTOBUF_NAMESPACE_ID::Metadata PreparePipelineRelayRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[23]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[25]);
 }
 
 // ===================================================================
@@ -8480,7 +9242,7 @@ void PreparePipelineRelayReply::InternalSwap(PreparePipelineRelayReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PreparePipelineRelayReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[24]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[26]);
 }
 
 // ===================================================================
@@ -8827,7 +9589,7 @@ void PipelineFrame::InternalSwap(PipelineFrame* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineFrame::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[25]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[27]);
 }
 
 // ===================================================================
@@ -9182,7 +9944,7 @@ void PipelineStreamReply::InternalSwap(PipelineStreamReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata PipelineStreamReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[26]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[28]);
 }
 
 // ===================================================================
@@ -9375,7 +10137,7 @@ void ReleasePipelineRelayRequest::InternalSwap(ReleasePipelineRelayRequest* othe
 ::PROTOBUF_NAMESPACE_ID::Metadata ReleasePipelineRelayRequest::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[27]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[29]);
 }
 
 // ===================================================================
@@ -9553,7 +10315,7 @@ void ReleasePipelineRelayReply::InternalSwap(ReleasePipelineRelayReply* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata ReleasePipelineRelayReply::GetMetadata() const {
   return ::_pbi::AssignDescriptors(
       &descriptor_table_wise_5fcode_5frepair_2eproto_getter, &descriptor_table_wise_5fcode_5frepair_2eproto_once,
-      file_level_metadata_wise_5fcode_5frepair_2eproto[28]);
+      file_level_metadata_wise_5fcode_5frepair_2eproto[30]);
 }
 
 // @@protoc_insertion_point(namespace_scope)
@@ -9570,6 +10332,14 @@ Arena::CreateMaybeMessage< ::wise_code_repair_proto::ReadRangesRequest >(Arena* 
 template<> PROTOBUF_NOINLINE ::wise_code_repair_proto::ReadRangesReply*
 Arena::CreateMaybeMessage< ::wise_code_repair_proto::ReadRangesReply >(Arena* arena) {
   return Arena::CreateMessageInternal< ::wise_code_repair_proto::ReadRangesReply >(arena);
+}
+template<> PROTOBUF_NOINLINE ::wise_code_repair_proto::StoreChunkRequest*
+Arena::CreateMaybeMessage< ::wise_code_repair_proto::StoreChunkRequest >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::wise_code_repair_proto::StoreChunkRequest >(arena);
+}
+template<> PROTOBUF_NOINLINE ::wise_code_repair_proto::StoreChunkReply*
+Arena::CreateMaybeMessage< ::wise_code_repair_proto::StoreChunkReply >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::wise_code_repair_proto::StoreChunkReply >(arena);
 }
 template<> PROTOBUF_NOINLINE ::wise_code_repair_proto::WriteReplacementRequest*
 Arena::CreateMaybeMessage< ::wise_code_repair_proto::WriteReplacementRequest >(Arena* arena) {

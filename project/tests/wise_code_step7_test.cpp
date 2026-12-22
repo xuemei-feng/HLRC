@@ -110,43 +110,6 @@ void test_all_single_repairs(const R::Encoder& encoder,
               << "residues 0-3 use 540 elements and residues 4-7 use 528 elements\n";
 }
 
-void test_all_fused_bulk_repairs(const R::Encoder& encoder) {
-    const S::Repairer repairer(WISE_CODE_ARTIFACT_PATH);
-    // Exercise both a scalar tail and a multi-task decode across two byte tiles.
-    for (const std::size_t bytes : {94U, 65566U}) {
-        std::vector<std::vector<std::uint8_t>> chunks(W::Structure::kK,
-            std::vector<std::uint8_t>(W::Structure::kAlpha * bytes));
-        std::uint32_t state = 123456789U;
-        for (auto& chunk : chunks) {
-            for (auto& byte : chunk) {
-                state = state * 1664525U + 1013904223U;
-                byte = static_cast<std::uint8_t>(state >> 24U);
-            }
-        }
-        const auto parity = encoder.encode_bulk_bytes_with_reader(bytes / 2U,
-            [&](std::size_t chunk, std::size_t subchunk) {
-                return R::BulkByteView{chunks.at(chunk).data() + subchunk * bytes, bytes};
-            }, 4U);
-        chunks.insert(chunks.end(), parity.begin(), parity.end());
-        for (std::size_t lost = 0; lost < chunks.size(); ++lost) {
-            const auto reader = [&](std::size_t chunk, std::size_t subchunk) {
-                require(chunk != lost, "bulk repair tried to read the lost chunk");
-                return S::BulkByteView{chunks.at(chunk).data() + subchunk * bytes, bytes};
-            };
-            for (const auto kernel : {S::BulkRecoveryKernel::Simd,
-                                     S::BulkRecoveryKernel::SimdFused4,
-                                     S::BulkRecoveryKernel::SimdFused8}) {
-                const auto recovered = repairer.recover_bulk_bytes_with_reader(
-                    lost, bytes / 2U, reader, {kernel, 8U});
-                require(recovered == chunks[lost], std::string(S::bulk_recovery_kernel_name(kernel)) +
-                    " bulk mismatch at lost=" + std::to_string(lost) + " subchunk_bytes=" +
-                    std::to_string(bytes));
-            }
-        }
-    }
-    std::cout << "bulk repair: all 100 lost positions match the original bytes\n";
-}
-
 class DeterministicRng {
 public:
     explicit DeterministicRng(std::uint64_t seed) : state_(seed) {}
@@ -367,7 +330,6 @@ int main() {
         require_syndrome_zero(encoder, codeword);
         test_all_single_repairs(encoder, codeword);
         test_sampled_decoder(encoder, codeword);
-        if constexpr (W::Structure::kN == 100U) test_all_fused_bulk_repairs(encoder);
         std::cout << "WiseCode Step 7 coverage tests passed\n";
         return 0;
     } catch (const std::exception& error) {

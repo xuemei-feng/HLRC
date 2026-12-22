@@ -41,7 +41,7 @@ def run_repair(coordinator, artifact, placement, nodes, mode):
         "--target-mode", "in-place", "--logical-chunk-bytes", "4096", "--chunk-bytes", "4096", "--transport-mode", mode,
         "--pipeline-engine", "stream", "--pipeline-slice-bytes", "32", "--pipeline-window", "4",
         "--rpc-workers", "8", "--compute-kernel",
-        "simd-fused8" if mode == "direct" else "optimized", "--compute-workers", "4",
+        "simd" if mode == "direct" else "optimized", "--compute-workers", "4",
         "--read-bandwidth-kbit", "0", "--write-bandwidth-kbit", "0", "--output", "-",
     ], capture_output=True, text=True, timeout=60)
 
@@ -117,8 +117,8 @@ def main():
                 row = next(csv.DictReader(result.stdout.splitlines()))
                 require(int(row["helper_server_processes"]) == 100, f"{mode} endpoint count")
                 if mode == "direct":
-                    require(row["compute_kernel_requested"] == "simd-fused8", "wrong requested kernel")
-                    require(row["compute_kernel_effective"] in {"simd-fused8", "optimized"},
+                    require(row["compute_kernel_requested"] == "simd", "wrong requested kernel")
+                    require(row["compute_kernel_effective"] in {"simd", "optimized"},
                             "wrong effective kernel")
                 if mode == "pipeline":
                     require(int(row["pipeline_source_endpoint_count"]) > 0, "missing source endpoint metric")

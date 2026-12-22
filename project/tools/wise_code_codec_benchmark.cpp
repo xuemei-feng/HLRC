@@ -42,7 +42,7 @@ void print_help(std::ostream& out) {
         << "  --warmup N            Unmeasured operations (default: 1)\n"
         << "  --iterations N        Measured operations (default: 3)\n"
         << "  --lost N              Lost chunk index, 0..99 (default: 0)\n"
-        << "  --compute-kernel NAME scalar|optimized|simd-shift|simd|simd-fused4|simd-fused8 (default: simd)\n"
+        << "  --compute-kernel NAME scalar|optimized|simd-shift|simd (default: simd)\n"
         << "  --compute-workers N   Encode/decode workers (default: 16)\n"
         << "  --output PATH|-       CSV destination (default: stdout)\n"
         << "  --artifact PATH       Coefficient artifact\n"
@@ -61,8 +61,6 @@ S::BulkRecoveryKernel parse_kernel(const std::string& value) {
     if (value == "optimized") return S::BulkRecoveryKernel::Optimized;
     if (value == "simd-shift") return S::BulkRecoveryKernel::SimdShift;
     if (value == "simd") return S::BulkRecoveryKernel::Simd;
-    if (value == "simd-fused4") return S::BulkRecoveryKernel::SimdFused4;
-    if (value == "simd-fused8") return S::BulkRecoveryKernel::SimdFused8;
     throw std::invalid_argument("invalid --compute-kernel; see --help");
 }
 Options parse_options(int argc, char** argv) {

@@ -43,13 +43,14 @@ Usage: ./wisecode_cluster_remote.sh ACTION [arguments]
   throughput MODE [N] [W] [I]  Benchmark end-to-end cluster decode
   codec-throughput [N] [W] [I] [KERNEL]
                                Benchmark pure encode/decode on the client host
+  encode-throughput [I] [SYNC] Benchmark online encode plus 100-node RPC/disk ingest
   reset [N]                    Stop, restore initial placement N, remove replacement, restart
   collect [DESTINATION]        Collect helper logs and placement/results
   stop                         Stop WiseCode helpers only; preserve all data
 
 Environment:
   WISECODE_CONFIG, WISECODE_STATE, WISECODE_BUILD, PARALLEL, STARTUP_TIMEOUT
-  WISECODE_DIRECT_KERNEL=simd|simd-fused4|simd-fused8 (direct repair only)
+  WISECODE_DIRECT_KERNEL=simd (direct repair)
   WISECODE_CODEC_HOST (pure codec host; defaults to topology.client_ip)
 EOF
 }
@@ -191,6 +192,9 @@ deploy_host() {
   if [ "$TARGET_MODE" = in-place ] || [ "$host" = "$CLIENT_IP" ]; then
     rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_repair_coordinator" "$SSH_USER@$host:$REMOTE_BIN/"
   fi
+  if [ "$host" = "$CLIENT_IP" ]; then
+    rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_cluster_encode_benchmark" "$SSH_USER@$host:$REMOTE_BIN/"
+  fi
   rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$host:$REMOTE_LIB/"
   rsync_retry -a -e "$RSYNC_SSH" \
     "$STATE/config/wisecode_nodes.csv" "$STATE/config/wisecode_cluster.ini" "$STATE/config/$ARTIFACT_NAME" \
@@ -199,6 +203,16 @@ deploy_host() {
   if [ "$TARGET_MODE" = in-place ] || [ "$host" = "$CLIENT_IP" ]; then
     remote "$host" "LD_LIBRARY_PATH='$REMOTE_LIB' ldd '$REMOTE_BIN/wise_code_repair_coordinator' | (! grep -q 'not found')"
   fi
+}
+
+deploy_encode_client() {
+  remote "$CLIENT_IP" "mkdir -p '$REMOTE_BIN' '$REMOTE_LIB' '$REMOTE_CONFIG' '$REMOTE_RESULTS'"
+  rsync_retry -a -e "$RSYNC_SSH" "$BUILD/wise_code_cluster_encode_benchmark" "$SSH_USER@$CLIENT_IP:$REMOTE_BIN/"
+  rsync_retry -a --delete -e "$RSYNC_SSH" "$LOCAL_RUNTIME_LIB/" "$SSH_USER@$CLIENT_IP:$REMOTE_LIB/"
+  rsync_retry -a -e "$RSYNC_SSH" \
+    "$STATE/config/wisecode_nodes.csv" "$STATE/config/wisecode_cluster.ini" "$STATE/config/$ARTIFACT_NAME" \
+    "$SSH_USER@$CLIENT_IP:$REMOTE_CONFIG/"
+  remote "$CLIENT_IP" "LD_LIBRARY_PATH='$REMOTE_LIB' ldd '$REMOTE_BIN/wise_code_cluster_encode_benchmark' | (! grep -q 'not found')"
 }
 
 distribute_node() {
@@ -279,10 +293,11 @@ case "$ACTION" in
     echo "Generated one stripe in $STATE/staging (failed node $FAILED)."
     ;;
   deploy)
-    validate_local; require_generated; require_binary wise_code_helper_server; require_binary wise_code_repair_coordinator
+    validate_local; require_generated; require_binary wise_code_helper_server; require_binary wise_code_repair_coordinator; require_binary wise_code_cluster_encode_benchmark
     prepare_runtime_libs
     echo "Deploy helper runtime and bundled libraries to ${#ALL_DATA_HOSTS[@]} data-plane hosts..."
     parallel_items deploy_host "${ALL_DATA_HOSTS[@]}"
+    deploy_encode_client
     if [ "$TARGET_MODE" = in-place ]; then echo "Deployment completed. Direct repair executes on the lost-chunk target; pipeline control uses the coordinator."; else echo "Deployment completed. Direct repair executes on the spare target; pipeline control uses the coordinator."; fi
     ;;
   distribute)
@@ -333,7 +348,7 @@ PY
     mkdir -p "$STATE/results"
     if [ "$MODE" = direct ]; then
       KERNEL="${WISECODE_DIRECT_KERNEL:-simd}"
-      case "$KERNEL" in simd|simd-fused4|simd-fused8) ;; *) echo "invalid direct kernel: $KERNEL" >&2; exit 2 ;; esac
+      case "$KERNEL" in simd) ;; *) echo "invalid direct kernel: $KERNEL (wisecode2 supports simd)" >&2; exit 2 ;; esac
       remote_output="$REMOTE_RESULTS/${MODE}-lost${FAILED}-${stamp}.csv"
       remote_once "$TARGET_HOST" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_repair_coordinator' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --placement '$REMOTE_CONFIG/placement.active.csv' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --failed-node '$FAILED' --replacement-node '$TARGET_NODE' --target-mode '$TARGET_MODE' --logical-chunk-bytes '$LOGICAL_BYTES' --chunk-bytes '$CHUNK_BYTES' --transport-mode direct --pipeline-engine stream --pipeline-slice-bytes '$SLICE_BYTES' --pipeline-window '$PIPELINE_WINDOW' --rpc-workers '$RPC_WORKERS' --compute-kernel '$KERNEL' --compute-workers '$COMPUTE_WORKERS' --read-bandwidth-kbit 0 --write-bandwidth-kbit 0 --rpc-deadline-ms '$DEADLINE' --output '$remote_output'"
       rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$TARGET_HOST:$remote_output" "$output"
@@ -346,10 +361,40 @@ PY
     echo "Repair completed: $output"
     python3 "$FORMATTER" "$output" "$FAILED" "$TARGET_MODE" "$NETWORK_RATE"
     ;;
+  encode-throughput)
+    ITERATIONS="${2:-5}"; SYNC_WRITE="${3:-false}"
+    [[ "$ITERATIONS" =~ ^[1-9][0-9]*$ ]] || { echo "iterations must be a positive integer" >&2; exit 2; }
+    case "$SYNC_WRITE" in true|false|1|0) ;; *) echo "sync must be true, false, 1, or 0" >&2; exit 2 ;; esac
+    require_generated; require_binary wise_code_cluster_encode_benchmark
+    stamp="$(date -u +%Y%m%dT%H%M%SZ)"; directory="$STATE/results/encode-throughput-$stamp"
+    mkdir -p "$directory"
+    for run in $(seq 1 "$ITERATIONS"); do
+      stripe=0; remote_output="$REMOTE_RESULTS/encode-stripe${stripe}-${stamp}-sample${run}.csv"
+      printf '[sample %s/%s] encode + write %s nodes ... ' "$run" "$ITERATIONS" "$NODE_COUNT"
+      run_log="$directory/sample-$run.log"
+      if ! remote_once "$CLIENT_IP" "env LD_LIBRARY_PATH='$REMOTE_LIB' '$REMOTE_BIN/wise_code_cluster_encode_benchmark' --artifact '$REMOTE_CONFIG/$ARTIFACT_NAME' --node-catalog '$REMOTE_CONFIG/wisecode_nodes.csv' --chunk-bytes '$CHUNK_BYTES' --stripe-id '$stripe' --compute-workers '$COMPUTE_WORKERS' --rpc-workers '$RPC_WORKERS' --rpc-deadline-ms '$DEADLINE' --sync-write '$SYNC_WRITE' --output '$remote_output'" >"$run_log" 2>&1; then
+        echo "FAILED"; echo "Encode error (full log: $run_log):" >&2; tail -n 30 "$run_log" >&2; exit 1
+      fi
+      if ! rsync_retry -a -e "$RSYNC_SSH" "$SSH_USER@$CLIENT_IP:$remote_output" "$directory/sample-$run.csv" >>"$run_log" 2>&1; then
+        echo "FAILED"; echo "Result collection error (full log: $run_log):" >&2; tail -n 30 "$run_log" >&2; exit 1
+      fi
+      python3 - "$directory/sample-$run.csv" <<'PYROW'
+import csv, sys
+row = next(csv.DictReader(open(sys.argv[1])))
+print(f"OK GF-encode={float(row['encode_input_mib_per_second']):.2f}MiB/s "
+      f"encode-time={float(row['encode_compute_seconds']):.3f}s "
+      f"write={float(row['cluster_write_mib_per_second']):.2f}MiB/s "
+      f"write-time={float(row['cluster_write_seconds']):.3f}s "
+      f"end-to-end={float(row['end_to_end_input_mib_per_second']):.2f}MiB/s "
+      f"total={float(row['total_seconds']):.3f}s")
+PYROW
+    done
+    python3 "$ROOT/project/config/summarize_wisecode_cluster_encode.py" "$directory"
+    ;;
   codec-throughput)
     CODEC_HOST="${WISECODE_CODEC_HOST:-$CLIENT_IP}"
     LOST="${2:-0}"; WARMUP="${3:-2}"; ITERATIONS="${4:-10}"; KERNEL="${5:-simd}"
-    case "$KERNEL" in simd|simd-fused4|simd-fused8) ;; *) echo "invalid codec kernel: $KERNEL" >&2; exit 2 ;; esac
+    case "$KERNEL" in simd) ;; *) echo "invalid codec kernel: $KERNEL (wisecode2 supports simd)" >&2; exit 2 ;; esac
     [[ "$LOST" =~ ^[0-9]+$ ]] && [ "$LOST" -lt "$NODE_COUNT" ] || { echo "lost node must be in configured node range" >&2; exit 2; }
     [[ "$WARMUP" =~ ^[0-9]+$ ]] || { echo "warmup must be a non-negative integer" >&2; exit 2; }
     [[ "$ITERATIONS" =~ ^[1-9][0-9]*$ ]] || { echo "iterations must be a positive integer" >&2; exit 2; }
@@ -380,13 +425,42 @@ PY
     total_runs=$((WARMUP + ITERATIONS))
     for run in $(seq 1 "$total_runs"); do
       if [ "$run" -le "$WARMUP" ]; then phase=warmup; sample="$run"; else phase=sample; sample=$((run-WARMUP)); fi
-      echo "Throughput $phase $sample: reset and repair $MODE lost node $FAILED"
-      "$0" reset "$FAILED" >"$BENCHMARK_DIR/${phase}-${sample}-reset.log" 2>&1
+      printf '[%s %s/%s] reset ... ' "$phase" "$sample" "$([ "$phase" = warmup ] && echo "$WARMUP" || echo "$ITERATIONS")"
+      reset_log="$BENCHMARK_DIR/${phase}-${sample}-reset.log"
+      if ! "$0" reset "$FAILED" >"$reset_log" 2>&1; then
+        echo "FAILED"; echo "Reset error (full log: $reset_log):" >&2; tail -n 30 "$reset_log" >&2; exit 1
+      fi
+      printf 'repair ... '
       before="$(find "$STATE/results" -maxdepth 1 -type f -name "${MODE}-lost${FAILED}-*.csv" -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
-      "$0" repair "$MODE" "$FAILED" >"$BENCHMARK_DIR/${phase}-${sample}-repair.log" 2>&1
+      repair_log="$BENCHMARK_DIR/${phase}-${sample}-repair.log"
+      repair_ok=false
+      for repair_attempt in 1 2 3; do
+        if "$0" repair "$MODE" "$FAILED" >"$repair_log" 2>&1; then repair_ok=true; break; fi
+        if [ "$repair_attempt" -lt 3 ]; then
+          brief_error="$(tail -n 1 "$repair_log")"
+          printf 'retry %s/3 (%s) ... ' "$((repair_attempt+1))" "$brief_error"
+          sleep "$repair_attempt"
+        fi
+      done
+      if [ "$repair_ok" != true ]; then
+        echo "FAILED"; echo "Repair error (full log: $repair_log):" >&2; tail -n 30 "$repair_log" >&2; exit 1
+      fi
       result="$(find "$STATE/results" -maxdepth 1 -type f -name "${MODE}-lost${FAILED}-*.csv" -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
-      [ -n "$result" ] && [ "$result" != "$before" ] || { echo "repair result CSV was not created; see $BENCHMARK_DIR/${phase}-${sample}-repair.log" >&2; exit 1; }
+      [ -n "$result" ] && [ "$result" != "$before" ] || { echo "FAILED"; echo "repair result CSV was not created; see $repair_log" >&2; exit 1; }
       cp "$result" "$BENCHMARK_DIR/${phase}-${sample}.csv"
+      python3 - "$result" <<'PYROW'
+import csv, sys
+row = next(csv.DictReader(open(sys.argv[1])))
+total = float(row['total_seconds'])
+logical = int(row['logical_chunk_bytes']) / 1048576 / total
+if row.get('transport_mode') == 'direct':
+    compute_seconds = float(row['compute_seconds'])
+    compute_ms = compute_seconds * 1000
+    decode_mib_s = int(row['encoded_chunk_bytes']) / 1048576 / compute_seconds
+    print(f"OK GF-decode={decode_mib_s:.2f}MiB/s decode-time={compute_ms:.2f}ms total={total:.3f}s end-to-end={logical:.2f}MiB/s")
+else:
+    print(f"OK total={total:.3f}s throughput={logical:.2f}MiB/s pipeline={float(row['pipeline_seconds']):.3f}s")
+PYROW
     done
     python3 "$ROOT/project/config/summarize_wisecode_throughput.py" "$BENCHMARK_DIR" "$MODE" "$FAILED"
     ;;

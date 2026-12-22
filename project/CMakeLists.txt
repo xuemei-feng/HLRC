@@ -1902,6 +1902,13 @@ target_link_libraries(wise_code_multiprocess_dataset PRIVATE
 target_compile_definitions(wise_code_multiprocess_dataset PRIVATE
     WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
 
+add_executable(wise_code_cluster_encode_benchmark
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_cluster_encode_benchmark.cpp)
+target_link_libraries(wise_code_cluster_encode_benchmark PRIVATE
+    wise_code_distributed_repair wise_code_reference_codec wise_code_step6 wise_code_repair_proto Threads::Threads)
+target_compile_definitions(wise_code_cluster_encode_benchmark PRIVATE
+    WISE_CODE_ARTIFACT_PATH="${WISE_CODE_ARTIFACT_FILE}")
+
 add_executable(wise_code_repair_coordinator
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/wise_code_repair_coordinator.cpp)
 target_link_libraries(wise_code_repair_coordinator PRIVATE

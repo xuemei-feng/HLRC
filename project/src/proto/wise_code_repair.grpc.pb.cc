@@ -9,20 +9,21 @@
 #include <grpcpp/support/async_stream.h>
 #include <grpcpp/support/async_unary_call.h>
 #include <grpcpp/impl/codegen/channel_interface.h>
-#include <grpcpp/impl/client_unary_call.h>
-#include <grpcpp/support/client_callback.h>
-#include <grpcpp/support/message_allocator.h>
-#include <grpcpp/support/method_handler.h>
-#include <grpcpp/impl/rpc_service_method.h>
-#include <grpcpp/support/server_callback.h>
+#include <grpcpp/impl/codegen/client_unary_call.h>
+#include <grpcpp/impl/codegen/client_callback.h>
+#include <grpcpp/impl/codegen/message_allocator.h>
+#include <grpcpp/impl/codegen/method_handler.h>
+#include <grpcpp/impl/codegen/rpc_service_method.h>
+#include <grpcpp/impl/codegen/server_callback.h>
 #include <grpcpp/impl/codegen/server_callback_handlers.h>
-#include <grpcpp/server_context.h>
-#include <grpcpp/impl/service_type.h>
-#include <grpcpp/support/sync_stream.h>
+#include <grpcpp/impl/codegen/server_context.h>
+#include <grpcpp/impl/codegen/service_type.h>
+#include <grpcpp/impl/codegen/sync_stream.h>
 namespace wise_code_repair_proto {
 
 static const char* WiseCodeRepairService_method_names[] = {
   "/wise_code_repair_proto.WiseCodeRepairService/ReadRanges",
+  "/wise_code_repair_proto.WiseCodeRepairService/StoreChunk",
   "/wise_code_repair_proto.WiseCodeRepairService/WriteReplacement",
   "/wise_code_repair_proto.WiseCodeRepairService/PrepareAttempt",
   "/wise_code_repair_proto.WiseCodeRepairService/ReadReplacement",
@@ -46,19 +47,20 @@ std::unique_ptr< WiseCodeRepairService::Stub> WiseCodeRepairService::NewStub(con
 
 WiseCodeRepairService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
   : channel_(channel), rpcmethod_ReadRanges_(WiseCodeRepairService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_WriteReplacement_(WiseCodeRepairService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PrepareAttempt_(WiseCodeRepairService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_ReadReplacement_(WiseCodeRepairService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_ReadPipelineInputs_(WiseCodeRepairService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PreparePipelineAttempt_(WiseCodeRepairService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_ExecutePipelineSlice_(WiseCodeRepairService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_RelayPipelineSlice_(WiseCodeRepairService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_FinalizePipelineAttempt_(WiseCodeRepairService_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_GetPipelineAttemptStatus_(WiseCodeRepairService_method_names[9], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_ReserveIngress_(WiseCodeRepairService_method_names[10], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PreparePipelineRelay_(WiseCodeRepairService_method_names[11], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PipelineFrameStream_(WiseCodeRepairService_method_names[12], options.suffix_for_stats(),::grpc::internal::RpcMethod::CLIENT_STREAMING, channel)
-  , rpcmethod_ReleasePipelineRelay_(WiseCodeRepairService_method_names[13], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_StoreChunk_(WiseCodeRepairService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_WriteReplacement_(WiseCodeRepairService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrepareAttempt_(WiseCodeRepairService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReadReplacement_(WiseCodeRepairService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReadPipelineInputs_(WiseCodeRepairService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PreparePipelineAttempt_(WiseCodeRepairService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ExecutePipelineSlice_(WiseCodeRepairService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_RelayPipelineSlice_(WiseCodeRepairService_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_FinalizePipelineAttempt_(WiseCodeRepairService_method_names[9], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_GetPipelineAttemptStatus_(WiseCodeRepairService_method_names[10], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_ReserveIngress_(WiseCodeRepairService_method_names[11], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PreparePipelineRelay_(WiseCodeRepairService_method_names[12], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PipelineFrameStream_(WiseCodeRepairService_method_names[13], options.suffix_for_stats(),::grpc::internal::RpcMethod::CLIENT_STREAMING, channel)
+  , rpcmethod_ReleasePipelineRelay_(WiseCodeRepairService_method_names[14], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status WiseCodeRepairService::Stub::ReadRanges(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadRangesRequest& request, ::wise_code_repair_proto::ReadRangesReply* response) {
@@ -80,6 +82,29 @@ void WiseCodeRepairService::Stub::async::ReadRanges(::grpc::ClientContext* conte
 ::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::ReadRangesReply>* WiseCodeRepairService::Stub::AsyncReadRangesRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::ReadRangesRequest& request, ::grpc::CompletionQueue* cq) {
   auto* result =
     this->PrepareAsyncReadRangesRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status WiseCodeRepairService::Stub::StoreChunk(::grpc::ClientContext* context, const ::wise_code_repair_proto::StoreChunkRequest& request, ::wise_code_repair_proto::StoreChunkReply* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::wise_code_repair_proto::StoreChunkRequest, ::wise_code_repair_proto::StoreChunkReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_StoreChunk_, context, request, response);
+}
+
+void WiseCodeRepairService::Stub::async::StoreChunk(::grpc::ClientContext* context, const ::wise_code_repair_proto::StoreChunkRequest* request, ::wise_code_repair_proto::StoreChunkReply* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::wise_code_repair_proto::StoreChunkRequest, ::wise_code_repair_proto::StoreChunkReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_StoreChunk_, context, request, response, std::move(f));
+}
+
+void WiseCodeRepairService::Stub::async::StoreChunk(::grpc::ClientContext* context, const ::wise_code_repair_proto::StoreChunkRequest* request, ::wise_code_repair_proto::StoreChunkReply* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_StoreChunk_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::StoreChunkReply>* WiseCodeRepairService::Stub::PrepareAsyncStoreChunkRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::StoreChunkRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::wise_code_repair_proto::StoreChunkReply, ::wise_code_repair_proto::StoreChunkRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_StoreChunk_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::wise_code_repair_proto::StoreChunkReply>* WiseCodeRepairService::Stub::AsyncStoreChunkRaw(::grpc::ClientContext* context, const ::wise_code_repair_proto::StoreChunkRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncStoreChunkRaw(context, request, cq);
   result->StartCall();
   return result;
 }
@@ -390,6 +415,16 @@ WiseCodeRepairService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       WiseCodeRepairService_method_names[1],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::StoreChunkRequest, ::wise_code_repair_proto::StoreChunkReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](WiseCodeRepairService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::wise_code_repair_proto::StoreChunkRequest* req,
+             ::wise_code_repair_proto::StoreChunkReply* resp) {
+               return service->StoreChunk(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      WiseCodeRepairService_method_names[2],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::WriteReplacementRequest, ::wise_code_repair_proto::WriteReplacementReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
              ::grpc::ServerContext* ctx,
@@ -398,7 +433,7 @@ WiseCodeRepairService::Service::Service() {
                return service->WriteReplacement(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[2],
+      WiseCodeRepairService_method_names[3],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PrepareAttemptRequest, ::wise_code_repair_proto::PrepareAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -408,7 +443,7 @@ WiseCodeRepairService::Service::Service() {
                return service->PrepareAttempt(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[3],
+      WiseCodeRepairService_method_names[4],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReadReplacementRequest, ::wise_code_repair_proto::ReadReplacementReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -418,7 +453,7 @@ WiseCodeRepairService::Service::Service() {
                return service->ReadReplacement(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[4],
+      WiseCodeRepairService_method_names[5],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReadPipelineInputsRequest, ::wise_code_repair_proto::ReadPipelineInputsReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -428,7 +463,7 @@ WiseCodeRepairService::Service::Service() {
                return service->ReadPipelineInputs(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[5],
+      WiseCodeRepairService_method_names[6],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PreparePipelineAttemptRequest, ::wise_code_repair_proto::PreparePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -438,7 +473,7 @@ WiseCodeRepairService::Service::Service() {
                return service->PreparePipelineAttempt(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[6],
+      WiseCodeRepairService_method_names[7],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -448,7 +483,7 @@ WiseCodeRepairService::Service::Service() {
                return service->ExecutePipelineSlice(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[7],
+      WiseCodeRepairService_method_names[8],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineSliceRequest, ::wise_code_repair_proto::PipelineSliceReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -458,7 +493,7 @@ WiseCodeRepairService::Service::Service() {
                return service->RelayPipelineSlice(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[8],
+      WiseCodeRepairService_method_names[9],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::FinalizePipelineAttemptRequest, ::wise_code_repair_proto::FinalizePipelineAttemptReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -468,7 +503,7 @@ WiseCodeRepairService::Service::Service() {
                return service->FinalizePipelineAttempt(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[9],
+      WiseCodeRepairService_method_names[10],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineAttemptStatusRequest, ::wise_code_repair_proto::PipelineAttemptStatusReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -478,7 +513,7 @@ WiseCodeRepairService::Service::Service() {
                return service->GetPipelineAttemptStatus(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[10],
+      WiseCodeRepairService_method_names[11],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReserveIngressRequest, ::wise_code_repair_proto::ReserveIngressReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -488,7 +523,7 @@ WiseCodeRepairService::Service::Service() {
                return service->ReserveIngress(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[11],
+      WiseCodeRepairService_method_names[12],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PreparePipelineRelayRequest, ::wise_code_repair_proto::PreparePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -498,7 +533,7 @@ WiseCodeRepairService::Service::Service() {
                return service->PreparePipelineRelay(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[12],
+      WiseCodeRepairService_method_names[13],
       ::grpc::internal::RpcMethod::CLIENT_STREAMING,
       new ::grpc::internal::ClientStreamingHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::PipelineFrame, ::wise_code_repair_proto::PipelineStreamReply>(
           [](WiseCodeRepairService::Service* service,
@@ -508,7 +543,7 @@ WiseCodeRepairService::Service::Service() {
                return service->PipelineFrameStream(ctx, reader, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      WiseCodeRepairService_method_names[13],
+      WiseCodeRepairService_method_names[14],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< WiseCodeRepairService::Service, ::wise_code_repair_proto::ReleasePipelineRelayRequest, ::wise_code_repair_proto::ReleasePipelineRelayReply, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](WiseCodeRepairService::Service* service,
@@ -523,6 +558,13 @@ WiseCodeRepairService::Service::~Service() {
 }
 
 ::grpc::Status WiseCodeRepairService::Service::ReadRanges(::grpc::ServerContext* context, const ::wise_code_repair_proto::ReadRangesRequest* request, ::wise_code_repair_proto::ReadRangesReply* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status WiseCodeRepairService::Service::StoreChunk(::grpc::ServerContext* context, const ::wise_code_repair_proto::StoreChunkRequest* request, ::wise_code_repair_proto::StoreChunkReply* response) {
   (void) context;
   (void) request;
   (void) response;

@@ -4,6 +4,7 @@ package wise_code_repair_proto;
 
 service WiseCodeRepairService {
   rpc ReadRanges(ReadRangesRequest) returns (ReadRangesReply);
+  rpc StoreChunk(StoreChunkRequest) returns (StoreChunkReply);
   rpc WriteReplacement(WriteReplacementRequest) returns (WriteReplacementReply);
   rpc PrepareAttempt(PrepareAttemptRequest) returns (PrepareAttemptReply);
   rpc ReadReplacement(ReadReplacementRequest) returns (ReadReplacementReply);
@@ -41,6 +42,22 @@ message ReadRangesReply {
   double storage_read_seconds = 4;
   uint32 logical_node_id = 5;
   uint32 chunk_index = 6;
+}
+
+message StoreChunkRequest {
+  uint64 stripe_id = 1;
+  uint32 logical_node_id = 2;
+  uint32 chunk_index = 3;
+  bytes data = 4;
+  bool sync_write = 5;
+  string attempt_id = 6;
+}
+message StoreChunkReply {
+  bool ok = 1;
+  uint64 storage_write_bytes = 2;
+  double write_seconds = 3;
+  double sync_seconds = 4;
+  string path = 5;
 }
 
 message WriteReplacementRequest {

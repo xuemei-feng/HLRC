@@ -23,8 +23,6 @@ enum class BulkRecoveryKernel {
     Optimized,
     SimdShift,
     Simd,
-    SimdFused4,
-    SimdFused8,
 };
 
 const char* bulk_recovery_kernel_name(BulkRecoveryKernel kernel) noexcept;
@@ -110,18 +108,6 @@ private:
     std::vector<BulkCoefficient> build_bulk_coefficients(const RepairPlan& plan) const;
     static OutputCoefficients organize_bulk_coefficients(
         const std::vector<BulkCoefficient>& coefficients);
-
-    struct FusedInput {
-        std::size_t input_index;
-        std::array<GF16::Element, 8> coefficients{};
-    };
-    struct FusedGroup {
-        std::array<std::size_t, 8> outputs{};
-        std::vector<FusedInput> inputs;
-    };
-    using FusedPlan = std::vector<FusedGroup>;
-    FusedPlan build_fused_plan(std::size_t lost, std::size_t width) const;
-    std::array<std::array<FusedPlan, 2>, Structure::kN> fused_plans_;
 
     std::array<RepairPlan, Structure::kN> plans_;
     std::array<std::vector<BulkCoefficient>, Structure::kN> bulk_coefficients_;
