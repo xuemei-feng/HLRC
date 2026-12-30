@@ -19,6 +19,8 @@ TASK = re.compile(r"  task owner=(\d+) failed=\[([\d,]+)\], sources=\[([\d,]+)\]
 
 
 def coding_parameters(code, k):
+    if code in ("ALRC+", "OLRC+", "ULRC+"):
+        return 3, 7
     if code in ("NLRC", "OLRC"):
         return 3, {64: 5, 96: 7, 128: 9}[k]
     if code == "HLRC":
@@ -549,6 +551,66 @@ class DispatchVerification(unittest.TestCase):
         for overrides in ({"r": 2}, {"z": 3}):
             result = self.run_plan("NLRC", 64, "triple", **overrides)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_ulrc_plus_k96_repair_plans(self):
+        code = "ULRC+"
+        bounds = [0, 15, 29, 43, 57, 71, 85, 99]
+        local_tasks = [(99 + i, [99 + i], list(range(bounds[i], bounds[i + 1])))
+                       for i in range(7)]
+        singles = self.parse_plan(self.run_plan(code, 96, "single"), code, 96, "single")
+        self.assertEqual(singles, {**{f"L{i}": [task] for i, task in enumerate(local_tasks)},
+                                   "G0": [(96, [96], list(range(96)))]})
+        for count, failure in ((2, "double"), (3, "triple")):
+            cases = self.parse_plan(self.run_plan(code, 96, failure), code, 96, failure)
+            self.assertEqual(cases, {
+                "+".join(f"L{i}" for i in range(count)): local_tasks[:count],
+                "+".join(f"G{i}" for i in range(count)): [(96, list(range(96, 96 + count)), list(range(96)))],
+            })
+        cases = self.parse_plan(self.run_plan(code, 96, "quadruple"), code, 96, "quadruple")
+        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
+            result = self.run_plan(code, 96, "single", **overrides)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Invalid ULRC+ parameters", result.stdout + result.stderr)
+
+    def test_olrc_plus_k96_repair_plans(self):
+        code = "OLRC+"
+        bounds = [0, 14, 28, 42, 56, 70, 83, 96]
+        globals_ = [96, 97, 98]
+        local_tasks = [(99 + i, [99 + i], list(range(bounds[i], bounds[i + 1])) + globals_)
+                       for i in range(7)]
+        singles = self.parse_plan(self.run_plan(code, 96, "single"), code, 96, "single")
+        self.assertEqual(singles, {**{f"L{i}": [task] for i, task in enumerate(local_tasks)},
+                                   "G0": [(96, [96], list(range(96)))]})
+        for count, failure in ((2, "double"), (3, "triple")):
+            cases = self.parse_plan(self.run_plan(code, 96, failure), code, 96, failure)
+            self.assertEqual(cases, {
+                "+".join(f"L{i}" for i in range(count)): local_tasks[:count],
+                "+".join(f"G{i}" for i in range(count)): [(96, globals_[:count], list(range(96)))],
+            })
+        cases = self.parse_plan(self.run_plan(code, 96, "quadruple"), code, 96, "quadruple")
+        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
+            result = self.run_plan(code, 96, "single", **overrides)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Invalid OLRC+ parameters", result.stdout + result.stderr)
+
+    def test_alrc_plus_k96_repair_plans(self):
+        for count, failure in enumerate(("single", "double", "triple"), 1):
+            cases = self.parse_plan(self.run_plan("ALRC+", 96, failure), "ALRC+", 96, failure)
+            local_name = "+".join(f"L{i}" for i in range(count))
+            global_name = "+".join(f"G{i}" for i in range(count))
+            self.assertEqual(list(cases), [local_name, global_name])
+            self.assertEqual(cases[local_name], [
+                (99 + i, [99 + i], list(range(14 * i, 14 * (i + 1)))) for i in range(count)
+            ])
+            self.assertEqual(cases[global_name], [(96, list(range(96, 96 + count)), list(range(96)))])
+        cases = self.parse_plan(self.run_plan("ALRC+", 96, "quadruple"), "ALRC+", 96, "quadruple")
+        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
+            result = self.run_plan("ALRC+", 96, "single", **overrides)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Invalid ALRC+ parameters", result.stdout + result.stderr)
 
     def test_azure_k96_single_exact_sources_and_owners(self):
         cases = self.parse_plan(self.run_plan("AzureLRC", 96, "single"),

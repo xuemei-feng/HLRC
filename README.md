@@ -52,8 +52,11 @@ The architecture follows master-worker style, like many state-of-art distributed
   * `CodeType`: Type of erasure coding scheme, can be:
     - UniLRC: UniLRC
     - AzureLRC: Azure LRC
+    - ALRC+: Azure-based variant with `k=96`, `r=3`, and `z=7` (106 blocks per stripe). The seven consecutive data groups have sizes `14,14,14,14,14,13,13`. Each local parity is the XOR of its group, and all globals use the original AzureLRC coefficients across all 96 data blocks.
     - OptimalLRC: Optimal LRC
+    - OLRC+: OptimalLRC variant with `k=96`, `r=3`, and `z=7` (106 blocks per stripe). Its seven consecutive data groups have sizes `14,14,14,14,14,13,13`. Each local parity combines the weighted data of its own group with all three global parities; the global parities retain the original OptimalLRC coefficients.
     - UniformLRC: Uniform LRC
+    - ULRC+: UniformLRC variant with `k=96`, `r=3`, and `z=7` (106 blocks per stripe). The 96 data blocks followed by 3 global parities form seven groups of sizes `15,14,14,14,14,14,14`. Each local parity combines only its own group members, so the global parities participate only in the last local equation.
   * `k`: Number of data blocks
   * `r`: Number of global parity blocks
   * `z`: Number of local parity blocks
@@ -81,7 +84,7 @@ sh test.sh
 
 #### Attention
 
-- In `parameterConfiguration.xml`, if `CodeType` is UniLRC, the `k`, `r` is computed based on `alpha` and `z`; if `CodeType` is AzureLRC, OptimalLRC or UniformLRC, the `k`, `r`, and `z` are directly specified.
+- In `parameterConfiguration.xml`, if `CodeType` is UniLRC, the `k`, `r` is computed based on `alpha` and `z`; if `CodeType` is AzureLRC, ALRC+, OptimalLRC, OLRC+, UniformLRC or ULRC+, the `k`, `r`, and `z` are directly specified.
 - start_proxy.sh and start_coordinator.sh scripts need adjustment for different environments.
 
 

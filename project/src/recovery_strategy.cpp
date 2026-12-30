@@ -17,12 +17,12 @@ namespace ECProject {
 
 int get_block_id_to_local_group_id(const std::string &code_type, int k, int r, int z, int block_id)
 {
-    if (code_type == "AzureLRC")
-        return get_azurelrc_block_id_to_local_group_id(k, r, z, block_id);
-    if (code_type == "OptimalLRC")
-        return get_optimal_lrc_block_id_to_local_group_id(k, r, z, block_id);
-    if (code_type == "UniformLRC")
-        return get_uniform_lrc_block_id_to_local_group_id(k, r, z, block_id);
+    if (is_azure_lrc_family(code_type))
+        return get_azurelrc_block_id_to_local_group_id(k, r, z, block_id, code_type == "ALRC+");
+    if (is_optimal_lrc_family(code_type))
+        return get_optimal_lrc_block_id_to_local_group_id(k, r, z, block_id, code_type == "OLRC+");
+    if (is_uniform_lrc_family(code_type))
+        return get_uniform_lrc_block_id_to_local_group_id(k, r, z, block_id, code_type == "ULRC+");
     if (code_type == "UniLRC") {
         if (block_id < k)
             return block_id / (k / z);
@@ -47,9 +47,26 @@ bool blocks_same_local_group(const std::string &code_type, int k, int r, int z, 
            get_block_id_to_local_group_id(code_type, k, r, z, block_id1);
 }
 
+namespace {
+bool is_global_parity(int k, int r, int block_id)
+{
+    return block_id >= k && block_id < k + r;
+}
+}
+
+int first_global_then_single_target(const std::string &code_type, int k, int r, int block_id0, int block_id1)
+{
+    if (code_type == "OLRC+" && is_global_parity(k, r, block_id0) != is_global_parity(k, r, block_id1))
+        return is_global_parity(k, r, block_id0) ? block_id0 : block_id1;
+    return std::min(block_id0, block_id1);
+}
+
 TwoBlockRecoveryMode select_two_block_recovery_mode(const std::string &code_type, int k, int r, int z,
                                                     int block_id0, int block_id1)
 {
+    // Every OLRC+ local equation needs all global parities.
+    if (code_type == "OLRC+" && (is_global_parity(k, r, block_id0) || is_global_parity(k, r, block_id1)))
+        return TwoBlockRecoveryMode::GlobalThenSingle;
     if (!blocks_same_local_group(code_type, k, r, z, block_id0, block_id1))
         return TwoBlockRecoveryMode::TwoSingleBlock;
     if (code_type == "LotusLRC")
@@ -194,12 +211,12 @@ bool build_generator_matrix(const std::string &code_type, int k, int r, int z,
     gen.assign(static_cast<size_t>(k + r + z) * k, 0);
     if (code_type == "UniLRC")
         gen_unilrc_matrix(gen.data(), k, r, z);
-    else if (code_type == "AzureLRC")
-        gen_azure_lrc_matrix(gen.data(), k, r, z);
-    else if (code_type == "OptimalLRC")
-        gen_optimal_lrc_matrix(gen.data(), k, r, z);
-    else if (code_type == "UniformLRC")
-        gen_uniform_lrc_matrix(gen.data(), k, r, z);
+    else if (is_azure_lrc_family(code_type))
+        gen_azure_lrc_matrix(gen.data(), k, r, z, code_type == "ALRC+");
+    else if (is_optimal_lrc_family(code_type))
+        gen_optimal_lrc_matrix(gen.data(), k, r, z, code_type == "OLRC+");
+    else if (is_uniform_lrc_family(code_type))
+        gen_uniform_lrc_matrix(gen.data(), k, r, z, code_type == "ULRC+");
     else if (code_type == "LotusLRC")
         gen_lotuslrc_matrix(gen.data(), k, r, z);
     else if (code_type == "HLRC")
@@ -333,14 +350,14 @@ bool get_global_decode_plan(int k, int r, int z, const std::string &code_type,
     if(code_type == "UniLRC"){
         gen_unilrc_matrix(gen_matrix, k, r, z);
     }
-    else if(code_type == "AzureLRC"){
-        gen_azure_lrc_matrix(gen_matrix, k, r, z);
+    else if(is_azure_lrc_family(code_type)){
+        gen_azure_lrc_matrix(gen_matrix, k, r, z, code_type == "ALRC+");
     }
-    else if(code_type == "OptimalLRC"){
-        gen_optimal_lrc_matrix(gen_matrix, k, r, z);
+    else if(is_optimal_lrc_family(code_type)){
+        gen_optimal_lrc_matrix(gen_matrix, k, r, z, code_type == "OLRC+");
     }
-    else if(code_type == "UniformLRC"){
-        gen_uniform_lrc_matrix(gen_matrix, k, r, z);
+    else if(is_uniform_lrc_family(code_type)){
+        gen_uniform_lrc_matrix(gen_matrix, k, r, z, code_type == "ULRC+");
     }
     else if(code_type == "LotusLRC"){
         gen_lotuslrc_matrix(gen_matrix, k, r, z);
@@ -537,12 +554,12 @@ bool get_global_decode_plan(int k, int r, int z, const std::string &code_type,
 
 std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids(const std::string &code_type, int k, int r, int z, int failed_block_id)
 {
-  if (code_type == "AzureLRC")
-    return get_recovery_group_and_block_ids_azurelrc(k, r, z, failed_block_id);
-  else if (code_type == "OptimalLRC")
-    return get_recovery_group_and_block_ids_optimal_lrc(k, r, z, failed_block_id);
-  else if (code_type == "UniformLRC")
-    return get_recovery_group_and_block_ids_uniform_lrc(k, r, z, failed_block_id);
+  if (is_azure_lrc_family(code_type))
+    return get_recovery_group_and_block_ids_azurelrc(k, r, z, failed_block_id, code_type == "ALRC+");
+  else if (is_optimal_lrc_family(code_type))
+    return get_recovery_group_and_block_ids_optimal_lrc(k, r, z, failed_block_id, code_type == "OLRC+");
+  else if (is_uniform_lrc_family(code_type))
+    return get_recovery_group_and_block_ids_uniform_lrc(k, r, z, failed_block_id, code_type == "ULRC+");
   else if (code_type == "UniLRC")
     return get_recovery_group_and_block_ids_unilrc(k, r, z, failed_block_id);
   else if (code_type == "LotusLRC")
@@ -784,14 +801,14 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_h
   return plan;
 }
 
-std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_azurelrc(int k, int r, int z, int failed_block_id)
+std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_azurelrc(int k, int r, int z, int failed_block_id, bool alrc_plus)
 {
   std::vector<std::pair<int, std::vector<int>>> recovery_group_and_block_ids;
   std::vector<int> recovery_block_ids;
   if(failed_block_id < k)
   {
-    int local_group_id = get_azurelrc_block_id_to_local_group_id(k, r, z, failed_block_id);
-    const auto bounds = get_azure_lrc_local_group_bounds(k, z);
+    int local_group_id = get_azurelrc_block_id_to_local_group_id(k, r, z, failed_block_id, alrc_plus);
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, alrc_plus);
     for (int i = bounds[local_group_id].first; i < bounds[local_group_id].second; i++)
     {
       if (i != failed_block_id)
@@ -810,11 +827,11 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_a
   else
   {
     int local_group_id = failed_block_id - k - r;
-    const auto bounds = get_azure_lrc_local_group_bounds(k, z);
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, alrc_plus);
     for (int i = bounds[local_group_id].first; i < bounds[local_group_id].second; i++)
       recovery_block_ids.push_back(i);
   }
-  std::unordered_map<int, int> block_id_to_group_id = get_azurelrc_block_id_to_group_id(k, r, z);
+  std::unordered_map<int, int> block_id_to_group_id = get_azurelrc_block_id_to_group_id(k, r, z, alrc_plus);
   for (size_t i = 0; i < recovery_block_ids.size(); i++)
   {
     int gid = block_id_to_group_id[recovery_block_ids[i]];
@@ -899,14 +916,14 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_l
     return recovery_group_and_block_ids;  
 }
 
-std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_optimal_lrc(int k, int r, int z, int failed_block_id)
+std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_optimal_lrc(int k, int r, int z, int failed_block_id, bool olrc_plus)
 {
   std::vector<std::pair<int, std::vector<int>>> recovery_group_and_block_ids;
   std::vector<int> recovery_block_ids;
   if(failed_block_id < k)
   {
-    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
-    int local_group_id = get_optimal_lrc_block_id_to_local_group_id(k, r, z, failed_block_id);
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
+    int local_group_id = get_optimal_lrc_block_id_to_local_group_id(k, r, z, failed_block_id, olrc_plus);
     for (int i = bounds[local_group_id].first; i < bounds[local_group_id].second; i++)
     {
       if (i != failed_block_id)
@@ -921,7 +938,7 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_o
   else if(failed_block_id < k + r)
   {
     // use the first local group for recovery
-    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
     for(int i = bounds[0].first; i < bounds[0].second; i++)
     {
       recovery_block_ids.push_back(i);
@@ -936,7 +953,7 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_o
   else
   {
     int local_group_id = failed_block_id - k - r;
-    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
     for (int i = bounds[local_group_id].first; i < bounds[local_group_id].second; i++)
     {
       if (i != failed_block_id)
@@ -947,7 +964,7 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_o
       recovery_block_ids.push_back(i); // optimal lrc need global parity blocks for local group recovery
     }
   }
-  std::unordered_map<int, int> block_id_to_group_id = get_optimal_lrc_block_id_to_group_id(k, r, z);
+  std::unordered_map<int, int> block_id_to_group_id = get_optimal_lrc_block_id_to_group_id(k, r, z, olrc_plus);
   for (size_t i = 0; i < recovery_block_ids.size(); i++)
   {
     int gid = block_id_to_group_id[recovery_block_ids[i]];
@@ -961,18 +978,18 @@ std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_o
   return recovery_group_and_block_ids;
 }
 
-std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_uniform_lrc(int k, int r, int z, int failed_block_id)
+std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_uniform_lrc(int k, int r, int z, int failed_block_id, bool ulrc_plus)
 {
   std::vector<std::pair<int, std::vector<int>>> recovery_group_and_block_ids;
-  int local_group_id = get_uniform_lrc_block_id_to_local_group_id(k, r, z, failed_block_id);
-  std::vector<int> group_num_per_local_group = get_uniform_lrc_group_num_per_local_group(k, r, z);
+  int local_group_id = get_uniform_lrc_block_id_to_local_group_id(k, r, z, failed_block_id, ulrc_plus);
+  std::vector<int> group_num_per_local_group = get_uniform_lrc_group_num_per_local_group(k, r, z, ulrc_plus);
   std::vector<int> group_ids;
   int start_group_id = std::accumulate(group_num_per_local_group.begin(), group_num_per_local_group.begin() + local_group_id, 0);
   for (size_t i = 0; i < (size_t)group_num_per_local_group[local_group_id]; i++)
   {
     group_ids.push_back((int)(start_group_id + i));
   }
-  std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z);
+  std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z, ulrc_plus);
   for (size_t i = 0; i < group_ids.size(); i++)
   {
     recovery_group_and_block_ids.push_back({group_ids[i], group_id_to_block_ids[group_ids[i]]});

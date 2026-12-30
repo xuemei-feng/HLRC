@@ -539,14 +539,14 @@ void ECProject::partial_encode_unilrc(int k, int r, int z, int data_block_num, u
     delete[] g_tbls;
 }
 
-void ECProject::encode_azure_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::encode_azure_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool alrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z)* k];
-    gen_azure_lrc_matrix(encode_matrix, k, r, z);
+    gen_azure_lrc_matrix(encode_matrix, k, r, z, alrc_plus);
 
     unsigned char *g_tbls = new unsigned char[k * (r + z) * 32];
     ec_init_tables(k, r + z, &encode_matrix[k * k], g_tbls);
@@ -556,14 +556,14 @@ void ECProject::encode_azure_lrc(int k, int r, int z, unsigned char **data_ptrs,
     delete[] g_tbls;
 }
 
-void ECProject::partial_encode_azure_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::partial_encode_azure_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool alrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z)* k];
-    gen_azure_lrc_matrix(encode_matrix, k, r, z);
+    gen_azure_lrc_matrix(encode_matrix, k, r, z, alrc_plus);
 
     unsigned char *sub_matrix = new unsigned char[(r + z) * data_block_num];
     for (int i = 0; i < r + z; i++) {
@@ -587,14 +587,14 @@ void ECProject::partial_encode_azure_lrc(int k, int r, int z, int data_block_num
     delete[] g_tbls;
 }
 
-void ECProject::encode_optimal_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::encode_optimal_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool olrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z) * k];
-    gen_optimal_lrc_matrix(encode_matrix, k, r, z);
+    gen_optimal_lrc_matrix(encode_matrix, k, r, z, olrc_plus);
 
     unsigned char *g_tbls = new unsigned char[k * (r + z)* 32];
     ec_init_tables(k, r + z, &encode_matrix[k * k], g_tbls);
@@ -603,14 +603,14 @@ void ECProject::encode_optimal_lrc(int k, int r, int z, unsigned char **data_ptr
     delete[] g_tbls;
 }
 
-void ECProject::partial_encode_optimal_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::partial_encode_optimal_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool olrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z) * k];
-    gen_optimal_lrc_matrix(encode_matrix, k, r, z);
+    gen_optimal_lrc_matrix(encode_matrix, k, r, z, olrc_plus);
 
     unsigned char *sub_matrix = new unsigned char[(r + z) * data_block_num];
     for (int i = 0; i < r + z; i++) {
@@ -634,14 +634,14 @@ void ECProject::partial_encode_optimal_lrc(int k, int r, int z, int data_block_n
     delete[] g_tbls;
 }
 
-void ECProject::encode_uniform_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::encode_uniform_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool ulrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z) * k];
-    gen_uniform_lrc_matrix(encode_matrix, k, r, z);
+    gen_uniform_lrc_matrix(encode_matrix, k, r, z, ulrc_plus);
 
     unsigned char *g_tbls = new unsigned char[k * (r + z)* 32];
     ec_init_tables(k, r + z, &encode_matrix[k * k], g_tbls);
@@ -650,14 +650,14 @@ void ECProject::encode_uniform_lrc(int k, int r, int z, unsigned char **data_ptr
     delete[] g_tbls;
 }
 
-void ECProject::partial_encode_uniform_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size)
+void ECProject::partial_encode_uniform_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool ulrc_plus)
 {
     for(int i = 0; i < r + z; i++){
         memset(parity_ptrs[i], 0, block_size);
     }
     int m = k + r;
     unsigned char *encode_matrix = new unsigned char[(m + z) * k];
-    gen_uniform_lrc_matrix(encode_matrix, k, r, z);
+    gen_uniform_lrc_matrix(encode_matrix, k, r, z, ulrc_plus);
 
     unsigned char *sub_matrix = new unsigned char[(r + z) * data_block_num];
     for (int i = 0; i < r + z; i++) {
@@ -701,26 +701,26 @@ void ECProject::gen_unilrc_matrix(unsigned char *encode_matrix, int k, int r, in
     }
 }
 
-void ECProject::gen_azure_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z)
+void ECProject::gen_azure_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool alrc_plus)
 {
     int m = k + r;
     memset(encode_matrix, 0, (m + z) * k);
     gf_gen_rs_matrix1(encode_matrix, m, k);
-    const auto bounds = get_azure_lrc_local_group_bounds(k, z);
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, alrc_plus);
     for (int group = 0; group < z; ++group) {
         for (int i = bounds[group].first; i < bounds[group].second; ++i)
             encode_matrix[(m + group) * k + i] = 1;
     }
 }
 
-void ECProject::gen_optimal_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z)
+void ECProject::gen_optimal_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool olrc_plus)
 {
     int m = k + r;
     memset(encode_matrix, 0, (m + z) * k);
     gf_gen_cauchy_matrix1(encode_matrix, m, k);
     unsigned char *local_vector = new unsigned char[k];
     gf_gen_local_vector(local_vector, k, r);
-    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
     for (int group = 0; group < z; ++group) {
         for (int i = bounds[group].first; i < bounds[group].second; ++i)
             encode_matrix[(m + group) * k + i] = local_vector[i];
@@ -735,7 +735,7 @@ void ECProject::gen_optimal_lrc_matrix(unsigned char *encode_matrix, int k, int 
     delete[] local_vector;
 }
 
-void ECProject::gen_uniform_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z)
+void ECProject::gen_uniform_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool ulrc_plus)
 {
     int m = k + r;
     memset(encode_matrix, 0, (m + z) * k);
@@ -745,10 +745,10 @@ void ECProject::gen_uniform_lrc_matrix(unsigned char *encode_matrix, int k, int 
     // The k data blocks and the r global-parity blocks (k+r "data-like" blocks) are split into z
     // contiguous local groups; each local group's local parity protects ALL of its members.
     // This partition MUST match get_uniform_lrc_block_id_to_local_group_id() in encoder_layout.cpp
-    // (run sizes (k+r)/z, with the last (k+r)%z groups holding one extra), so that globals fall
-    // into the last local group(s). A data member d contributes local_vector[d]*data[d]; a global
+    // so that globals fall into the last local group(s). A data member d contributes
+    // local_vector[d]*data[d]; a global
     // member gp contributes 1*global[gp] (its Cauchy row XORed into the group's local parity row).
-    const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z);
+    const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z, ulrc_plus);
     for (int group = 0; group < z; ++group) {
         for (int block = bounds[group].first; block < bounds[group].second; ++block) {
             if (block < k) {
@@ -872,7 +872,7 @@ void decode_block_via_generator(const std::string &code, int k, int r, int z, in
 
 void ECProject::decode_azure_lrc(const int k, const int r, const int z, const int block_num,
                                  const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size,
-                                 int failed_block_id)
+                                 int failed_block_id, bool alrc_plus)
 {
     if(block_num == 0){
         return;
@@ -891,7 +891,7 @@ void ECProject::decode_azure_lrc(const int k, const int r, const int z, const in
         // Global-parity recovery: the previous RS-inverse path used a generator matrix that did
         // not match gen_azure_lrc_matrix (and mis-mapped sources), producing wrong data. Use the
         // exact generator-matrix solve instead.
-        decode_block_via_generator("AzureLRC", k, r, z, block_num, block_indexes, block_ptrs,
+        decode_block_via_generator(alrc_plus ? "ALRC+" : "AzureLRC", k, r, z, block_num, block_indexes, block_ptrs,
                                    res_ptr, block_size, failed_block_id);
     }
 }
@@ -957,9 +957,9 @@ void decode_block_via_generator(const std::string &code, int k, int r, int z, in
 } // namespace ECProject
 
 void ECProject::decode_optimal_lrc(const int k, const int r, const int z, const int block_num,
-                                   const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size, int failed_block_id)
+                                   const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size, int failed_block_id, bool olrc_plus)
 {
-    decode_block_via_generator("OptimalLRC", k, r, z, block_num, block_indexes, block_ptrs,
+    decode_block_via_generator(olrc_plus ? "OLRC+" : "OptimalLRC", k, r, z, block_num, block_indexes, block_ptrs,
                                res_ptr, block_size, failed_block_id);
 }
 void ECProject::decode_nlrc(const int k, const int r, const int z, const int block_num,

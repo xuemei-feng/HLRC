@@ -61,6 +61,15 @@ int main(int argc, char **argv)
     else if(parameters[4] == 4){
         code_type = "LotusLRC";
     }
+    else if(parameters[4] == 5){
+        code_type = "ALRC+";
+    }
+    else if(parameters[4] == 6){
+        code_type = "OLRC+";
+    }
+    else if(parameters[4] == 7){
+        code_type = "ULRC+";
+    }
     else{
         std::cout << "Code type error" << std::endl;
         return -1;

@@ -394,7 +394,7 @@ namespace ECProject
       std::unique_ptr<bool[]> if_commit_arr(new bool[reply.append_keys_size()]);
       std::fill_n(if_commit_arr.get(), reply.append_keys_size(), false);
 
-      assert(m_sys_config->CodeType == "UniLRC" || m_sys_config->CodeType == "OptimalLRC" || m_sys_config->CodeType == "UniformLRC" || m_sys_config->CodeType == "AzureLRC" || m_sys_config->CodeType == "LotusLRC" || m_sys_config->CodeType == "HLRC" || m_sys_config->CodeType == "NLRC" || m_sys_config->CodeType == "ALRC" || m_sys_config->CodeType == "OLRC");
+      assert(m_sys_config->CodeType == "UniLRC" || ECProject::is_optimal_lrc_family(m_sys_config->CodeType) || ECProject::is_uniform_lrc_family(m_sys_config->CodeType) || ECProject::is_azure_lrc_family(m_sys_config->CodeType) || m_sys_config->CodeType == "LotusLRC" || m_sys_config->CodeType == "HLRC" || m_sys_config->CodeType == "NLRC" || m_sys_config->CodeType == "ALRC" || m_sys_config->CodeType == "OLRC");
       std::vector<int> data_block_num_per_group = ECProject::get_data_block_num_per_group(m_sys_config->k, m_sys_config->r, m_sys_config->z, m_sys_config->CodeType);
       std::vector<int> global_parity_block_num_per_group = ECProject::get_global_parity_block_num_per_group(m_sys_config->k, m_sys_config->r, m_sys_config->z, m_sys_config->CodeType);
       std::vector<int> local_parity_block_num_per_group = ECProject::get_local_parity_block_num_per_group(m_sys_config->k, m_sys_config->r, m_sys_config->z, m_sys_config->CodeType);
@@ -436,17 +436,17 @@ namespace ECProject
         //ECProject::encode_unilrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
         ECProject::encode_unilrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
       }
-      else if (m_sys_config->CodeType == "OptimalLRC")
+      else if (ECProject::is_optimal_lrc_family(m_sys_config->CodeType))
       {
-        ECProject::encode_optimal_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::encode_optimal_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "OLRC+");
       }
-      else if (m_sys_config->CodeType == "UniformLRC")
+      else if (ECProject::is_uniform_lrc_family(m_sys_config->CodeType))
       {
-        ECProject::encode_uniform_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::encode_uniform_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "ULRC+");
       }
-      else if (m_sys_config->CodeType == "AzureLRC")
+      else if (ECProject::is_azure_lrc_family(m_sys_config->CodeType))
       {
-        ECProject::encode_azure_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::encode_azure_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "ALRC+");
       }
       else if (m_sys_config->CodeType == "LotusLRC")
       {
@@ -524,7 +524,7 @@ namespace ECProject
       std::unique_ptr<bool[]> if_commit_arr(new bool[reply.append_keys_size()]);
       std::fill_n(if_commit_arr.get(), reply.append_keys_size(), false);
 
-      assert(m_sys_config->CodeType == "UniLRC" || m_sys_config->CodeType == "OptimalLRC" || m_sys_config->CodeType == "UniformLRC" || m_sys_config->CodeType == "AzureLRC" || m_sys_config->CodeType == "NLRC" || m_sys_config->CodeType == "ALRC" || m_sys_config->CodeType == "OLRC");
+      assert(m_sys_config->CodeType == "UniLRC" || ECProject::is_optimal_lrc_family(m_sys_config->CodeType) || ECProject::is_uniform_lrc_family(m_sys_config->CodeType) || ECProject::is_azure_lrc_family(m_sys_config->CodeType) || m_sys_config->CodeType == "NLRC" || m_sys_config->CodeType == "ALRC" || m_sys_config->CodeType == "OLRC");
       std::vector<int> data_block_num_per_group = ECProject::get_data_block_num_per_group(m_sys_config->k, m_sys_config->r, m_sys_config->z, m_sys_config->CodeType);
       int capacity = block_num;
       for(int i = 0; i < data_block_num_per_group.size(); i++)
@@ -556,20 +556,19 @@ namespace ECProject
         //ECProject::encode_unilrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
         ECProject::partial_encode_unilrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
       }
-      else if (m_sys_config->CodeType == "OptimalLRC")
+      else if (ECProject::is_optimal_lrc_family(m_sys_config->CodeType))
       {
         //ECProject::encode_optimal_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
-        ECProject::partial_encode_optimal_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::partial_encode_optimal_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "OLRC+");
       }
-      else if (m_sys_config->CodeType == "UniformLRC")
+      else if (ECProject::is_uniform_lrc_family(m_sys_config->CodeType))
       {
         //ECProject::encode_uniform_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
-        ECProject::partial_encode_uniform_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::partial_encode_uniform_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "ULRC+");
       }
-      else if (m_sys_config->CodeType == "AzureLRC")
+      else if (ECProject::is_azure_lrc_family(m_sys_config->CodeType))
       {
-        //ECProject::encode_azure_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(global_parity_ptr_array.data()), reinterpret_cast<unsigned char **>(local_parity_ptr_array.data()), m_sys_config->BlockSize);
-        ECProject::partial_encode_azure_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize);
+        ECProject::partial_encode_azure_lrc(m_sys_config->k, m_sys_config->r, m_sys_config->z, block_num, reinterpret_cast<unsigned char **>(data_ptr_array.data()), reinterpret_cast<unsigned char **>(parity_ptr_array.data()), m_sys_config->BlockSize, m_sys_config->CodeType == "ALRC+");
       }
       else if (m_sys_config->CodeType == "NLRC")
       {
@@ -1291,17 +1290,17 @@ namespace ECProject
     parameters.push_back(m_sys_config->r);
     parameters.push_back(m_sys_config->z);
     parameters.push_back(m_sys_config->BlockSize);
-    if(m_sys_config->CodeType == "AzureLRC")
+    if(ECProject::is_azure_lrc_family(m_sys_config->CodeType))
     {
-      parameters.push_back(0);
+      parameters.push_back(m_sys_config->CodeType == "ALRC+" ? 5 : 0);
     }
-    else if(m_sys_config->CodeType == "OptimalLRC")
+    else if(ECProject::is_optimal_lrc_family(m_sys_config->CodeType))
     {
-      parameters.push_back(1);
+      parameters.push_back(m_sys_config->CodeType == "OLRC+" ? 6 : 1);
     }
-    else if(m_sys_config->CodeType == "UniformLRC")
+    else if(ECProject::is_uniform_lrc_family(m_sys_config->CodeType))
     {
-      parameters.push_back(2);
+      parameters.push_back(m_sys_config->CodeType == "ULRC+" ? 7 : 2);
     }
     else if(m_sys_config->CodeType == "UniLRC")
     {
@@ -1487,8 +1486,8 @@ namespace ECProject
         std::cout << "[Client] warning: recovery_block_ids ignored for GlobalThenSingle two-block mode"
                   << std::endl;
       }
-      const int first = std::min(f0, f1);
-      const int second = std::max(f0, f1);
+      const int first = ECProject::first_global_then_single_target(code_type, k, r, f0, f1);
+      const int second = first == f0 ? f1 : f0;
       RecoveryBreakdownTimes global_times;
       if (!call_global_recovery_breakdown(stripe_id, {f0, f1}, {first},
                                           global_times.disk_read, global_times.network,
@@ -1531,9 +1530,9 @@ namespace ECProject
     int block_to_placement_group_id(const std::string &code, int k, int r, int z, int bid)
     {
       try {
-        if (code == "AzureLRC")   return ECProject::get_azurelrc_block_id_to_group_id(k, r, z).at(bid);
-        if (code == "OptimalLRC") return ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z).at(bid);
-        if (code == "UniformLRC") return ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z).at(bid);
+        if (ECProject::is_azure_lrc_family(code)) return ECProject::get_azurelrc_block_id_to_group_id(k, r, z, code == "ALRC+").at(bid);
+        if (ECProject::is_optimal_lrc_family(code)) return ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z, code == "OLRC+").at(bid);
+        if (ECProject::is_uniform_lrc_family(code)) return ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z, code == "ULRC+").at(bid);
         if (code == "LotusLRC")   return ECProject::get_lotuslrc_block_id_to_group_id(k, r, z).at(bid);
         if (code == "HLRC")       return ECProject::get_hlrc_block_id_to_group_id(k, r, z).at(bid);
         if (code == "NLRC")       return ECProject::get_nlrc_block_id_to_group_id(k, r, z).at(bid);
@@ -1628,8 +1627,8 @@ namespace ECProject
         std::cout << "[Client] warning: recovery_block_ids ignored for GlobalThenSingle two-block mode"
                   << std::endl;
       }
-      const int first = std::min(f0, f1);
-      const int second = std::max(f0, f1);
+      const int first = ECProject::first_global_then_single_target(code_type, k, r, f0, f1);
+      const int second = first == f0 ? f1 : f0;
       std::cout << "[Client] two-block recovery: same local group (non-Lotus), global block "
                 << first << " then single-block " << second << std::endl;
       return call_global_recovery(stripe_id, {f0, f1}, {first}) && recovery(stripe_id, second);

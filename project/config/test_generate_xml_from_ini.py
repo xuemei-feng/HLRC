@@ -18,6 +18,14 @@ class ParameterConfigurationTest(unittest.TestCase):
         self.assertEqual(self.parse("<CodeType>LotusLRC</CodeType><k>24</k><r>1</r><z>4</z>"),
                          ("LotusLRC", 24, 1, 4, 29))
 
+    def test_plus_variants_only_support_k96_r3_z7(self):
+        for code in ("ALRC+", "OLRC+", "ULRC+"):
+            self.assertEqual(self.parse(f"<CodeType>{code}</CodeType><k>96</k><r>3</r><z>7</z>"),
+                             (code, 96, 3, 7, 106))
+            for k, r, z in ((64, 3, 7), (96, 2, 7), (96, 3, 4)):
+                with self.assertRaisesRegex(ValueError, rf"invalid {code[:-1]}\+ parameters"):
+                    self.parse(f"<CodeType>{code}</CodeType><k>{k}</k><r>{r}</r><z>{z}</z>")
+
     def test_lotus_k24_rejects_other_local_parity_counts(self):
         with self.assertRaisesRegex(ValueError, "required r=1, z=4"):
             self.parse("<CodeType>LotusLRC</CodeType><k>24</k><r>1</r><z>8</z>")

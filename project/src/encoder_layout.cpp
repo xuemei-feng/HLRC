@@ -39,12 +39,12 @@ namespace ECProject
   /* ----- Dispatchers (by code_type) ----- */
   std::vector<int> get_data_block_num_per_group(int k, int r, int z, const std::string &code_type)
   {
-    if (code_type == "AzureLRC")
-      return get_data_block_num_per_group_azurelrc(k, r, z);
-    if (code_type == "OptimalLRC")
-      return get_data_block_num_per_group_optimal_lrc(k, r, z);
-    if (code_type == "UniformLRC")
-      return get_data_block_num_per_group_uniform_lrc(k, r, z);
+    if (is_azure_lrc_family(code_type))
+      return get_data_block_num_per_group_azurelrc(k, r, z, code_type == "ALRC+");
+    if (is_optimal_lrc_family(code_type))
+      return get_data_block_num_per_group_optimal_lrc(k, r, z, code_type == "OLRC+");
+    if (is_uniform_lrc_family(code_type))
+      return get_data_block_num_per_group_uniform_lrc(k, r, z, code_type == "ULRC+");
     if (code_type == "UniLRC")
       return get_data_block_num_per_group_unilrc(k, r, z);
     if (code_type == "LotusLRC")
@@ -62,12 +62,12 @@ namespace ECProject
 
   std::vector<int> get_global_parity_block_num_per_group(int k, int r, int z, const std::string &code_type)
   {
-    if (code_type == "AzureLRC")
-      return get_global_parity_block_num_per_group_azurelrc(k, r, z);
-    if (code_type == "OptimalLRC")
-      return get_global_parity_block_num_per_group_optimal_lrc(k, r, z);
-    if (code_type == "UniformLRC")
-      return get_global_parity_block_num_per_group_uniform_lrc(k, r, z);
+    if (is_azure_lrc_family(code_type))
+      return get_global_parity_block_num_per_group_azurelrc(k, r, z, code_type == "ALRC+");
+    if (is_optimal_lrc_family(code_type))
+      return get_global_parity_block_num_per_group_optimal_lrc(k, r, z, code_type == "OLRC+");
+    if (is_uniform_lrc_family(code_type))
+      return get_global_parity_block_num_per_group_uniform_lrc(k, r, z, code_type == "ULRC+");
     if (code_type == "UniLRC")
       return get_global_parity_block_num_per_group_unilrc(k, r, z);
     if (code_type == "LotusLRC")
@@ -85,12 +85,12 @@ namespace ECProject
 
   std::vector<int> get_local_parity_block_num_per_group(int k, int r, int z, const std::string &code_type)
   {
-    if (code_type == "AzureLRC")
-      return get_local_parity_block_num_per_group_azurelrc(k, r, z);
-    if (code_type == "OptimalLRC")
-      return get_local_parity_block_num_per_group_optimal_lrc(k, r, z);
-    if (code_type == "UniformLRC")
-      return get_local_parity_block_num_per_group_uniform_lrc(k, r, z);
+    if (is_azure_lrc_family(code_type))
+      return get_local_parity_block_num_per_group_azurelrc(k, r, z, code_type == "ALRC+");
+    if (is_optimal_lrc_family(code_type))
+      return get_local_parity_block_num_per_group_optimal_lrc(k, r, z, code_type == "OLRC+");
+    if (is_uniform_lrc_family(code_type))
+      return get_local_parity_block_num_per_group_uniform_lrc(k, r, z, code_type == "ULRC+");
     if (code_type == "UniLRC")
       return get_local_parity_block_num_per_group_unilrc(k, r, z);
     if (code_type == "LotusLRC")
@@ -472,33 +472,45 @@ namespace ECProject
     return {1, 2, 1, 1, 1, 2, 1, 1};
   }
 
-  /* ----- AzureLRC ----- */
-  std::vector<int> get_azure_lrc_local_group_sizes(int k, int z)
+  namespace
   {
+    std::vector<int> get_plus_local_group_sizes(int k, int z, const char *code_type)
+    {
+      if (k != 96 || z != 7)
+        throw std::invalid_argument(std::string(code_type) + " requires k=96,z=7");
+      return {14, 14, 14, 14, 14, 13, 13};
+    }
+  }
+
+  /* ----- AzureLRC ----- */
+  std::vector<int> get_azure_lrc_local_group_sizes(int k, int z, bool alrc_plus)
+  {
+    if (alrc_plus)
+      return get_plus_local_group_sizes(k, z, "ALRC+");
     return get_uneven_group_sizes(k, z, "AzureLRC");
   }
 
-  std::vector<std::pair<int, int>> get_azure_lrc_local_group_bounds(int k, int z)
+  std::vector<std::pair<int, int>> get_azure_lrc_local_group_bounds(int k, int z, bool alrc_plus)
   {
-    return get_group_bounds(get_azure_lrc_local_group_sizes(k, z));
+    return get_group_bounds(get_azure_lrc_local_group_sizes(k, z, alrc_plus));
   }
 
   namespace
   {
-    std::vector<int> get_azure_lrc_groups_per_local_group(int k, int r, int z)
+    std::vector<int> get_azure_lrc_groups_per_local_group(int k, int r, int z, bool alrc_plus)
     {
       std::vector<int> result;
-      for (int data_size : get_azure_lrc_local_group_sizes(k, z))
+      for (int data_size : get_azure_lrc_local_group_sizes(k, z, alrc_plus))
         result.push_back((data_size + 1 + r) / (r + 1));
       return result;
     }
   }
 
-  std::unordered_map<int, std::vector<int>> get_azurelrc_group_id_to_block_ids(int k, int r, int z)
+  std::unordered_map<int, std::vector<int>> get_azurelrc_group_id_to_block_ids(int k, int r, int z, bool alrc_plus)
   {
     std::unordered_map<int, std::vector<int>> groups;
-    const auto bounds = get_azure_lrc_local_group_bounds(k, z);
-    const auto group_counts = get_azure_lrc_groups_per_local_group(k, r, z);
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, alrc_plus);
+    const auto group_counts = get_azure_lrc_groups_per_local_group(k, r, z, alrc_plus);
     int group_id = 0;
     for (int local = 0; local < z; ++local)
     {
@@ -524,52 +536,52 @@ namespace ECProject
     return groups;
   }
 
-  std::unordered_map<int, int> get_azurelrc_block_id_to_group_id(int k, int r, int z)
+  std::unordered_map<int, int> get_azurelrc_block_id_to_group_id(int k, int r, int z, bool alrc_plus)
   {
     std::unordered_map<int, int> result;
-    for (const auto &entry : get_azurelrc_group_id_to_block_ids(k, r, z))
+    for (const auto &entry : get_azurelrc_group_id_to_block_ids(k, r, z, alrc_plus))
       for (int block_id : entry.second)
         result[block_id] = entry.first;
     return result;
   }
 
-  std::vector<int> get_data_block_num_per_group_azurelrc(int k, int r, int z)
+  std::vector<int> get_data_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z, alrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k](int id) { return id < k; }));
     return result;
   }
 
-  std::vector<int> get_global_parity_block_num_per_group_azurelrc(int k, int r, int z)
+  std::vector<int> get_global_parity_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z, alrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k, r](int id) { return id >= k && id < k + r; }));
     return result;
   }
 
-  std::vector<int> get_local_parity_block_num_per_group_azurelrc(int k, int r, int z)
+  std::vector<int> get_local_parity_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_azurelrc_group_id_to_block_ids(k, r, z, alrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k, r](int id) { return id >= k + r; }));
     return result;
   }
 
-  int get_azurelrc_block_id_to_local_group_id(int k, int r, int z, int block_id)
+  int get_azurelrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool alrc_plus)
   {
     if (block_id < 0 || block_id >= k + r + z)
       throw std::runtime_error("block id is out of range");
     if (block_id < k)
     {
-      const auto bounds = get_azure_lrc_local_group_bounds(k, z);
+      const auto bounds = get_azure_lrc_local_group_bounds(k, z, alrc_plus);
       for (int group = 0; group < z; ++group)
         if (block_id < bounds[group].second)
           return group;
@@ -580,32 +592,34 @@ namespace ECProject
   }
 
   /* ----- OptimalLRC ----- */
-  std::vector<int> get_optimal_lrc_local_group_sizes(int k, int z)
+  std::vector<int> get_optimal_lrc_local_group_sizes(int k, int z, bool olrc_plus)
   {
+    if (olrc_plus)
+      return get_plus_local_group_sizes(k, z, "OLRC+");
     return get_uneven_group_sizes(k, z, "OptimalLRC");
   }
 
-  std::vector<std::pair<int, int>> get_optimal_lrc_local_group_bounds(int k, int z)
+  std::vector<std::pair<int, int>> get_optimal_lrc_local_group_bounds(int k, int z, bool olrc_plus)
   {
-    return get_group_bounds(get_optimal_lrc_local_group_sizes(k, z));
+    return get_group_bounds(get_optimal_lrc_local_group_sizes(k, z, olrc_plus));
   }
 
   namespace
   {
-    std::vector<int> get_optimal_groups_per_local_group(int k, int r, int z)
+    std::vector<int> get_optimal_groups_per_local_group(int k, int r, int z, bool olrc_plus)
     {
       std::vector<int> result;
-      for (int data_size : get_optimal_lrc_local_group_sizes(k, z))
+      for (int data_size : get_optimal_lrc_local_group_sizes(k, z, olrc_plus))
         result.push_back(data_size / (r + 1) + 1);
       return result;
     }
   }
 
-  std::unordered_map<int, std::vector<int>> get_optimal_lrc_group_id_to_block_ids(int k, int r, int z)
+  std::unordered_map<int, std::vector<int>> get_optimal_lrc_group_id_to_block_ids(int k, int r, int z, bool olrc_plus)
   {
     std::unordered_map<int, std::vector<int>> groups;
-    const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
-    const auto group_counts = get_optimal_groups_per_local_group(k, r, z);
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
+    const auto group_counts = get_optimal_groups_per_local_group(k, r, z, olrc_plus);
     int group_id = 0;
     for (int local = 0; local < z; ++local) {
       const int slots = bounds[local].second - bounds[local].first + 1;
@@ -628,51 +642,51 @@ namespace ECProject
     return groups;
   }
 
-  std::unordered_map<int, int> get_optimal_lrc_block_id_to_group_id(int k, int r, int z)
+  std::unordered_map<int, int> get_optimal_lrc_block_id_to_group_id(int k, int r, int z, bool olrc_plus)
   {
     std::unordered_map<int, int> result;
-    for (const auto &entry : get_optimal_lrc_group_id_to_block_ids(k, r, z))
+    for (const auto &entry : get_optimal_lrc_group_id_to_block_ids(k, r, z, olrc_plus))
       for (int block_id : entry.second)
         result[block_id] = entry.first;
     return result;
   }
 
-  std::vector<int> get_data_block_num_per_group_optimal_lrc(int k, int r, int z)
+  std::vector<int> get_data_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z, olrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k](int id) { return id < k; }));
     return result;
   }
 
-  std::vector<int> get_global_parity_block_num_per_group_optimal_lrc(int k, int r, int z)
+  std::vector<int> get_global_parity_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z, olrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k, r](int id) { return id >= k && id < k + r; }));
     return result;
   }
 
-  std::vector<int> get_local_parity_block_num_per_group_optimal_lrc(int k, int r, int z)
+  std::vector<int> get_local_parity_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus)
   {
     std::vector<int> result;
-    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z);
+    const auto groups = get_optimal_lrc_group_id_to_block_ids(k, r, z, olrc_plus);
     for (size_t group = 0; group < groups.size(); ++group)
       result.push_back(std::count_if(groups.at(group).begin(), groups.at(group).end(),
                                      [k, r](int id) { return id >= k + r; }));
     return result;
   }
 
-  int get_optimal_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id)
+  int get_optimal_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool olrc_plus)
   {
     if (block_id < 0 || block_id >= k + r + z)
       throw std::runtime_error("block id is out of range");
     if (block_id < k) {
-      const auto bounds = get_optimal_lrc_local_group_bounds(k, z);
+      const auto bounds = get_optimal_lrc_local_group_bounds(k, z, olrc_plus);
       for (int group = 0; group < z; ++group)
         if (block_id < bounds[group].second)
           return group;
@@ -683,10 +697,10 @@ namespace ECProject
   }
 
   /* ----- UniformLRC ----- */
-  std::vector<int> get_data_block_num_per_group_uniform_lrc(int k, int r, int z)
+  std::vector<int> get_data_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> data_block_num_per_group;
-    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z);
+    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z, ulrc_plus);
     for (size_t i = 0; i < group_id_to_block_ids.size(); i++){
       int data_num = 0;
       for (size_t j = 0; j < group_id_to_block_ids[(int)i].size(); j++){
@@ -698,10 +712,10 @@ namespace ECProject
     return data_block_num_per_group;
   }
 
-  std::vector<int> get_global_parity_block_num_per_group_uniform_lrc(int k, int r, int z)
+  std::vector<int> get_global_parity_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> global_parity_block_num_per_group;
-    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z);
+    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z, ulrc_plus);
     for (size_t i = 0; i < group_id_to_block_ids.size(); i++){
       int global_parity_num = 0;
       for (size_t j = 0; j < group_id_to_block_ids[(int)i].size(); j++){
@@ -713,10 +727,10 @@ namespace ECProject
     return global_parity_block_num_per_group;
   }
 
-  std::vector<int> get_local_parity_block_num_per_group_uniform_lrc(int k, int r, int z)
+  std::vector<int> get_local_parity_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> local_parity_block_num_per_group;
-    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z);
+    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z, ulrc_plus);
     for (size_t i = 0; i < group_id_to_block_ids.size(); i++){
       int local_parity_num = 0;
       for (size_t j = 0; j < group_id_to_block_ids[(int)i].size(); j++){
@@ -728,27 +742,33 @@ namespace ECProject
     return local_parity_block_num_per_group;
   }
 
-  std::vector<std::pair<int, int>> get_uniform_lrc_data_like_group_bounds(int k, int r, int z)
+  std::vector<std::pair<int, int>> get_uniform_lrc_data_like_group_bounds(int k, int r, int z, bool ulrc_plus)
   {
+    if (ulrc_plus)
+    {
+      if (k != 96 || r != 3 || z != 7)
+        throw std::invalid_argument("ULRC+ requires k=96,r=3,z=7");
+      return get_group_bounds({15, 14, 14, 14, 14, 14, 14});
+    }
     if (k <= 0 || r < 0 || z <= 0 || z > k + r)
       throw std::invalid_argument("UniformLRC requires k > 0, r >= 0, and 0 < z <= k+r");
     return get_group_bounds(get_uneven_group_sizes(k + r, z, "UniformLRC"));
   }
 
-  std::vector<int> get_uniform_lrc_local_group_sizes(int k, int r, int z)
+  std::vector<int> get_uniform_lrc_local_group_sizes(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> local_group_sizes;
-    for (const auto &bound : get_uniform_lrc_data_like_group_bounds(k, r, z))
+    for (const auto &bound : get_uniform_lrc_data_like_group_bounds(k, r, z, ulrc_plus))
       local_group_sizes.push_back(bound.second - bound.first + 1); // include local parity
     return local_group_sizes;
   }
 
-  int get_uniform_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id)
+  int get_uniform_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool ulrc_plus)
   {
     if(block_id >= k + r)
       return (block_id - k - r);
     else{
-      const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z);
+      const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z, ulrc_plus);
       for (int group = 0; group < z; ++group)
         if (block_id >= bounds[group].first && block_id < bounds[group].second)
           return group;
@@ -756,9 +776,9 @@ namespace ECProject
     }
   }
 
-  std::unordered_map<int, int> get_uniform_lrc_block_id_to_group_id(int k, int r, int z){
+  std::unordered_map<int, int> get_uniform_lrc_block_id_to_group_id(int k, int r, int z, bool ulrc_plus){
     std::unordered_map<int, int> block_id_to_group_id;
-    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z);
+    std::unordered_map<int, std::vector<int>> group_id_to_block_ids = get_uniform_lrc_group_id_to_block_ids(k, r, z, ulrc_plus);
     for (size_t i = 0; i < group_id_to_block_ids.size(); i++){
       for (size_t j = 0; j < group_id_to_block_ids[(int)i].size(); j++)
         block_id_to_group_id[group_id_to_block_ids[(int)i][(int)j]] = (int)i;
@@ -766,10 +786,10 @@ namespace ECProject
     return block_id_to_group_id;
   }
 
-  std::unordered_map<int, std::vector<int>> get_uniform_lrc_group_id_to_block_ids(int k, int r, int z){
+  std::unordered_map<int, std::vector<int>> get_uniform_lrc_group_id_to_block_ids(int k, int r, int z, bool ulrc_plus){
     std::unordered_map<int, std::vector<int>> group_id_to_block_ids;
-    std::vector<int> group_sizes = get_uniform_lrc_group_sizes(k, r, z);
-    std::vector<int> group_num_per_local_group = get_uniform_lrc_group_num_per_local_group(k, r, z);
+    std::vector<int> group_sizes = get_uniform_lrc_group_sizes(k, r, z, ulrc_plus);
+    std::vector<int> group_num_per_local_group = get_uniform_lrc_group_num_per_local_group(k, r, z, ulrc_plus);
     int cur_group_id = 0;
     int cur_block_id = 0;
     for (size_t i = 0; i < group_num_per_local_group.size(); i++){
@@ -791,10 +811,10 @@ namespace ECProject
     return group_id_to_block_ids;
   }
 
-  std::vector<int> get_uniform_lrc_group_num_per_local_group(int k, int r, int z)
+  std::vector<int> get_uniform_lrc_group_num_per_local_group(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> group_num_per_local_group;
-    std::vector<int> local_group_sizes = get_uniform_lrc_local_group_sizes(k, r, z);
+    std::vector<int> local_group_sizes = get_uniform_lrc_local_group_sizes(k, r, z, ulrc_plus);
     int max_capacity = r + 1;
     for (size_t i = 0; i < local_group_sizes.size(); i++)
     {
@@ -804,10 +824,10 @@ namespace ECProject
     return group_num_per_local_group;
   }
 
-  std::vector<int> get_uniform_lrc_group_sizes(int k, int r, int z)
+  std::vector<int> get_uniform_lrc_group_sizes(int k, int r, int z, bool ulrc_plus)
   {
     std::vector<int> group_sizes;
-    std::vector<int> local_group_sizes = get_uniform_lrc_local_group_sizes(k, r, z);
+    std::vector<int> local_group_sizes = get_uniform_lrc_local_group_sizes(k, r, z, ulrc_plus);
     int max_capacity = r + 1;
     for (size_t i = 0; i < local_group_sizes.size(); i++)
     {

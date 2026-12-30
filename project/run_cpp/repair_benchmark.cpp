@@ -516,6 +516,67 @@ bool make_repair_plan(const std::string &code_type, int k,
   plan.code_type = code_type;
   plan.k = k;
 
+  if (code_type == "ALRC+" || code_type == "OLRC+" || code_type == "ULRC+")
+  {
+    const bool olrc_plus = code_type == "OLRC+";
+    const bool ulrc_plus = code_type == "ULRC+";
+    plan.required_r = 3;
+    plan.required_z = 7;
+    if (k != 96 || configured_r != plan.required_r)
+    {
+      error = code_type + " requires k=96,r=3,z=7";
+      return false;
+    }
+    const auto bounds = ulrc_plus
+        ? ECProject::get_uniform_lrc_data_like_group_bounds(k, configured_r, plan.required_z, true)
+        : (olrc_plus ? ECProject::get_optimal_lrc_local_group_bounds(k, plan.required_z, true)
+                     : ECProject::get_azure_lrc_local_group_bounds(k, plan.required_z, true));
+    const auto local_sources = [&](int group) {
+      auto sources = ECProject::RepairBenchmark::inclusive_range(bounds[group].first, bounds[group].second - 1);
+      if (olrc_plus)
+        for (int id = k; id < k + configured_r; ++id)
+          sources.push_back(id);
+      return sources;
+    };
+    const auto all_data = ECProject::RepairBenchmark::inclusive_range(0, k - 1);
+    if (failure_type == "single")
+    {
+      const int local_case_count = (olrc_plus || ulrc_plus) ? plan.required_z : 1;
+      for (int i = 0; i < local_case_count; ++i)
+        plan.single_cases.push_back({"L" + std::to_string(i), k + configured_r + i, local_sources(i)});
+      plan.single_cases.push_back({"G0", k, all_data});
+    }
+    else if (failure_type == "double" || failure_type == "triple")
+    {
+      const int count = failure_type == "double" ? 2 : 3;
+      ECProject::RepairBenchmark::RepairGroupCase locals, globals;
+      locals.sum_task_times = true;
+      std::vector<int> global_ids;
+      for (int i = 0; i < count; ++i)
+      {
+        const std::string suffix = i == 0 ? "" : "+";
+        locals.failed_name += suffix + "L" + std::to_string(i);
+        globals.failed_name += suffix + "G" + std::to_string(i);
+        locals.tasks.push_back({{k + configured_r + i},
+            local_sources(i)});
+        global_ids.push_back(k + i);
+      }
+      globals.tasks.push_back({std::move(global_ids), all_data});
+      auto &cases = failure_type == "double" ? plan.double_cases : plan.triple_cases;
+      cases = {std::move(locals), std::move(globals)};
+    }
+    else if (failure_type == "quadruple")
+    {
+      plan.quadruple_cases = {{"G0+G1+G2+L0", {{{k, k + 1, k + 2, k + configured_r}, all_data}}}};
+    }
+    else
+    {
+      error = "no repair plan is registered for CodeType=" + code_type + ", k=96, failure=" + failure_type;
+      return false;
+    }
+    return true;
+  }
+
   // These shared branches own only the three standard LRC registries.
   // NLRC/HLRC use their own parameter validation and registries below.
   const bool standard_lrc = code_type == "AzureLRC" || code_type == "OptimalLRC" ||

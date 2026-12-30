@@ -401,6 +401,30 @@ target_link_libraries(azure_k128_quadruple_repair_verify
 add_test(NAME azure_k128_quadruple_repair_verify COMMAND azure_k128_quadruple_repair_verify)
 set_tests_properties(azure_k128_quadruple_repair_verify PROPERTIES TIMEOUT 30)
 
+# ULRC+ k=96 matrix, placement, and repair verification.
+add_executable(ulrc_plus_verify
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/ulrc_plus_verify.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES}
+)
+target_link_libraries(ulrc_plus_verify -lpthread -lJerasure -lgf_complete)
+add_test(NAME ulrc_plus_verify COMMAND ulrc_plus_verify)
+set_tests_properties(ulrc_plus_verify PROPERTIES TIMEOUT 30)
+
+# OLRC+ k=96 matrix, placement, and repair verification.
+add_executable(olrc_plus_verify
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/olrc_plus_verify.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder_layout.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recovery_strategy.cpp
+    ${ASM_SOURCES}
+)
+target_link_libraries(olrc_plus_verify -lpthread -lJerasure -lgf_complete)
+add_test(NAME olrc_plus_verify COMMAND olrc_plus_verify)
+set_tests_properties(olrc_plus_verify PROPERTIES TIMEOUT 30)
+
 # OptimalLRC uneven local-group matrix, layout, legacy, and repair verification.
 add_executable(optimal_uneven_verify
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/optimal_uneven_verify.cpp

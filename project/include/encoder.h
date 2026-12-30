@@ -77,38 +77,53 @@ namespace ECProject
 
     void encode_unilrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
 
-    void encode_azure_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void encode_azure_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool alrc_plus = false);
 
-    void encode_optimal_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void encode_optimal_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool olrc_plus = false);
 
-    void encode_uniform_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void encode_uniform_lrc(int k, int r, int z, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool ulrc_plus = false);
 
     void partial_encode_unilrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
 
-    void partial_encode_azure_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void partial_encode_azure_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool alrc_plus = false);
 
-    void partial_encode_optimal_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void partial_encode_optimal_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool olrc_plus = false);
 
-    void partial_encode_uniform_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size);
+    void partial_encode_uniform_lrc(int k, int r, int z, int data_block_num, unsigned char **data_ptrs, unsigned char **parity_ptrs, int block_size, bool ulrc_plus = false);
 
     /* Matrix generation helpers: generate full (m+z) x k encode matrix for each scheme
      * encode_matrix must point to an allocated buffer of size (k + r + z) * k bytes
      */
     void gen_unilrc_matrix(unsigned char *encode_matrix, int k, int r, int z);
-    void gen_azure_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z);
-    void gen_optimal_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z);
-    void gen_uniform_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z);
+    inline bool is_azure_lrc_family(const std::string &code_type)
+    {
+        return code_type == "AzureLRC" || code_type == "ALRC+";
+    }
+
+    inline bool is_optimal_lrc_family(const std::string &code_type)
+    {
+        return code_type == "OptimalLRC" || code_type == "OLRC+";
+    }
+
+    void gen_azure_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool alrc_plus = false);
+    void gen_optimal_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool olrc_plus = false);
+    inline bool is_uniform_lrc_family(const std::string &code_type)
+    {
+        return code_type == "UniformLRC" || code_type == "ULRC+";
+    }
+
+    void gen_uniform_lrc_matrix(unsigned char *encode_matrix, int k, int r, int z, bool ulrc_plus = false);
 
     void decode_unilrc(const int k, const int r, const int z, const int block_num,
                        const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size);
 
     void decode_azure_lrc(const int k, const int r, const int z, const int block_num,
                           const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size,
-                          int failed_block_id);
+                          int failed_block_id, bool alrc_plus = false);
 
     void decode_optimal_lrc(const int k, const int r, const int z, const int block_num,
                             const std::vector<int> *block_indexes, unsigned char **block_ptrs, unsigned char *res_ptr, int block_size,
-                            int failed_block_id);
+                            int failed_block_id, bool olrc_plus = false);
 
     void decode_nlrc(const int k, const int r, const int z, const int block_num,
                      const std::vector<int> *block_indexes, unsigned char **block_ptrs,
@@ -181,6 +196,7 @@ namespace ECProject
 
     int get_block_id_to_local_group_id(const std::string &code_type, int k, int r, int z, int block_id);
     bool blocks_same_local_group(const std::string &code_type, int k, int r, int z, int block_id0, int block_id1);
+    int first_global_then_single_target(const std::string &code_type, int k, int r, int block_id0, int block_id1);
     TwoBlockRecoveryMode select_two_block_recovery_mode(const std::string &code_type, int k, int r, int z,
                                                         int block_id0, int block_id1);
 
@@ -238,35 +254,35 @@ namespace ECProject
     std::vector<int> get_local_parity_block_num_per_group(int k, int r, int z, const std::string &code_type);
 
     /* Per-code-type layout functions */
-    std::vector<int> get_azure_lrc_local_group_sizes(int k, int z);
-    std::vector<std::pair<int, int>> get_azure_lrc_local_group_bounds(int k, int z);
-    std::vector<int> get_optimal_lrc_local_group_sizes(int k, int z);
-    std::vector<std::pair<int, int>> get_optimal_lrc_local_group_bounds(int k, int z);
-    std::vector<int> get_data_block_num_per_group_azurelrc(int k, int r, int z);
-    std::vector<int> get_global_parity_block_num_per_group_azurelrc(int k, int r, int z);
-    std::vector<int> get_local_parity_block_num_per_group_azurelrc(int k, int r, int z);
-    int get_azurelrc_block_id_to_local_group_id(int k, int r, int z, int block_id);
-    std::unordered_map<int, int> get_azurelrc_block_id_to_group_id(int k, int r, int z);
-    std::unordered_map<int, std::vector<int>> get_azurelrc_group_id_to_block_ids(int k, int r, int z);
+    std::vector<int> get_azure_lrc_local_group_sizes(int k, int z, bool alrc_plus = false);
+    std::vector<std::pair<int, int>> get_azure_lrc_local_group_bounds(int k, int z, bool alrc_plus = false);
+    std::vector<int> get_optimal_lrc_local_group_sizes(int k, int z, bool olrc_plus = false);
+    std::vector<std::pair<int, int>> get_optimal_lrc_local_group_bounds(int k, int z, bool olrc_plus = false);
+    std::vector<int> get_data_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus = false);
+    std::vector<int> get_global_parity_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus = false);
+    std::vector<int> get_local_parity_block_num_per_group_azurelrc(int k, int r, int z, bool alrc_plus = false);
+    int get_azurelrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool alrc_plus = false);
+    std::unordered_map<int, int> get_azurelrc_block_id_to_group_id(int k, int r, int z, bool alrc_plus = false);
+    std::unordered_map<int, std::vector<int>> get_azurelrc_group_id_to_block_ids(int k, int r, int z, bool alrc_plus = false);
 
-    std::vector<int> get_data_block_num_per_group_optimal_lrc(int k, int r, int z);
-    std::vector<int> get_global_parity_block_num_per_group_optimal_lrc(int k, int r, int z);
-    std::vector<int> get_local_parity_block_num_per_group_optimal_lrc(int k, int r, int z);
-    int get_optimal_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id);
-    std::unordered_map<int, int> get_optimal_lrc_block_id_to_group_id(int k, int r, int z);
-    std::unordered_map<int, std::vector<int>> get_optimal_lrc_group_id_to_block_ids(int k, int r, int z);
+    std::vector<int> get_data_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus = false);
+    std::vector<int> get_global_parity_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus = false);
+    std::vector<int> get_local_parity_block_num_per_group_optimal_lrc(int k, int r, int z, bool olrc_plus = false);
+    int get_optimal_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool olrc_plus = false);
+    std::unordered_map<int, int> get_optimal_lrc_block_id_to_group_id(int k, int r, int z, bool olrc_plus = false);
+    std::unordered_map<int, std::vector<int>> get_optimal_lrc_group_id_to_block_ids(int k, int r, int z, bool olrc_plus = false);
 
-    std::vector<int> get_data_block_num_per_group_uniform_lrc(int k, int r, int z);
-    std::vector<int> get_global_parity_block_num_per_group_uniform_lrc(int k, int r, int z);
-    std::vector<int> get_local_parity_block_num_per_group_uniform_lrc(int k, int r, int z);
+    std::vector<int> get_data_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus = false);
+    std::vector<int> get_global_parity_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus = false);
+    std::vector<int> get_local_parity_block_num_per_group_uniform_lrc(int k, int r, int z, bool ulrc_plus = false);
     // Data-like bounds partition block IDs [0, k+r); local parity is excluded.
-    std::vector<std::pair<int, int>> get_uniform_lrc_data_like_group_bounds(int k, int r, int z);
-    std::vector<int> get_uniform_lrc_local_group_sizes(int k, int r, int z);
-    std::vector<int> get_uniform_lrc_group_sizes(int k, int r, int z);
-    std::vector<int> get_uniform_lrc_group_num_per_local_group(int k, int r, int z);
-    int get_uniform_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id);
-    std::unordered_map<int, int> get_uniform_lrc_block_id_to_group_id(int k, int r, int z);
-    std::unordered_map<int, std::vector<int>> get_uniform_lrc_group_id_to_block_ids(int k, int r, int z);
+    std::vector<std::pair<int, int>> get_uniform_lrc_data_like_group_bounds(int k, int r, int z, bool ulrc_plus = false);
+    std::vector<int> get_uniform_lrc_local_group_sizes(int k, int r, int z, bool ulrc_plus = false);
+    std::vector<int> get_uniform_lrc_group_sizes(int k, int r, int z, bool ulrc_plus = false);
+    std::vector<int> get_uniform_lrc_group_num_per_local_group(int k, int r, int z, bool ulrc_plus = false);
+    int get_uniform_lrc_block_id_to_local_group_id(int k, int r, int z, int block_id, bool ulrc_plus = false);
+    std::unordered_map<int, int> get_uniform_lrc_block_id_to_group_id(int k, int r, int z, bool ulrc_plus = false);
+    std::unordered_map<int, std::vector<int>> get_uniform_lrc_group_id_to_block_ids(int k, int r, int z, bool ulrc_plus = false);
 
     std::vector<int> get_data_block_num_per_group_unilrc(int k, int r, int z);
     std::vector<int> get_global_parity_block_num_per_group_unilrc(int k, int r, int z);
@@ -329,10 +345,10 @@ namespace ECProject
     /* Single-block recovery / degraded read: (group_id, block_ids) per group. Caller uses when non-empty; otherwise fallback to get_recovery_group_ids + stripe.group_to_blocks. */
     std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids(const std::string &code_type, int k, int r, int z, int failed_block_id);
 
-    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_optimal_lrc(int k, int r, int z, int failed_block_id);
-    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_uniform_lrc(int k, int r, int z, int failed_block_id);
+    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_optimal_lrc(int k, int r, int z, int failed_block_id, bool olrc_plus = false);
+    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_uniform_lrc(int k, int r, int z, int failed_block_id, bool ulrc_plus = false);
     std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_unilrc(int k, int r, int z, int failed_block_id);
-    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_azurelrc(int k, int r, int z, int failed_block_id);
+    std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_azurelrc(int k, int r, int z, int failed_block_id, bool alrc_plus = false);
     std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_lotuslrc(int k, int r, int z, int failed_block_id);
     std::vector<std::pair<int, std::vector<int>>> get_recovery_group_and_block_ids_hlrc(int k, int r, int z, int failed_block_id);
 

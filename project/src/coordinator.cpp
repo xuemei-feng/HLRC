@@ -286,7 +286,7 @@ namespace ECProject
   {
     int k = stripe->k, r = stripe->r, z = stripe->z;
     std::unordered_map<int, int> block_id_to_group_id =
-        ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z);
+        ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z, m_sys_config->CodeType == "OLRC+");
 
     Block *blocks_info = new Block[stripe->n];
     assert(stripe->object_keys.size() == 1);
@@ -331,7 +331,7 @@ namespace ECProject
   {
     int k = stripe->k, r = stripe->r, z = stripe->z;
     std::unordered_map<int, int> block_id_to_group_id =
-        ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z);
+        ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z, m_sys_config->CodeType == "ULRC+");
 
     Block *blocks_info = new Block[stripe->n];
     assert(stripe->object_keys.size() == 1);
@@ -416,7 +416,7 @@ namespace ECProject
   {
     int k = stripe->k, r = stripe->r, z = stripe->z;
     std::unordered_map<int, int> block_id_to_group_id =
-        ECProject::get_azurelrc_block_id_to_group_id(k, r, z);
+        ECProject::get_azurelrc_block_id_to_group_id(k, r, z, m_sys_config->CodeType == "ALRC+");
 
     Block *blocks_info = new Block[stripe->n];
     assert(stripe->object_keys.size() == 1);
@@ -735,11 +735,11 @@ namespace ECProject
       std::string code_type_append = m_sys_config->CodeType;
       if (code_type_append == "UniLRC")
         initialize_unilrc_stripe_placement(&t_stripe);
-      else if (code_type_append == "AzureLRC")
+      else if (ECProject::is_azure_lrc_family(code_type_append))
         initialize_azurelrc_stripe_placement(&t_stripe);
-      else if (code_type_append == "OptimalLRC")
+      else if (ECProject::is_optimal_lrc_family(code_type_append))
         initialize_optimal_lrc_stripe_placement(&t_stripe);
-      else if (code_type_append == "UniformLRC")
+      else if (ECProject::is_uniform_lrc_family(code_type_append))
         initialize_uniform_lrc_stripe_placement(&t_stripe);
       else if (code_type_append == "LotusLRC")
         initialize_lotuslrc_stripe_placement(&t_stripe);
@@ -902,7 +902,7 @@ namespace ECProject
     size_t setSizeBytes = keyValueSize->valuesizebytes();
     std::string code_type = m_sys_config->CodeType;
     assert(setSizeBytes == static_cast<size_t>(m_sys_config->BlockSize) * static_cast<size_t>(m_sys_config->k) && "set size is not equal to the block stripe size!");
-    assert((code_type == "UniLRC" || code_type == "AzureLRC" || code_type == "OptimalLRC" || code_type == "UniformLRC" || code_type == "LotusLRC" || code_type == "HLRC" || code_type == "NLRC" || code_type == "ALRC" || code_type == "OLRC") && "Error: code type must be UniLRC, AzureLRC, OptimalLRC, UniformLRC, LotusLRC, or HLRC or NLRC!");
+    assert((code_type == "UniLRC" || ECProject::is_azure_lrc_family(code_type) || ECProject::is_optimal_lrc_family(code_type) || ECProject::is_uniform_lrc_family(code_type) || code_type == "LotusLRC" || code_type == "HLRC" || code_type == "NLRC" || code_type == "ALRC" || code_type == "OLRC") && "Error: code type must be UniLRC, AzureLRC, OptimalLRC, UniformLRC, LotusLRC, or HLRC or NLRC!");
 
     Stripe t_stripe;
     t_stripe.stripe_id = m_cur_stripe_id++;
@@ -913,11 +913,11 @@ namespace ECProject
     t_stripe.object_keys.push_back(clientID);
     if (code_type == "UniLRC")
       initialize_unilrc_stripe_placement(&t_stripe);
-    else if (code_type == "AzureLRC")
+    else if (ECProject::is_azure_lrc_family(code_type))
       initialize_azurelrc_stripe_placement(&t_stripe);
-    else if (code_type == "OptimalLRC")
+    else if (ECProject::is_optimal_lrc_family(code_type))
       initialize_optimal_lrc_stripe_placement(&t_stripe);
-    else if (code_type == "UniformLRC")
+    else if (ECProject::is_uniform_lrc_family(code_type))
       initialize_uniform_lrc_stripe_placement(&t_stripe);
     else if (code_type == "LotusLRC")
       initialize_lotuslrc_stripe_placement(&t_stripe);
@@ -975,7 +975,7 @@ namespace ECProject
     if (code_type == "HLRC")
       return grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, "HLRC does not support subset set");
     assert(setSizeBytes <= static_cast<size_t>(m_sys_config->BlockSize) * static_cast<size_t>(m_sys_config->k) && "subset size is larger than the block size!");
-    assert((code_type == "UniLRC" || code_type == "AzureLRC" || code_type == "OptimalLRC" || code_type == "UniformLRC" || code_type == "NLRC" || code_type == "ALRC" || code_type == "OLRC") && "Error: code type must be UniLRC, AzureLRC, OptimalLRC, or UniformLRC!");
+    assert((code_type == "UniLRC" || ECProject::is_azure_lrc_family(code_type) || ECProject::is_optimal_lrc_family(code_type) || ECProject::is_uniform_lrc_family(code_type) || code_type == "NLRC" || code_type == "ALRC" || code_type == "OLRC") && "Error: code type must be UniLRC, AzureLRC, OptimalLRC, or UniformLRC!");
 
     Stripe t_stripe;
     t_stripe.stripe_id = m_cur_stripe_id++;
@@ -986,11 +986,11 @@ namespace ECProject
     t_stripe.object_keys.push_back(clientID);
     if (code_type == "UniLRC")
       initialize_unilrc_stripe_placement(&t_stripe);
-    else if (code_type == "AzureLRC")
+    else if (ECProject::is_azure_lrc_family(code_type))
       initialize_azurelrc_stripe_placement(&t_stripe);
-    else if (code_type == "OptimalLRC")
+    else if (ECProject::is_optimal_lrc_family(code_type))
       initialize_optimal_lrc_stripe_placement(&t_stripe);
-    else if (code_type == "UniformLRC")
+    else if (ECProject::is_uniform_lrc_family(code_type))
       initialize_uniform_lrc_stripe_placement(&t_stripe);
     else if (code_type == "LotusLRC")
       initialize_lotuslrc_stripe_placement(&t_stripe);
@@ -1040,7 +1040,12 @@ namespace ECProject
   std::vector<int> CoordinatorImpl::get_recovery_group_ids(std::string code_type, int k, int r, int z, int failed_block_id)
   {
     std::vector<int> recovery_group_ids;
-    if (code_type == "AzureLRC")
+    if (code_type == "ALRC+" || code_type == "OLRC+" || code_type == "ULRC+")
+    {
+      for (const auto &entry : ECProject::get_recovery_group_and_block_ids(code_type, k, r, z, failed_block_id))
+        recovery_group_ids.push_back(entry.first);
+    }
+    else if (code_type == "AzureLRC")
     {
       if (failed_block_id >= k && failed_block_id < k + r)
       {
@@ -1505,6 +1510,18 @@ namespace ECProject
     Stripe &t_stripe = m_stripe_table[stripe_id];
     std::vector<int> recovery_group_ids = get_recovery_group_ids(m_sys_config->CodeType, m_sys_config->k, m_sys_config->r, m_sys_config->z, failed_block_id);
     grpc::Status status;
+    const bool use_exact_sources = code_type == "ALRC+" || code_type == "OLRC+" || code_type == "ULRC+";
+    std::unordered_map<int, std::vector<int>> exact_sources;
+    if (use_exact_sources)
+    {
+      for (auto &entry : ECProject::get_recovery_group_and_block_ids(code_type, t_stripe.k, t_stripe.r, t_stripe.z, failed_block_id))
+        exact_sources.emplace(entry.first, std::move(entry.second));
+      if (exact_sources.empty())
+        return false;
+    }
+    const auto sources_for_group = [&](int group_id) -> const std::vector<int> & {
+      return use_exact_sources ? exact_sources.at(group_id) : t_stripe.group_to_blocks.at(group_id);
+    };
 
     if (recovery_group_ids.size() == 1)
     {
@@ -1523,7 +1540,7 @@ namespace ECProject
       recovery_request.set_replaced_node_ip(m_node_table[t_node_id].proxy_ip);
       recovery_request.set_replaced_node_port(m_node_table[t_node_id].proxy_port);
       recovery_request.set_cross_rack_num(0);
-      std::vector<int> blockids = t_stripe.group_to_blocks[recovery_group_ids[0]];
+      const auto &blockids = sources_for_group(recovery_group_ids[0]);
       for (int i = 0; i < int(blockids.size()); i++)
       {
         if (blockids[i] == failed_block_id)
@@ -1565,6 +1582,8 @@ namespace ECProject
     else
     {
       int dest_group_id = t_stripe.blocks[failed_block_id]->map2group;
+      if (use_exact_sources && exact_sources.count(dest_group_id) == 0)
+        dest_group_id = recovery_group_ids.front();
       int dest_node_id = get_node_id_by_group_id(t_stripe, dest_group_id);
       std::string dest_proxy_ip = m_node_table[dest_node_id].proxy_ip;
       int dest_proxy_port = m_node_table[dest_node_id].proxy_port;
@@ -1581,7 +1600,7 @@ namespace ECProject
         if(recovery_group_ids[i] == dest_group_id){
           continue;
         }
-        threads.push_back(std::thread([&t_stripe, &chosen_proxies, &recovery_group_ids, i, failed_block_id, dest_proxy_ip, dest_proxy_port, this,
+        threads.push_back(std::thread([&t_stripe, &chosen_proxies, &recovery_group_ids, &sources_for_group, i, failed_block_id, dest_proxy_ip, dest_proxy_port, this,
           &disk_io_start_time, &disk_io_end_time, &decode_start_time, &decode_end_time, &network_start_time, &network_end_time,
           &grpc_notify_time, &grpc_start_time, &data_node_grpc_notify_time, &data_node_grpc_start_time
         ](){
@@ -1592,7 +1611,7 @@ namespace ECProject
           degraded_read_request.set_clientport(dest_proxy_port + ECProject::PROXY_PORT_SHIFT);
           degraded_read_request.set_failed_block_id(failed_block_id);
           degraded_read_request.set_failed_block_key(t_stripe.blocks[failed_block_id]->block_key);
-          std::vector<int> blockids = t_stripe.group_to_blocks[recovery_group_ids[i]];
+          const auto &blockids = sources_for_group(recovery_group_ids[i]);
           for (int j = 0; j < int(blockids.size()); j++)
           {
             if (m_sys_config->CodeType == "AzureLRC" &&
@@ -1636,7 +1655,7 @@ namespace ECProject
 
       }
       int cross_rack_num = recovery_group_ids.size() - 1;
-      threads.push_back(std::thread([this, &t_stripe, cross_rack_num, dest_group_id, dest_node_id, dest_proxy_ip, dest_proxy_port, stripe_id, failed_block_id,
+      threads.push_back(std::thread([this, &t_stripe, &sources_for_group, cross_rack_num, dest_group_id, dest_node_id, dest_proxy_ip, dest_proxy_port, stripe_id, failed_block_id,
         &disk_io_start_time, &disk_io_end_time, &decode_start_time, &decode_end_time, &network_start_time, &network_end_time,
         &grpc_notify_time, &grpc_start_time, &data_node_grpc_notify_time, &data_node_grpc_start_time, &cross_rack_network_time, &cross_rack_xor_time,
         &dest_data_node_network_time, &dest_data_node_disk_io_time
@@ -1651,7 +1670,7 @@ namespace ECProject
         recovery_request.set_replaced_node_ip(m_node_table[t_node_id].proxy_ip);
         recovery_request.set_replaced_node_port(m_node_table[t_node_id].proxy_port);
         recovery_request.set_cross_rack_num(cross_rack_num);
-        std::vector<int> blockids = t_stripe.group_to_blocks[dest_group_id];
+        const auto &blockids = sources_for_group(dest_group_id);
         for (int i = 0; i < int(blockids.size()); i++)
         {
           if (m_sys_config->CodeType == "AzureLRC" &&
@@ -1736,14 +1755,14 @@ namespace ECProject
 
     unsigned char *res = static_cast<unsigned char*>(std::aligned_alloc(32, m_sys_config->BlockSize));
     std::chrono::high_resolution_clock::time_point start = std::chrono::high_resolution_clock::now();
-    if(code_type == "AzureLRC"){
-      decode_azure_lrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id);
+    if(ECProject::is_azure_lrc_family(code_type)){
+      decode_azure_lrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id, code_type == "ALRC+");
     }
     else if(code_type == "UniLRC"){
       decode_unilrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size);
     }
-    else if(code_type == "OptimalLRC"){
-      decode_optimal_lrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id);
+    else if(ECProject::is_optimal_lrc_family(code_type)){
+      decode_optimal_lrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id, code_type == "OLRC+");
     }
     else if(code_type == "HLRC"){
       decode_hlrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id);
@@ -1757,7 +1776,7 @@ namespace ECProject
     else if(code_type == "OLRC"){
       decode_olrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id);
     }
-    else if(code_type == "UniformLRC"){
+    else if(ECProject::is_uniform_lrc_family(code_type)){
       decode_uniform_lrc(k, r, z, block_num, &recovery_block_ids, recovery_data_ptrs.data(), res, block_size, failed_block_id);
     }
     else{
@@ -2469,6 +2488,18 @@ namespace ECProject
     Stripe &t_stripe = m_stripe_table[stripe_id];
     std::vector<int> recovery_group_ids = get_recovery_group_ids(m_sys_config->CodeType, m_sys_config->k, m_sys_config->r, m_sys_config->z, failed_block_id);
     grpc::Status status;
+    const bool use_exact_sources = code_type == "ALRC+" || code_type == "OLRC+" || code_type == "ULRC+";
+    std::unordered_map<int, std::vector<int>> exact_sources;
+    if (use_exact_sources)
+    {
+      for (auto &entry : ECProject::get_recovery_group_and_block_ids(code_type, t_stripe.k, t_stripe.r, t_stripe.z, failed_block_id))
+        exact_sources.emplace(entry.first, std::move(entry.second));
+      if (exact_sources.empty())
+        return false;
+    }
+    const auto sources_for_group = [&](int group_id) -> const std::vector<int> & {
+      return use_exact_sources ? exact_sources.at(group_id) : t_stripe.group_to_blocks.at(group_id);
+    };
 
     if (recovery_group_ids.size() == 1)
     {
@@ -2485,7 +2516,7 @@ namespace ECProject
       recovery_request.set_replaced_node_ip(client_ip);
       recovery_request.set_replaced_node_port(client_port);
       recovery_request.set_cross_rack_num(0);
-      std::vector<int> blockids = t_stripe.group_to_blocks[recovery_group_ids[0]];
+      const auto &blockids = sources_for_group(recovery_group_ids[0]);
       for (int i = 0; i < int(blockids.size()); i++)
       {
         if (blockids[i] == failed_block_id)
@@ -2526,6 +2557,8 @@ namespace ECProject
     else
     {
       int dest_group_id = t_stripe.blocks[failed_block_id]->map2group;
+      if (use_exact_sources && exact_sources.count(dest_group_id) == 0)
+        dest_group_id = recovery_group_ids.front();
       int dest_node_id = get_node_id_by_group_id(t_stripe, dest_group_id);
       std::string dest_proxy_ip = m_node_table[dest_node_id].proxy_ip;
       int dest_proxy_port = m_node_table[dest_node_id].proxy_port;
@@ -2542,7 +2575,7 @@ namespace ECProject
         if(recovery_group_ids[i] == dest_group_id){
           continue;
         }
-        threads.push_back(std::thread([&t_stripe, &chosen_proxies, &recovery_group_ids, i, failed_block_id, dest_proxy_ip, dest_proxy_port, this,
+        threads.push_back(std::thread([&t_stripe, &chosen_proxies, &recovery_group_ids, &sources_for_group, i, failed_block_id, dest_proxy_ip, dest_proxy_port, this,
           &disk_io_start_time, &disk_io_end_time, &decode_start_time, &decode_end_time, &network_start_time, &network_end_time,
           &grpc_notify_time, &grpc_start_time, &data_node_grpc_notify_time, &data_node_grpc_start_time](){
           grpc::ClientContext degraded_read_context;
@@ -2552,7 +2585,7 @@ namespace ECProject
           degraded_read_request.set_clientport(dest_proxy_port + ECProject::PROXY_PORT_SHIFT);
           degraded_read_request.set_failed_block_id(failed_block_id);
           degraded_read_request.set_failed_block_key(t_stripe.blocks[failed_block_id]->block_key);
-          std::vector<int> blockids = t_stripe.group_to_blocks[recovery_group_ids[i]];
+          const auto &blockids = sources_for_group(recovery_group_ids[i]);
           for (int j = 0; j < int(blockids.size()); j++)
           {
             if (m_sys_config->CodeType == "AzureLRC" &&
@@ -2571,10 +2604,14 @@ namespace ECProject
           }
           std::cout << "[Coordinator] start partial degraded read of " << failed_block_id << std::endl;
           std::chrono::high_resolution_clock::time_point grpc_notify = std::chrono::high_resolution_clock::now();
-          grpc_notify_time.push_back(std::chrono::duration_cast<std::chrono::duration<double>>(grpc_notify.time_since_epoch()).count());
+          {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            grpc_notify_time.push_back(std::chrono::duration_cast<std::chrono::duration<double>>(grpc_notify.time_since_epoch()).count());
+          }
           grpc::Status status = this->m_proxy_ptrs[chosen_proxies[i]]->degradedReadBreakdown(&degraded_read_context, degraded_read_request, &degraded_read_reply);
           if (status.ok())
           {
+            std::lock_guard<std::mutex> lock(m_mutex);
             disk_io_start_time.push_back(degraded_read_reply.disk_io_start_time());
             disk_io_end_time.push_back(degraded_read_reply.disk_io_end_time());
             decode_start_time.push_back(degraded_read_reply.decode_start_time());
@@ -2594,7 +2631,7 @@ namespace ECProject
 
       }
       int cross_rack_num = recovery_group_ids.size() - 1;
-      threads.push_back(std::thread([this, &t_stripe, cross_rack_num, dest_group_id, dest_node_id, dest_proxy_ip, dest_proxy_port, stripe_id, failed_block_id, client_ip, client_port,
+      threads.push_back(std::thread([this, &t_stripe, &sources_for_group, cross_rack_num, dest_group_id, dest_node_id, dest_proxy_ip, dest_proxy_port, stripe_id, failed_block_id, client_ip, client_port,
         &disk_io_start_time, &disk_io_end_time, &decode_start_time, &decode_end_time, &network_start_time, &network_end_time, &cross_rack_network_time, &cross_rack_xor_time,
         &grpc_notify_time, &grpc_start_time, &data_node_grpc_notify_time, &data_node_grpc_start_time](){
         grpc::ClientContext recovery_context;
@@ -2605,7 +2642,7 @@ namespace ECProject
         recovery_request.set_replaced_node_ip(client_ip);
         recovery_request.set_replaced_node_port(client_port);
         recovery_request.set_cross_rack_num(cross_rack_num);
-        std::vector<int> blockids = t_stripe.group_to_blocks[dest_group_id];
+        const auto &blockids = sources_for_group(dest_group_id);
         for (int i = 0; i < int(blockids.size()); i++)
         {
           if (m_sys_config->CodeType == "AzureLRC" &&
@@ -2624,10 +2661,14 @@ namespace ECProject
         }
         std::cout << "[Coordinator] start recovery of " << stripe_id << "_" << failed_block_id << std::endl;
         std::chrono::high_resolution_clock::time_point grpc_notify = std::chrono::high_resolution_clock::now();
-        grpc_notify_time.push_back(std::chrono::duration_cast<std::chrono::duration<double>>(grpc_notify.time_since_epoch()).count());
+        {
+          std::lock_guard<std::mutex> lock(m_mutex);
+          grpc_notify_time.push_back(std::chrono::duration_cast<std::chrono::duration<double>>(grpc_notify.time_since_epoch()).count());
+        }
         grpc::Status status = this->m_proxy_ptrs[dest_proxy_ip + ":" + std::to_string(dest_proxy_port)]->degradedRead2ClientBreakdown(&recovery_context, recovery_request, &recovery_reply);
         if (status.ok())
         {
+          std::lock_guard<std::mutex> lock(m_mutex);
           disk_io_start_time.push_back(recovery_reply.disk_io_start_time());
           disk_io_end_time.push_back(recovery_reply.disk_io_end_time());
           decode_start_time.push_back(recovery_reply.decode_start_time());
@@ -2820,7 +2861,8 @@ namespace ECProject
             std::cout << "[Coordinator] partial degraded read of " << failed_block_id << " failed!" << std::endl;
         }));
       }
-      int cross_rack_num = (int)plan.size() - 1;
+      int cross_rack_num = static_cast<int>(std::count_if(plan.begin(), plan.end(),
+          [dest_group_id](const auto &entry) { return entry.first != dest_group_id; }));
       std::vector<int> dest_block_ids;
       for (size_t i = 0; i < plan.size(); i++)
         if (plan[i].first == dest_group_id)
@@ -2940,9 +2982,9 @@ namespace ECProject
     int block_to_placement_group_id(const std::string &code, int k, int r, int z, int bid)
     {
       try {
-        if (code == "AzureLRC")   return ECProject::get_azurelrc_block_id_to_group_id(k, r, z).at(bid);
-        if (code == "OptimalLRC") return ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z).at(bid);
-        if (code == "UniformLRC") return ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z).at(bid);
+        if (ECProject::is_azure_lrc_family(code)) return ECProject::get_azurelrc_block_id_to_group_id(k, r, z, code == "ALRC+").at(bid);
+        if (ECProject::is_optimal_lrc_family(code)) return ECProject::get_optimal_lrc_block_id_to_group_id(k, r, z, code == "OLRC+").at(bid);
+        if (ECProject::is_uniform_lrc_family(code)) return ECProject::get_uniform_lrc_block_id_to_group_id(k, r, z, code == "ULRC+").at(bid);
         if (code == "LotusLRC")   return ECProject::get_lotuslrc_block_id_to_group_id(k, r, z).at(bid);
         if (code == "HLRC")       return ECProject::get_hlrc_block_id_to_group_id(k, r, z).at(bid);
         if (code == "NLRC")       return ECProject::get_nlrc_block_id_to_group_id(k, r, z).at(bid);
@@ -3018,8 +3060,8 @@ namespace ECProject
     }
 
     case ECProject::TwoBlockRecoveryMode::GlobalThenSingle: {
-      const int first = std::min(f0, f1);
-      const int second = std::max(f0, f1);
+      const int first = ECProject::first_global_then_single_target(code_type, k, r, f0, f1);
+      const int second = first == f0 ? f1 : f0;
       std::cout << "[Coordinator] stripe " << stripe_id
                 << " two-block: same local group (non-Lotus), global " << first << " then single "
                 << second << std::endl;

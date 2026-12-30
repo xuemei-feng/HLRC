@@ -90,6 +90,80 @@ void verify_new_case(int k, int r, int z, const std::vector<int> &expected_sizes
             check(block_to_group.at(block) == entry.first, "placement maps disagree");
 }
 
+void verify_alrc_plus()
+{
+    using namespace ECProject;
+    constexpr int k = 96, r = 3, z = 7, n = k + r + z, block_size = 64;
+    const std::vector<std::pair<int, int>> bounds = {
+        {0, 14}, {14, 28}, {28, 42}, {42, 56}, {56, 70}, {70, 83}, {83, 96}};
+    check(get_azure_lrc_local_group_bounds(k, z, true) == bounds, "ALRC+ group bounds");
+
+    std::vector<unsigned char> matrix(n * k), azure((k + r + 4) * k);
+    gen_azure_lrc_matrix(matrix.data(), k, r, z, true);
+    gen_azure_lrc_matrix(azure.data(), k, r, 4);
+    check(std::equal(matrix.begin(), matrix.begin() + (k + r) * k, azure.begin()),
+          "ALRC+ must keep the original AzureLRC identity and global rows");
+    for (int block = k; block < n; ++block)
+        for (int data = 0; data < k; ++data) {
+            const auto [begin, end] = block < k + r ? std::make_pair(0, k) : bounds[block - k - r];
+            const bool in_group = data >= begin && data < end;
+            const auto coef = matrix[block * k + data];
+            check(block < k + r ? coef != 0 : coef == static_cast<int>(in_group),
+                  "ALRC+ parity row has incorrect support");
+        }
+
+    alignas(32) unsigned char blocks[n][block_size]{};
+    std::vector<unsigned char *> ptrs;
+    for (auto &block : blocks)
+        ptrs.push_back(block);
+    for (int id = 0; id < k; ++id)
+        for (int byte = 0; byte < block_size; ++byte)
+            blocks[id][byte] = static_cast<unsigned char>(id * 73 + byte * 31 + id * byte);
+    encode_azure_lrc(k, r, z, ptrs.data(), ptrs.data() + k, block_size, true);
+
+    const auto placement = get_azurelrc_block_id_to_group_id(k, r, z, true);
+    check(placement.size() == n, "ALRC+ placement must map all 106 blocks");
+    for (int failed = 0; failed < n; ++failed) {
+        auto expected = range(0, k);
+        const int local = get_block_id_to_local_group_id("ALRC+", k, r, z, failed);
+        if (failed < k || failed >= k + r) {
+            const auto it = std::find_if(bounds.begin(), bounds.end(), [&](const auto &b) {
+                return failed >= b.first && failed < b.second;
+            });
+            const int group = failed < k ? static_cast<int>(it - bounds.begin()) : failed - k - r;
+            check(local == group, "ALRC+ local group ID");
+            const auto [begin, end] = bounds[group];
+            expected = range(begin, end);
+            if (failed < k) {
+                expected.erase(std::find(expected.begin(), expected.end(), failed));
+                expected.push_back(k + r + group);
+            }
+        } else {
+            check(local == -1, "ALRC+ global parity belongs to no local group");
+        }
+        const auto plan = get_recovery_group_and_block_ids("ALRC+", k, r, z, failed);
+        std::vector<int> actual;
+        unsigned char result[block_size]{};
+        for (const auto &[group, ids] : plan) {
+            std::vector<unsigned char *> sources;
+            for (int source : ids) {
+                check(placement.at(source) == group, "ALRC+ repair group differs from placement");
+                actual.push_back(source);
+                sources.push_back(ptrs[source]);
+            }
+            unsigned char partial[block_size]{};
+            decode_azure_lrc(k, r, z, static_cast<int>(ids.size()), &ids, sources.data(),
+                             partial, block_size, failed, true);
+            for (int byte = 0; byte < block_size; ++byte)
+                result[byte] ^= partial[byte];
+        }
+        std::sort(actual.begin(), actual.end());
+        check(actual == expected, "ALRC+ repair helpers mismatch for block " + std::to_string(failed));
+        check(std::equal(result, result + block_size, blocks[failed]),
+              "ALRC+ repair bytes mismatch for block " + std::to_string(failed));
+    }
+}
+
 void verify_benchmark_failure_types()
 {
     using ECProject::RepairBenchmark::is_supported_failure_type;
@@ -571,6 +645,7 @@ void verify_legacy_layouts()
 
 int main()
 {
+    verify_alrc_plus();
     const auto k96_bounds = ECProject::get_azure_lrc_local_group_bounds(96, 4);
     check(ECProject::get_azure_lrc_local_group_sizes(96, 4) ==
               std::vector<int>({24, 24, 24, 24}),

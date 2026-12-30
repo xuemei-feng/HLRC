@@ -28,17 +28,17 @@ static void run_encode(const ECProject::Config *cfg,
   {
     ECProject::encode_unilrc(k, r, z, data_ptrs, parity_ptrs, block_size);
   }
-  else if (code_type == "OptimalLRC")
+  else if (ECProject::is_optimal_lrc_family(code_type))
   {
-    ECProject::encode_optimal_lrc(k, r, z, data_ptrs, parity_ptrs, block_size);
+    ECProject::encode_optimal_lrc(k, r, z, data_ptrs, parity_ptrs, block_size, code_type == "OLRC+");
   }
-  else if (code_type == "UniformLRC")
+  else if (ECProject::is_uniform_lrc_family(code_type))
   {
-    ECProject::encode_uniform_lrc(k, r, z, data_ptrs, parity_ptrs, block_size);
+    ECProject::encode_uniform_lrc(k, r, z, data_ptrs, parity_ptrs, block_size, code_type == "ULRC+");
   }
-  else if (code_type == "AzureLRC")
+  else if (ECProject::is_azure_lrc_family(code_type))
   {
-    ECProject::encode_azure_lrc(k, r, z, data_ptrs, parity_ptrs, block_size);
+    ECProject::encode_azure_lrc(k, r, z, data_ptrs, parity_ptrs, block_size, code_type == "ALRC+");
   }
   else if (code_type == "LotusLRC")
   {
