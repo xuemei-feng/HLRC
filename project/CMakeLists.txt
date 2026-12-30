@@ -959,7 +959,7 @@ target_link_libraries(hlrc_k64_single_repair_verify
 add_test(NAME hlrc_k64_single_repair_verify COMMAND hlrc_k64_single_repair_verify)
 set_tests_properties(hlrc_k64_single_repair_verify PROPERTIES TIMEOUT 30)
 
-# HLRC k=96 exact L1/L0/U0 single-block recovery verification.
+# HLRC k=96 exact D0/L1/L0/U0 single-block recovery verification.
 add_executable(hlrc_k96_single_repair_verify
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/hlrc_k96_single_repair_verify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
@@ -1152,7 +1152,7 @@ target_link_libraries(nlrc_k64_single_repair_verify
 add_test(NAME nlrc_k64_single_repair_verify COMMAND nlrc_k64_single_repair_verify)
 set_tests_properties(nlrc_k64_single_repair_verify PROPERTIES TIMEOUT 30)
 
-# NLRC k=96 exact L0/L6 single-block recovery verification.
+# NLRC k=96 exact D0/L0/L6 single-block recovery verification.
 add_executable(nlrc_k96_single_repair_verify
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/nlrc_k96_single_repair_verify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp
@@ -1576,7 +1576,7 @@ target_link_libraries(olrc_k64_quadruple_repair_verify -lpthread -lJerasure -lgf
 add_test(NAME olrc_k64_quadruple_repair_verify COMMAND olrc_k64_quadruple_repair_verify)
 set_tests_properties(olrc_k64_quadruple_repair_verify PROPERTIES TIMEOUT 30)
 
-# OLRC k=96 exact L0 single-block recovery verification.
+# OLRC k=96 exact D0/L0 single-block recovery verification.
 add_executable(olrc_k96_single_repair_verify
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/olrc_k96_single_repair_verify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/encoder.cpp

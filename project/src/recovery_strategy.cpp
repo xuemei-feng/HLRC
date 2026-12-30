@@ -1015,10 +1015,12 @@ get_recovery_group_and_block_ids(const std::string &code_type, int k, int r,
       } else
         return {};
     } else if (k == 96 && r == 3 && z == 7) {
-      if (failed_block_id != 99)
+      if (failed_block_id != 0 && failed_block_id != k + r)
         return {};
-      for (int id = 0; id <= 23; ++id)
+      for (int id = (failed_block_id == 0 ? 1 : 0); id <= 23; ++id)
         sources.push_back(id);
+      if (failed_block_id == 0)
+        sources.push_back(k + r);
       sources.insert(sources.end(), {96, 97, 98});
     } else if (k == 128 && r == 3 && z == 9) {
       if (failed_block_id == 131) {
@@ -1062,7 +1064,11 @@ get_recovery_group_and_block_ids(const std::string &code_type, int k, int r,
       else
         return {};
     } else if (k == 96 && r == 3 && z == 7) {
-      if (failed_block_id == 99)
+      if (failed_block_id == 0) {
+        for (int id = 1; id <= 23; ++id)
+          sources.push_back(id);
+        sources.push_back(k + r);
+      } else if (failed_block_id == 99)
         for (int id = 0; id <= 23; ++id)
           sources.push_back(id);
       else if (failed_block_id == 96)
@@ -1112,7 +1118,11 @@ get_recovery_group_and_block_ids(const std::string &code_type, int k, int r,
       } else
         return {};
     } else if (k == 96 && r == 3 && z == 7) {
-      if (failed_block_id == 99)
+      if (failed_block_id == 0) {
+        for (int id = 1; id <= 23; ++id)
+          sources.push_back(id);
+        sources.push_back(k + r);
+      } else if (failed_block_id == 99)
         for (int id = 0; id <= 23; ++id)
           sources.push_back(id);
       else if (failed_block_id == 105) {
@@ -1171,7 +1181,11 @@ get_recovery_group_and_block_ids_hlrc(int k, int r, int z,
     } else
       return {};
   } else if (k == 96 && r == 2 && z == 8) {
-    if (failed_block_id == 99)
+    if (failed_block_id == 0) {
+      for (int id = 1; id <= 15; ++id)
+        sources.push_back(id);
+      sources.insert(sources.end(), {k, k + r});
+    } else if (failed_block_id == 99)
       for (int id = 16; id <= 31; ++id)
         sources.push_back(id);
     else if (failed_block_id == 98) {

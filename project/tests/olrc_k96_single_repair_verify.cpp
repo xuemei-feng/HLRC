@@ -73,9 +73,35 @@ int main()
                 scalar[byte] ^= ECProject::gf_mul(coefficients[source],
                                                   blocks[sources[source]][byte]);
         require(scalar == blocks[cases[0].failed_block_id], "scalar recovery mismatch");
+
+        const auto d0_plan = ECProject::get_recovery_group_and_block_ids("OLRC", k, r, z, 0);
+        auto d0_sources = flatten(d0_plan);
+        std::sort(d0_sources.begin(), d0_sources.end());
+        auto d0_expected = ECProject::RepairBenchmark::inclusive_range(1, 23);
+        d0_expected.insert(d0_expected.end(), {96, 97, 98, 99});
+        require(d0_sources == d0_expected, "D0 recovery read set mismatch");
+
+        const auto placement = ECProject::get_olrc_block_id_to_group_id(k, r, z);
+        require(d0_plan.size() > 1, "D0 must exercise grouped decoding");
+        std::vector<unsigned char> combined(block_size, 0);
+        for (const auto &[group_id, group_sources] : d0_plan) {
+            require(!group_sources.empty(), "D0 recovery group is empty");
+            std::vector<unsigned char *> group_inputs;
+            for (int source : group_sources) {
+                require(placement.at(source) == group_id, "D0 source in wrong placement group");
+                group_inputs.push_back(blocks[source].data());
+            }
+            std::vector<unsigned char> partial(block_size, 0);
+            ECProject::decode_olrc(k, r, z, static_cast<int>(group_sources.size()),
+                                   &group_sources, group_inputs.data(), partial.data(), block_size, 0);
+            for (int byte = 0; byte < block_size; ++byte)
+                combined[byte] ^= partial[byte];
+        }
+        require(combined == blocks[0], "D0 grouped decode mismatch");
+
         require(ECProject::get_recovery_group_and_block_ids("OLRC", k, r, z, 100).empty(),
                 "unsupported failure produced a plan");
-        std::cout << "OLRC k96 L0 single repair verification passed\n";
+        std::cout << "OLRC k96 D0/L0 single recovery verification passed\n";
         return 0;
     } catch (const std::exception &error) {
         std::cerr << "OLRC k96 single repair verification failed: " << error.what() << '\n';

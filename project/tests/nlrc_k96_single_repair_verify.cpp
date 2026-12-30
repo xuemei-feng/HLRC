@@ -26,7 +26,7 @@ int main()
 {
     try {
         constexpr int k = 96, r = 3, z = 7, block_size = 4096;
-        const auto cases = ECProject::RepairBenchmark::make_nlrc_k96_single_block_cases();
+        auto cases = ECProject::RepairBenchmark::make_nlrc_k96_single_block_cases();
         require(cases.size() == 2, "unexpected case count");
         require(cases[0].failed_name == "L0" && cases[0].failed_block_id == 99,
                 "bad L0 case");
@@ -37,6 +37,9 @@ int main()
         require(cases[1].failed_name == "L6" && cases[1].failed_block_id == 105,
                 "bad L6 case");
         require(cases[1].source_block_ids == expected_l6, "bad L6 sources");
+        auto expected_d0 = ECProject::RepairBenchmark::inclusive_range(1, 23);
+        expected_d0.push_back(99);
+        cases.push_back({"D0", 0, expected_d0});
 
         std::vector<std::vector<unsigned char>> blocks(k + r + z,
                                                        std::vector<unsigned char>(block_size));
@@ -83,10 +86,27 @@ int main()
                                    source_ptrs.data(), decoded.data(), block_size,
                                    test_case.failed_block_id);
             require(decoded == blocks[test_case.failed_block_id], "decode_nlrc mismatch");
+
+            if (test_case.failed_block_id == 0) {
+                require(plan.size() > 1, "D0 must exercise grouped decoding");
+                std::vector<unsigned char> combined(block_size, 0);
+                for (const auto &[group_id, group_sources] : plan) {
+                    std::vector<unsigned char *> group_ptrs;
+                    for (int source : group_sources)
+                        group_ptrs.push_back(blocks[source].data());
+                    std::vector<unsigned char> partial(block_size, 0);
+                    ECProject::decode_nlrc(k, r, z, static_cast<int>(group_sources.size()),
+                                           &group_sources, group_ptrs.data(), partial.data(),
+                                           block_size, test_case.failed_block_id);
+                    for (int byte = 0; byte < block_size; ++byte)
+                        combined[byte] ^= partial[byte];
+                }
+                require(combined == blocks[0], "D0 grouped decode mismatch");
+            }
         }
 
         for (int failed = 0; failed < k + r + z; ++failed)
-            if (failed != 99 && failed != 105)
+            if (failed != 0 && failed != 99 && failed != 105)
                 require(ECProject::get_recovery_group_and_block_ids(
                             "NLRC", k, r, z, failed).empty(),
                         "unsupported failure produced a plan");

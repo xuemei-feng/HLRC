@@ -26,7 +26,7 @@ int main()
 {
     try {
         constexpr int k = 96, r = 2, z = 8, block_size = 4096;
-        const auto cases = ECProject::RepairBenchmark::make_hlrc_k96_single_block_cases();
+        auto cases = ECProject::RepairBenchmark::make_hlrc_k96_single_block_cases();
         require(cases.size() == 3, "unexpected case count");
         require(cases[0].failed_name == "L1" && cases[0].failed_block_id == 99, "bad L1 case");
         require(cases[1].failed_name == "L0" && cases[1].failed_block_id == 98, "bad L0 case");
@@ -40,6 +40,10 @@ int main()
         expected_u0.insert(expected_u0.end(), u0_middle.begin(), u0_middle.end());
         expected_u0.insert(expected_u0.end(), u0_upper.begin(), u0_upper.end());
         require(cases[2].source_block_ids == expected_u0, "bad U0 sources");
+
+        auto expected_d0 = ECProject::RepairBenchmark::inclusive_range(1, 15);
+        expected_d0.insert(expected_d0.end(), {96, 98});
+        cases.push_back({"D0", 0, expected_d0});
 
         std::vector<std::vector<unsigned char>> blocks(k + r + z,
                                                        std::vector<unsigned char>(block_size));
@@ -57,6 +61,8 @@ int main()
                 "HLRC", k, r, z, test_case.failed_block_id);
             const auto sources = flatten(plan);
             require(sources == test_case.source_block_ids, "recovery plan sources differ");
+            if (test_case.failed_block_id == 0)
+                require(plan.size() == 1, "D0 sources must share one placement group");
 
             const auto group_by_block = ECProject::get_hlrc_block_id_to_group_id(k, r, z);
             for (const auto &entry : plan)
