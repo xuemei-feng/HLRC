@@ -50,6 +50,110 @@ inline std::vector<int> inclusive_range(int first, int last)
     return ids;
 }
 
+inline RepairTask make_ulrc_plus_k96_local_parity_task(int group)
+{
+    constexpr int k = 96, r = 3, z = 7;
+    const auto bounds = get_uniform_lrc_data_like_group_bounds(k, r, z, true);
+    const auto [begin, end] = bounds.at(group);
+    return {{k + r + group}, inclusive_range(begin, end - 1)};
+}
+
+inline std::vector<DoubleRepairCase> make_ulrc_plus_k96_double_block_cases()
+{
+    constexpr int k = 96;
+    const auto l0 = make_ulrc_plus_k96_local_parity_task(0);
+    const auto l1 = make_ulrc_plus_k96_local_parity_task(1);
+    const auto l2 = make_ulrc_plus_k96_local_parity_task(2);
+    return {
+        {"L1+L2", {l1, l2}, false, true},
+        {"L0+L1", {l0, l1}, false, true},
+        {"G0+G1", {{{k, k + 1}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<TripleRepairCase> make_ulrc_plus_k96_triple_block_cases()
+{
+    constexpr int k = 96;
+    const auto l0 = make_ulrc_plus_k96_local_parity_task(0);
+    const auto l1 = make_ulrc_plus_k96_local_parity_task(1);
+    const auto l2 = make_ulrc_plus_k96_local_parity_task(2);
+    const auto l3 = make_ulrc_plus_k96_local_parity_task(3);
+    return {
+        {"L1+L2+L3", {l1, l2, l3}, false, true},
+        {"L0+L1+L2", {l0, l1, l2}, false, true},
+        {"G0+G1+G2", {{{k, k + 1, k + 2}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<QuadrupleRepairCase> make_ulrc_plus_k96_quadruple_block_cases()
+{
+    constexpr int k = 96, r = 3;
+    const auto l0 = make_ulrc_plus_k96_local_parity_task(0);
+    const auto l1 = make_ulrc_plus_k96_local_parity_task(1);
+    const auto l2 = make_ulrc_plus_k96_local_parity_task(2);
+    const auto l3 = make_ulrc_plus_k96_local_parity_task(3);
+    const auto l4 = make_ulrc_plus_k96_local_parity_task(4);
+    return {
+        {"L1+L2+L3+L4", {l1, l2, l3, l4}, false, true},
+        {"L0+L1+L2+L3", {l0, l1, l2, l3}, false, true},
+        {"G0+G1+G2+L0", {{{k, k + 1, k + 2, k + r}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<DoubleRepairCase> make_alrc_plus_k96_double_block_cases()
+{
+    constexpr int k = 96, r = 3, z = 7;
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, true);
+    const auto local_task = [&](int group) -> RepairTask {
+        const auto [begin, end] = bounds[group];
+        return {{k + r + group}, inclusive_range(begin, end - 1)};
+    };
+    const auto l0 = local_task(0), l1 = local_task(1);
+    const auto l5 = local_task(5), l6 = local_task(6);
+    return {
+        {"L5+L6", {l5, l6}, false, true},
+        {"L0+L5", {l0, l5}, false, true},
+        {"L0+L1", {l0, l1}, false, true},
+        {"G0+G1", {{{k, k + 1}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<TripleRepairCase> make_alrc_plus_k96_triple_block_cases()
+{
+    constexpr int k = 96, r = 3, z = 7;
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, true);
+    const auto local_task = [&](int group) -> RepairTask {
+        const auto [begin, end] = bounds[group];
+        return {{k + r + group}, inclusive_range(begin, end - 1)};
+    };
+    const auto l0 = local_task(0), l1 = local_task(1), l2 = local_task(2);
+    const auto l5 = local_task(5), l6 = local_task(6);
+    return {
+        {"L0+L5+L6", {l0, l5, l6}, false, true},
+        {"L0+L1+L5", {l0, l1, l5}, false, true},
+        {"L0+L1+L2", {l0, l1, l2}, false, true},
+        {"G0+G1+G2", {{{k, k + 1, k + 2}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<QuadrupleRepairCase> make_alrc_plus_k96_quadruple_block_cases()
+{
+    constexpr int k = 96, r = 3, z = 7;
+    const auto bounds = get_azure_lrc_local_group_bounds(k, z, true);
+    const auto local_task = [&](int group) -> RepairTask {
+        const auto [begin, end] = bounds[group];
+        return {{k + r + group}, inclusive_range(begin, end - 1)};
+    };
+    const auto l0 = local_task(0), l1 = local_task(1), l2 = local_task(2);
+    const auto l3 = local_task(3), l5 = local_task(5), l6 = local_task(6);
+    return {
+        {"L0+L1+L5+L6", {l0, l1, l5, l6}, false, true},
+        {"L0+L1+L2+L5", {l0, l1, l2, l5}, false, true},
+        {"L0+L1+L2+L3", {l0, l1, l2, l3}, false, true},
+        {"G0+G1+G2+L0", {{{k, k + 1, k + 2, k + r}, inclusive_range(0, k - 1)}}},
+    };
+}
+
 inline std::vector<RepairGroupCase> make_nlrc_k128_muti_block_cases()
 {
     return {
@@ -161,6 +265,55 @@ inline std::vector<RepairCase> make_nlrc_k128_single_block_cases()
     l8_sources.insert(l8_sources.end(), {128, 129, 130});
     return {{"L0", 131, inclusive_range(0, 25)},
             {"L8", 139, std::move(l8_sources)}};
+}
+
+inline RepairTask make_olrc_plus_k96_local_parity_task(const std::vector<int> &groups)
+{
+    constexpr int k = 96, r = 3, z = 7;
+    const auto bounds = get_optimal_lrc_local_group_bounds(k, z, true);
+    RepairTask task;
+    for (int group : groups) {
+        task.failed_block_ids.push_back(k + r + group);
+        const auto [begin, end] = bounds.at(group);
+        for (int id = begin; id < end; ++id)
+            task.source_block_ids.push_back(id);
+    }
+    for (int id = k; id < k + r; ++id)
+        task.source_block_ids.push_back(id);
+    return task;
+}
+
+inline std::vector<DoubleRepairCase> make_olrc_plus_k96_double_block_cases()
+{
+    constexpr int k = 96, r = 3;
+    return {
+        {"L5+L6", {make_olrc_plus_k96_local_parity_task({5, 6})}},
+        {"L0+L5", {make_olrc_plus_k96_local_parity_task({0, 5})}},
+        {"L0+L1", {make_olrc_plus_k96_local_parity_task({0, 1})}},
+        {"G0+L0", {{{k, k + r}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<TripleRepairCase> make_olrc_plus_k96_triple_block_cases()
+{
+    constexpr int k = 96;
+    return {
+        {"L0+L5+L6", {make_olrc_plus_k96_local_parity_task({0, 5, 6})}},
+        {"L0+L1+L5", {make_olrc_plus_k96_local_parity_task({0, 1, 5})}},
+        {"L0+L1+L2", {make_olrc_plus_k96_local_parity_task({0, 1, 2})}},
+        {"G0+G1+G2", {{{k, k + 1, k + 2}, inclusive_range(0, k - 1)}}},
+    };
+}
+
+inline std::vector<QuadrupleRepairCase> make_olrc_plus_k96_quadruple_block_cases()
+{
+    constexpr int k = 96, r = 3;
+    return {
+        {"L0+L1+L5+L6", {make_olrc_plus_k96_local_parity_task({0, 1, 5, 6})}},
+        {"L0+L1+L2+L5", {make_olrc_plus_k96_local_parity_task({0, 1, 2, 5})}},
+        {"L0+L1+L2+L3", {make_olrc_plus_k96_local_parity_task({0, 1, 2, 3})}},
+        {"G0+G1+G2+L0", {{{k, k + 1, k + 2, k + r}, inclusive_range(0, k - 1)}}},
+    };
 }
 
 inline std::vector<DoubleRepairCase> make_olrc_k64_double_block_cases()

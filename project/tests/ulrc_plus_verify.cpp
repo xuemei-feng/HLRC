@@ -1,6 +1,7 @@
 #include "encoder.h"
 
 #include <algorithm>
+#include <array>
 #include <iostream>
 #include <numeric>
 #include <random>
@@ -85,6 +86,20 @@ void verify()
     std::vector<int> all_data(k);
     std::iota(all_data.begin(), all_data.end(), 0);
     std::vector<unsigned char> coefficients;
+    for (const auto &[failed, begin, end] :
+         {std::array<int, 3>{100, 15, 29}, std::array<int, 3>{99, 0, 15}}) {
+        std::vector<int> sources(end - begin);
+        std::iota(sources.begin(), sources.end(), begin);
+        require(get_local_fill_plan(k, r, z, "ULRC+", {failed}, sources, coefficients),
+                "cannot solve ULRC+ single benchmark repair coefficients");
+        require(coefficients.size() == sources.size(), "wrong single repair coefficient count");
+        unsigned char recovered[size]{};
+        for (size_t i = 0; i < sources.size(); ++i)
+            for (int byte = 0; byte < size; ++byte)
+                recovered[byte] ^= gf_mul(coefficients[i], blocks[sources[i]][byte]);
+        require(std::equal(recovered, recovered + size, blocks[failed]),
+                "single benchmark repair bytes differ");
+    }
     require(get_local_fill_plan(k, r, z, "ULRC+", {96, 97, 98, 105}, all_data, coefficients),
             "all globals and the last local parity must be recoverable from data");
 }

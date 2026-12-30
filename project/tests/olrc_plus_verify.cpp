@@ -102,6 +102,22 @@ void verify_olrc_plus()
           first_global_then_single_target("OLRC+", k, r, 97, 95) == 97,
           "OLRC+ mixed failure must recover the missing global first");
     std::vector<unsigned char> coefficients;
+    for (int group : {5, 0}) {
+        const int failed = k + r + group;
+        auto sources = range(bounds[group].first, bounds[group].second);
+        sources.insert(sources.end(), {k, k + 1, k + 2});
+        const std::string label = "OLRC+ L" + std::to_string(group);
+        if (!get_local_fill_plan(k, r, z, "OLRC+", {failed}, sources, coefficients) ||
+            coefficients.size() != sources.size()) {
+            check(false, label + " cannot recover from benchmark sources");
+            continue;
+        }
+        unsigned char recovered[size]{};
+        for (size_t i = 0; i < sources.size(); ++i)
+            for (int byte = 0; byte < size; ++byte)
+                recovered[byte] ^= gf_mul(coefficients[i], blocks[sources[i]][byte]);
+        check(std::equal(recovered, recovered + size, blocks[failed]), label + " benchmark repair bytes mismatch");
+    }
     check(get_local_fill_plan(k, r, z, "OLRC+", {96, 97, 98, 99}, range(0, k), coefficients),
           "OLRC+ shared four-parity recovery must be solvable from all data");
 }

@@ -806,6 +806,24 @@ set_tests_properties(optimal_k64_double_proxy_integration PROPERTIES TIMEOUT 60)
 add_test(NAME uniform_k64_double_proxy_integration
     COMMAND optimal_k64_quadruple_proxy_integration uniform-double)
 set_tests_properties(uniform_k64_double_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME ulrc_plus_k96_double_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration ulrc-plus-double)
+set_tests_properties(ulrc_plus_k96_double_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME ulrc_plus_k96_triple_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration ulrc-plus-triple)
+set_tests_properties(ulrc_plus_k96_triple_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME ulrc_plus_k96_quadruple_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration ulrc-plus-quadruple)
+set_tests_properties(ulrc_plus_k96_quadruple_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME alrc_plus_k96_double_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration alrc-plus-double)
+set_tests_properties(alrc_plus_k96_double_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME alrc_plus_k96_triple_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration alrc-plus-triple)
+set_tests_properties(alrc_plus_k96_triple_proxy_integration PROPERTIES TIMEOUT 60)
+add_test(NAME alrc_plus_k96_quadruple_proxy_integration
+    COMMAND optimal_k64_quadruple_proxy_integration alrc-plus-quadruple)
+set_tests_properties(alrc_plus_k96_quadruple_proxy_integration PROPERTIES TIMEOUT 60)
 
 # Real four-proxy/datanode OptimalLRC k=128 shared double repairs.
 add_executable(optimal_k128_double_proxy_integration
@@ -844,6 +862,15 @@ target_link_libraries(olrc_k64_double_proxy_integration
     ${_REFLECTION} ${_GRPC_GRPCPP} ${_PROTOBUF_LIBPROTOBUF} -lpthread -lJerasure -lgf_complete)
 add_test(NAME olrc_k64_double_proxy_integration COMMAND olrc_k64_double_proxy_integration)
 set_tests_properties(olrc_k64_double_proxy_integration PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+add_test(NAME olrc_plus_k96_double_proxy_integration
+    COMMAND olrc_k64_double_proxy_integration olrc-plus)
+set_tests_properties(olrc_plus_k96_double_proxy_integration PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+add_test(NAME olrc_plus_k96_triple_proxy_integration
+    COMMAND olrc_k64_double_proxy_integration olrc-plus-triple)
+set_tests_properties(olrc_plus_k96_triple_proxy_integration PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+add_test(NAME olrc_plus_k96_quadruple_proxy_integration
+    COMMAND olrc_k64_double_proxy_integration olrc-plus-quadruple)
+set_tests_properties(olrc_plus_k96_quadruple_proxy_integration PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
 
 # Real four-proxy/datanode OptimalLRC k=128 shared triple repairs.
 add_executable(optimal_k128_triple_proxy_integration

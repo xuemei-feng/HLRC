@@ -10,6 +10,7 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <numeric>
 #include <spawn.h>
 #include <stdexcept>
 #include <sys/wait.h>
@@ -34,6 +35,7 @@ public:
     std::atomic<size_t> received{0};
     std::mutex mutex;
     std::vector<int> stripes{7}, repaired;
+    std::vector<std::pair<int, std::vector<int>>> single_requests;
     int upload_port = 0;
     grpc::Status sayHelloToCoordinator(grpc::ServerContext *,
         const coordinator_proto::RequestToCoordinator *, coordinator_proto::ReplyFromCoordinator *reply) override
@@ -84,7 +86,15 @@ public:
     }
     grpc::Status customRecovery(grpc::ServerContext *, const coordinator_proto::CustomRecoveryRequest *request,
                                 coordinator_proto::RecoveryReply *reply) override
-    { return result(request->stripe_id(), ++single_calls, reply); }
+    {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            const auto &sources = request->source_block_ids();
+            single_requests.emplace_back(request->failed_block_id(),
+                                         std::vector<int>(sources.begin(), sources.end()));
+        }
+        return result(request->stripe_id(), ++single_calls, reply);
+    }
     grpc::Status customDoubleRecovery(grpc::ServerContext *,
         const coordinator_proto::CustomDoubleRecoveryRequest *request,
         coordinator_proto::RecoveryReply *reply) override
@@ -109,6 +119,7 @@ public:
         single_calls = 0; multi_calls = 0; warmup_calls = warmup; fail_at = failure;
         std::lock_guard<std::mutex> lock(mutex);
         repaired.clear();
+        single_requests.clear();
     }
     void require_stripe(int stripe)
     {
@@ -453,6 +464,250 @@ int main(int argc, char **argv)
         require(azure_timed.second.find("Result [AzureLRC] G0+G1: 0.01 s")
                     != std::string::npos,
                 "AzureLRC shared global task must keep end-to-end time: " + azure_timed.second);
+
+        write_config("ALRC+", 7, 96);
+        fixture->reset(3);
+        auto alrc_plus_single = run(argv[1], directory,
+            {"single", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        require(alrc_plus_single.first == 0 && fixture->single_calls == 9 && fixture->multi_calls == 0,
+                alrc_plus_single.second);
+        fixture->require_stripe(8);
+        std::vector<int> l5_sources(13), l0_sources(14), g0_sources(96);
+        std::iota(l5_sources.begin(), l5_sources.end(), 70);
+        std::iota(l0_sources.begin(), l0_sources.end(), 0);
+        std::iota(g0_sources.begin(), g0_sources.end(), 0);
+        std::vector<std::pair<int, std::vector<int>>> expected_requests;
+        for (int round = 0; round < 3; ++round)
+            expected_requests.insert(expected_requests.end(),
+                {{104, l5_sources}, {99, l0_sources}, {96, g0_sources}});
+        {
+            std::lock_guard<std::mutex> lock(fixture->mutex);
+            require(fixture->single_requests == expected_requests, "ALRC+ k96 single repair RPCs differ from the expected read sets");
+        }
+
+        fixture->reset(4);
+        auto alrc_plus_double = run(argv[1], directory,
+            {"double", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &alrc_output = alrc_plus_double.second;
+        require(alrc_plus_double.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                alrc_output);
+        fixture->require_stripe(8);
+        for (const auto &[first, second] : std::vector<std::pair<std::string, std::string>>{
+                 {"L5", "L6"}, {"L0", "L5"}, {"L0", "L1"}}) {
+            const std::string name = first + "+" + second;
+            require(alrc_output.find("Task result [ALRC+] " + name + "/" + first + ": 0.012 s")
+                        != std::string::npos &&
+                    alrc_output.find("Task result [ALRC+] " + name + "/" + second + ": 0.023 s")
+                        != std::string::npos &&
+                    alrc_output.find("Result [ALRC+] " + name + ": 0.035 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    alrc_output.find("Summary [ALRC+] " + name + ": success=2/2 min=0.035 median=0.035")
+                        != std::string::npos,
+                    "wrong ALRC+ local repair timing: " + name + ": " + alrc_output);
+        }
+        require(alrc_output.find("Result [ALRC+] G0+G1: 0.01 s\n") != std::string::npos &&
+                alrc_output.find("Task result [ALRC+] G0+G1/") == std::string::npos,
+                "ALRC+ shared global repair must report wall time: " + alrc_output);
+
+        fixture->reset(4);
+        const auto alrc_plus_triple = run(argv[1], directory,
+            {"triple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &alrc_triple_output = alrc_plus_triple.second;
+        require(alrc_plus_triple.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                alrc_triple_output);
+        fixture->require_stripe(8);
+        for (const auto &locals : std::vector<std::vector<std::string>>{
+                 {"L0", "L5", "L6"}, {"L0", "L1", "L5"}, {"L0", "L1", "L2"}}) {
+            const std::string name = locals[0] + "+" + locals[1] + "+" + locals[2];
+            for (size_t i = 0; i < locals.size(); ++i) {
+                const std::string sample = i == 0 ? "0.012" : "0.023";
+                require(alrc_triple_output.find("Task result [ALRC+] " + name + "/" + locals[i] +
+                            ": " + sample + " s") != std::string::npos,
+                        "wrong ALRC+ triple task timing: " + alrc_triple_output);
+            }
+            require(alrc_triple_output.find("Result [ALRC+] " + name + ": 0.058 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    alrc_triple_output.find("Summary [ALRC+] " + name + ": success=2/2 min=0.058 median=0.058")
+                        != std::string::npos,
+                    "wrong ALRC+ triple sum timing: " + alrc_triple_output);
+        }
+        require(alrc_triple_output.find("Result [ALRC+] G0+G1+G2: 0.01 s\n") != std::string::npos &&
+                alrc_triple_output.find("Task result [ALRC+] G0+G1+G2/") == std::string::npos,
+                "ALRC+ shared global triple must report wall time: " + alrc_triple_output);
+
+        fixture->reset(4);
+        const auto alrc_plus_quadruple = run(argv[1], directory,
+            {"quadruple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &alrc_quad_output = alrc_plus_quadruple.second;
+        require(alrc_plus_quadruple.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                alrc_quad_output);
+        fixture->require_stripe(8);
+        for (const auto &locals : std::vector<std::vector<std::string>>{
+                 {"L0", "L1", "L5", "L6"}, {"L0", "L1", "L2", "L5"}, {"L0", "L1", "L2", "L3"}}) {
+            const std::string name = locals[0] + "+" + locals[1] + "+" + locals[2] + "+" + locals[3];
+            for (size_t i = 0; i < locals.size(); ++i) {
+                const std::string sample = i == 0 ? "0.012" : "0.023";
+                require(alrc_quad_output.find("Task result [ALRC+] " + name + "/" + locals[i] +
+                            ": " + sample + " s\n") != std::string::npos,
+                        "wrong ALRC+ quadruple task timing: " + alrc_quad_output);
+            }
+            require(alrc_quad_output.find("Result [ALRC+] " + name + ": 0.081 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    alrc_quad_output.find("Summary [ALRC+] " + name + ": success=2/2 min=0.081 median=0.081")
+                        != std::string::npos,
+                    "wrong ALRC+ quadruple sum timing: " + alrc_quad_output);
+        }
+        require(alrc_quad_output.find("Result [ALRC+] G0+G1+G2+L0: 0.01 s\n") != std::string::npos &&
+                alrc_quad_output.find("Task result [ALRC+] G0+G1+G2+L0/") == std::string::npos,
+                "ALRC+ shared quadruple must report wall time: " + alrc_quad_output);
+
+        write_config("OLRC+", 7, 96);
+        fixture->reset();
+        const auto olrc_plus_single = run(argv[1], directory, {"single", "--stripe-id", "8"}, 96);
+        require(olrc_plus_single.first == 0 && fixture->single_calls == 2 && fixture->multi_calls == 0,
+                olrc_plus_single.second);
+        fixture->require_stripe(8);
+        {
+            std::vector<int> l5_helpers(13), l0_helpers(14);
+            std::iota(l5_helpers.begin(), l5_helpers.end(), 70);
+            std::iota(l0_helpers.begin(), l0_helpers.end(), 0);
+            l5_helpers.insert(l5_helpers.end(), {96, 97, 98});
+            l0_helpers.insert(l0_helpers.end(), {96, 97, 98});
+            const std::vector<std::pair<int, std::vector<int>>> expected{
+                {104, l5_helpers}, {99, l0_helpers}};
+            std::lock_guard<std::mutex> lock(fixture->mutex);
+            require(fixture->single_requests == expected,
+                    "OLRC+ k96 single repair RPCs differ from the expected read sets");
+        }
+
+        fixture->reset(4);
+        const auto olrc_plus_double = run(argv[1], directory,
+            {"double", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        require(olrc_plus_double.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                olrc_plus_double.second);
+        fixture->require_stripe(8);
+        for (const std::string name : {"L5+L6", "L0+L5", "L0+L1", "G0+L0"})
+            require(olrc_plus_double.second.find("Result [OLRC+] " + name + ": 0.01 s\n") != std::string::npos &&
+                    olrc_plus_double.second.find("Task result [OLRC+] " + name + "/") == std::string::npos,
+                    "OLRC+ shared double repair must report wall time: " + olrc_plus_double.second);
+
+        fixture->reset(4);
+        const auto olrc_plus_triple = run(argv[1], directory,
+            {"triple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        require(olrc_plus_triple.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                olrc_plus_triple.second);
+        fixture->require_stripe(8);
+        for (const std::string name : {"L0+L5+L6", "L0+L1+L5", "L0+L1+L2", "G0+G1+G2"})
+            require(olrc_plus_triple.second.find("Result [OLRC+] " + name + ": 0.01 s\n") != std::string::npos &&
+                    olrc_plus_triple.second.find("Task result [OLRC+] " + name + "/") == std::string::npos,
+                    "OLRC+ shared triple repair must report wall time: " + olrc_plus_triple.second);
+
+        fixture->reset(4);
+        const auto olrc_plus_quadruple = run(argv[1], directory,
+            {"quadruple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        require(olrc_plus_quadruple.first == 0 && fixture->multi_calls == 12 && fixture->single_calls == 0,
+                olrc_plus_quadruple.second);
+        fixture->require_stripe(8);
+        for (const std::string name : {"L0+L1+L5+L6", "L0+L1+L2+L5", "L0+L1+L2+L3", "G0+G1+G2+L0"})
+            require(olrc_plus_quadruple.second.find("Result [OLRC+] " + name + ": 0.01 s\n") != std::string::npos &&
+                    olrc_plus_quadruple.second.find("Task result [OLRC+] " + name + "/") == std::string::npos,
+                    "OLRC+ shared quadruple repair must report wall time: " + olrc_plus_quadruple.second);
+
+        write_config("ULRC+", 7, 96);
+        fixture->reset();
+        const auto ulrc_plus_single = run(argv[1], directory, {"single", "--stripe-id", "8"}, 96);
+        require(ulrc_plus_single.first == 0 && fixture->single_calls == 2 && fixture->multi_calls == 0,
+                ulrc_plus_single.second);
+        fixture->require_stripe(8);
+        {
+            std::vector<int> l1_sources(14), l0_sources(15);
+            std::iota(l1_sources.begin(), l1_sources.end(), 15);
+            std::iota(l0_sources.begin(), l0_sources.end(), 0);
+            const std::vector<std::pair<int, std::vector<int>>> expected{{100, l1_sources}, {99, l0_sources}};
+            std::lock_guard<std::mutex> lock(fixture->mutex);
+            require(fixture->single_requests == expected, "ULRC+ single repair RPCs used unexpected sources");
+        }
+
+        fixture->reset(3);
+        const auto ulrc_plus_double = run(argv[1], directory,
+            {"double", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &ulrc_output = ulrc_plus_double.second;
+        require(ulrc_plus_double.first == 0 && fixture->multi_calls == 9 && fixture->single_calls == 0,
+                ulrc_output);
+        fixture->require_stripe(8);
+        for (const auto &[first, second] : std::vector<std::pair<std::string, std::string>>{
+                 {"L1", "L2"}, {"L0", "L1"}}) {
+            const auto name = first + "+" + second;
+            require(ulrc_output.find("Task result [ULRC+] " + name + "/" + first + ": 0.012 s\n")
+                        != std::string::npos &&
+                    ulrc_output.find("Task result [ULRC+] " + name + "/" + second + ": 0.023 s\n")
+                        != std::string::npos &&
+                    ulrc_output.find("Result [ULRC+] " + name + ": 0.035 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    ulrc_output.find("Summary [ULRC+] " + name + ": success=2/2 min=0.035 median=0.035")
+                        != std::string::npos,
+                    "wrong ULRC+ local double timing: " + name + ": " + ulrc_output);
+        }
+        require(ulrc_output.find("Result [ULRC+] G0+G1: 0.01 s\n") != std::string::npos &&
+                ulrc_output.find("Task result [ULRC+] G0+G1/") == std::string::npos,
+                "ULRC+ shared global repair must report wall time: " + ulrc_output);
+
+        fixture->reset(3);
+        const auto ulrc_plus_triple = run(argv[1], directory,
+            {"triple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &ulrc_triple_output = ulrc_plus_triple.second;
+        require(ulrc_plus_triple.first == 0 && fixture->multi_calls == 9 && fixture->single_calls == 0,
+                ulrc_triple_output);
+        fixture->require_stripe(8);
+        for (int first = 1; first >= 0; --first) {
+            const auto l0 = "L" + std::to_string(first);
+            const auto l1 = "L" + std::to_string(first + 1);
+            const auto l2 = "L" + std::to_string(first + 2);
+            const auto name = l0 + "+" + l1 + "+" + l2;
+            const auto prefix = "Task result [ULRC+] " + name + "/";
+            require(ulrc_triple_output.find(prefix + l0 + ": 0.012 s\n") != std::string::npos &&
+                    ulrc_triple_output.find(prefix + l1 + ": 0.023 s\n") != std::string::npos &&
+                    ulrc_triple_output.find(prefix + l2 + ": 0.023 s\n") != std::string::npos &&
+                    ulrc_triple_output.find("Result [ULRC+] " + name + ": 0.058 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    ulrc_triple_output.find("Summary [ULRC+] " + name + ": success=2/2 min=0.058 median=0.058")
+                        != std::string::npos,
+                    "wrong ULRC+ local triple timing: " + name + ": " + ulrc_triple_output);
+        }
+        require(ulrc_triple_output.find("Result [ULRC+] G0+G1+G2: 0.01 s\n") != std::string::npos &&
+                ulrc_triple_output.find("Task result [ULRC+] G0+G1+G2/") == std::string::npos,
+                "ULRC+ shared global triple must report wall time: " + ulrc_triple_output);
+
+        fixture->reset(3);
+        const auto ulrc_plus_quadruple = run(argv[1], directory,
+            {"quadruple", "--stripe-id", "8", "--repeat", "2", "--warmup", "1"}, 96);
+        const auto &ulrc_quad_output = ulrc_plus_quadruple.second;
+        require(ulrc_plus_quadruple.first == 0 && fixture->multi_calls == 9 && fixture->single_calls == 0,
+                ulrc_quad_output);
+        fixture->require_stripe(8);
+        for (int first : {1, 0}) {
+            std::vector<std::string> locals;
+            std::string name;
+            for (int offset = 0; offset < 4; ++offset) {
+                locals.push_back("L" + std::to_string(first + offset));
+                if (offset != 0) name += "+";
+                name += locals.back();
+            }
+            for (size_t i = 0; i < locals.size(); ++i) {
+                const std::string sample = i == 0 ? "0.012" : "0.023";
+                require(ulrc_quad_output.find("Task result [ULRC+] " + name + "/" + locals[i] +
+                            ": " + sample + " s\n") != std::string::npos,
+                        "wrong ULRC+ quadruple task timing: " + ulrc_quad_output);
+            }
+            require(ulrc_quad_output.find("Result [ULRC+] " + name + ": 0.081 s (sum; wall=0.01 s)")
+                        != std::string::npos &&
+                    ulrc_quad_output.find("Summary [ULRC+] " + name + ": success=2/2 min=0.081 median=0.081")
+                        != std::string::npos,
+                    "wrong ULRC+ quadruple sum timing: " + ulrc_quad_output);
+        }
+        require(ulrc_quad_output.find("Result [ULRC+] G0+G1+G2+L0: 0.01 s\n") != std::string::npos &&
+                ulrc_quad_output.find("Task result [ULRC+] G0+G1+G2+L0/") == std::string::npos,
+                "ULRC+ shared quadruple must report wall time: " + ulrc_quad_output);
 
         write_config("AzureLRC", 4, 96);
         fixture->reset(2);

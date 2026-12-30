@@ -541,33 +541,46 @@ bool make_repair_plan(const std::string &code_type, int k,
     const auto all_data = ECProject::RepairBenchmark::inclusive_range(0, k - 1);
     if (failure_type == "single")
     {
-      const int local_case_count = (olrc_plus || ulrc_plus) ? plan.required_z : 1;
-      for (int i = 0; i < local_case_count; ++i)
+      const auto add_local_case = [&](int i) {
         plan.single_cases.push_back({"L" + std::to_string(i), k + configured_r + i, local_sources(i)});
-      plan.single_cases.push_back({"G0", k, all_data});
+      };
+      add_local_case(ulrc_plus ? 1 : 5);
+      add_local_case(0);
+      if (code_type == "ALRC+")
+        plan.single_cases.push_back({"G0", k, all_data});
     }
-    else if (failure_type == "double" || failure_type == "triple")
+    else if (code_type == "ALRC+" && failure_type == "double")
     {
-      const int count = failure_type == "double" ? 2 : 3;
-      ECProject::RepairBenchmark::RepairGroupCase locals, globals;
-      locals.sum_task_times = true;
-      std::vector<int> global_ids;
-      for (int i = 0; i < count; ++i)
-      {
-        const std::string suffix = i == 0 ? "" : "+";
-        locals.failed_name += suffix + "L" + std::to_string(i);
-        globals.failed_name += suffix + "G" + std::to_string(i);
-        locals.tasks.push_back({{k + configured_r + i},
-            local_sources(i)});
-        global_ids.push_back(k + i);
-      }
-      globals.tasks.push_back({std::move(global_ids), all_data});
-      auto &cases = failure_type == "double" ? plan.double_cases : plan.triple_cases;
-      cases = {std::move(locals), std::move(globals)};
+      plan.double_cases = ECProject::RepairBenchmark::make_alrc_plus_k96_double_block_cases();
+    }
+    else if (olrc_plus && failure_type == "double")
+    {
+      plan.double_cases = ECProject::RepairBenchmark::make_olrc_plus_k96_double_block_cases();
+    }
+    else if (ulrc_plus && failure_type == "double")
+    {
+      plan.double_cases = ECProject::RepairBenchmark::make_ulrc_plus_k96_double_block_cases();
+    }
+    else if (code_type == "ALRC+" && failure_type == "triple")
+    {
+      plan.triple_cases = ECProject::RepairBenchmark::make_alrc_plus_k96_triple_block_cases();
+    }
+    else if (olrc_plus && failure_type == "triple")
+    {
+      plan.triple_cases = ECProject::RepairBenchmark::make_olrc_plus_k96_triple_block_cases();
+    }
+    else if (ulrc_plus && failure_type == "triple")
+    {
+      plan.triple_cases = ECProject::RepairBenchmark::make_ulrc_plus_k96_triple_block_cases();
     }
     else if (failure_type == "quadruple")
     {
-      plan.quadruple_cases = {{"G0+G1+G2+L0", {{{k, k + 1, k + 2, k + configured_r}, all_data}}}};
+      if (code_type == "ALRC+")
+        plan.quadruple_cases = ECProject::RepairBenchmark::make_alrc_plus_k96_quadruple_block_cases();
+      else if (olrc_plus)
+        plan.quadruple_cases = ECProject::RepairBenchmark::make_olrc_plus_k96_quadruple_block_cases();
+      else
+        plan.quadruple_cases = ECProject::RepairBenchmark::make_ulrc_plus_k96_quadruple_block_cases();
     }
     else
     {

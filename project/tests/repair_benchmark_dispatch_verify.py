@@ -558,16 +558,32 @@ class DispatchVerification(unittest.TestCase):
         local_tasks = [(99 + i, [99 + i], list(range(bounds[i], bounds[i + 1])))
                        for i in range(7)]
         singles = self.parse_plan(self.run_plan(code, 96, "single"), code, 96, "single")
-        self.assertEqual(singles, {**{f"L{i}": [task] for i, task in enumerate(local_tasks)},
-                                   "G0": [(96, [96], list(range(96)))]})
-        for count, failure in ((2, "double"), (3, "triple")):
-            cases = self.parse_plan(self.run_plan(code, 96, failure), code, 96, failure)
-            self.assertEqual(cases, {
-                "+".join(f"L{i}" for i in range(count)): local_tasks[:count],
-                "+".join(f"G{i}" for i in range(count)): [(96, list(range(96, 96 + count)), list(range(96)))],
-            })
+        self.assertEqual(list(singles), ["L1", "L0"])
+        self.assertEqual(singles, {
+            "L1": [(100, [100], list(range(15, 29)))],
+            "L0": [(99, [99], list(range(15)))],
+        })
+        cases = self.parse_plan(self.run_plan(code, 96, "double"), code, 96, "double")
+        self.assertEqual(list(cases), ["L1+L2", "L0+L1", "G0+G1"])
+        self.assertEqual(cases, {
+            "L1+L2": [local_tasks[1], local_tasks[2]],
+            "L0+L1": [local_tasks[0], local_tasks[1]],
+            "G0+G1": [(96, [96, 97], list(range(96)))],
+        })
+        cases = self.parse_plan(self.run_plan(code, 96, "triple"), code, 96, "triple")
+        self.assertEqual(list(cases), ["L1+L2+L3", "L0+L1+L2", "G0+G1+G2"])
+        self.assertEqual(cases, {
+            "L1+L2+L3": local_tasks[1:4],
+            "L0+L1+L2": local_tasks[:3],
+            "G0+G1+G2": [(96, [96, 97, 98], list(range(96)))],
+        })
         cases = self.parse_plan(self.run_plan(code, 96, "quadruple"), code, 96, "quadruple")
-        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        self.assertEqual(list(cases), ["L1+L2+L3+L4", "L0+L1+L2+L3", "G0+G1+G2+L0"])
+        self.assertEqual(cases, {
+            "L1+L2+L3+L4": local_tasks[1:5],
+            "L0+L1+L2+L3": local_tasks[:4],
+            "G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))],
+        })
         for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
             result = self.run_plan(code, 96, "single", **overrides)
             self.assertNotEqual(result.returncode, 0)
@@ -580,33 +596,75 @@ class DispatchVerification(unittest.TestCase):
         local_tasks = [(99 + i, [99 + i], list(range(bounds[i], bounds[i + 1])) + globals_)
                        for i in range(7)]
         singles = self.parse_plan(self.run_plan(code, 96, "single"), code, 96, "single")
-        self.assertEqual(singles, {**{f"L{i}": [task] for i, task in enumerate(local_tasks)},
-                                   "G0": [(96, [96], list(range(96)))]})
-        for count, failure in ((2, "double"), (3, "triple")):
-            cases = self.parse_plan(self.run_plan(code, 96, failure), code, 96, failure)
-            self.assertEqual(cases, {
-                "+".join(f"L{i}" for i in range(count)): local_tasks[:count],
-                "+".join(f"G{i}" for i in range(count)): [(96, globals_[:count], list(range(96)))],
-            })
+        self.assertEqual(list(singles), ["L5", "L0"])
+        self.assertEqual(singles, {"L5": [local_tasks[5]], "L0": [local_tasks[0]]})
+        cases = self.parse_plan(self.run_plan(code, 96, "double"), code, 96, "double")
+        self.assertEqual(list(cases), ["L5+L6", "L0+L5", "L0+L1", "G0+L0"])
+        self.assertEqual(cases, {
+            "L5+L6": [(104, [104, 105], list(range(70, 96)) + globals_)],
+            "L0+L5": [(99, [99, 104], list(range(14)) + list(range(70, 83)) + globals_)],
+            "L0+L1": [(99, [99, 100], list(range(28)) + globals_)],
+            "G0+L0": [(96, [96, 99], list(range(96)))],
+        })
+        cases = self.parse_plan(self.run_plan(code, 96, "triple"), code, 96, "triple")
+        self.assertEqual(list(cases), ["L0+L5+L6", "L0+L1+L5", "L0+L1+L2", "G0+G1+G2"])
+        self.assertEqual(cases, {
+            "L0+L5+L6": [(99, [99, 104, 105], list(range(14)) + list(range(70, 96)) + globals_)],
+            "L0+L1+L5": [(99, [99, 100, 104], list(range(28)) + list(range(70, 83)) + globals_)],
+            "L0+L1+L2": [(99, [99, 100, 101], list(range(42)) + globals_)],
+            "G0+G1+G2": [(96, globals_, list(range(96)))],
+        })
         cases = self.parse_plan(self.run_plan(code, 96, "quadruple"), code, 96, "quadruple")
-        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        self.assertEqual(list(cases), ["L0+L1+L5+L6", "L0+L1+L2+L5", "L0+L1+L2+L3", "G0+G1+G2+L0"])
+        self.assertEqual(cases, {
+            "L0+L1+L5+L6": [(99, [99, 100, 104, 105], list(range(28)) + list(range(70, 96)) + globals_)],
+            "L0+L1+L2+L5": [(99, [99, 100, 101, 104], list(range(42)) + list(range(70, 83)) + globals_)],
+            "L0+L1+L2+L3": [(99, [99, 100, 101, 102], list(range(56)) + globals_)],
+            "G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))],
+        })
         for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
             result = self.run_plan(code, 96, "single", **overrides)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Invalid OLRC+ parameters", result.stdout + result.stderr)
 
     def test_alrc_plus_k96_repair_plans(self):
-        for count, failure in enumerate(("single", "double", "triple"), 1):
-            cases = self.parse_plan(self.run_plan("ALRC+", 96, failure), "ALRC+", 96, failure)
-            local_name = "+".join(f"L{i}" for i in range(count))
-            global_name = "+".join(f"G{i}" for i in range(count))
-            self.assertEqual(list(cases), [local_name, global_name])
-            self.assertEqual(cases[local_name], [
-                (99 + i, [99 + i], list(range(14 * i, 14 * (i + 1)))) for i in range(count)
-            ])
-            self.assertEqual(cases[global_name], [(96, list(range(96, 96 + count)), list(range(96)))])
+        cases = self.parse_plan(self.run_plan("ALRC+", 96, "single"), "ALRC+", 96, "single")
+        self.assertEqual(list(cases), ["L5", "L0", "G0"])
+        self.assertEqual(cases["L5"], [(104, [104], list(range(70, 83)))])
+        self.assertEqual(cases["L0"], [(99, [99], list(range(14)))])
+        self.assertEqual(cases["G0"], [(96, [96], list(range(96)))])
+
+        cases = self.parse_plan(self.run_plan("ALRC+", 96, "double"), "ALRC+", 96, "double")
+        self.assertEqual(list(cases), ["L5+L6", "L0+L5", "L0+L1", "G0+G1"])
+        l0 = (99, [99], list(range(14)))
+        l1 = (100, [100], list(range(14, 28)))
+        l5 = (104, [104], list(range(70, 83)))
+        l6 = (105, [105], list(range(83, 96)))
+        self.assertEqual(cases, {
+            "L5+L6": [l5, l6],
+            "L0+L5": [l0, l5],
+            "L0+L1": [l0, l1],
+            "G0+G1": [(96, [96, 97], list(range(96)))],
+        })
+
+        cases = self.parse_plan(self.run_plan("ALRC+", 96, "triple"), "ALRC+", 96, "triple")
+        self.assertEqual(list(cases), ["L0+L5+L6", "L0+L1+L5", "L0+L1+L2", "G0+G1+G2"])
+        l2 = (101, [101], list(range(28, 42)))
+        self.assertEqual(cases, {
+            "L0+L5+L6": [l0, l5, l6],
+            "L0+L1+L5": [l0, l1, l5],
+            "L0+L1+L2": [l0, l1, l2],
+            "G0+G1+G2": [(96, [96, 97, 98], list(range(96)))],
+        })
         cases = self.parse_plan(self.run_plan("ALRC+", 96, "quadruple"), "ALRC+", 96, "quadruple")
-        self.assertEqual(cases, {"G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))]})
+        self.assertEqual(list(cases), ["L0+L1+L5+L6", "L0+L1+L2+L5", "L0+L1+L2+L3", "G0+G1+G2+L0"])
+        l3 = (102, [102], list(range(42, 56)))
+        self.assertEqual(cases, {
+            "L0+L1+L5+L6": [l0, l1, l5, l6],
+            "L0+L1+L2+L5": [l0, l1, l2, l5],
+            "L0+L1+L2+L3": [l0, l1, l2, l3],
+            "G0+G1+G2+L0": [(96, [96, 97, 98, 99], list(range(96)))],
+        })
         for overrides in ({"configured_k": 64}, {"r": 2}, {"z": 4}):
             result = self.run_plan("ALRC+", 96, "single", **overrides)
             self.assertNotEqual(result.returncode, 0)
