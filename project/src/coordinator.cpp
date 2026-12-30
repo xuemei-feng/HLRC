@@ -2973,134 +2973,98 @@ bool CoordinatorImpl::degraded_read_one_block(int stripe_id,
                                               int failed_block_id,
                                               std::string client_ip,
                                               int client_port) {
-  Stripe &t_stripe = m_stripe_table[stripe_id];
-  auto plan = ECProject::get_recovery_group_and_block_ids(
-      m_sys_config->CodeType, m_sys_config->k, m_sys_config->r, m_sys_config->z,
-      failed_block_id);
-  grpc::Status status;
-
-  if (!plan.empty()) {
-    if (plan.size() == 1) {
-      int group_id = plan[0].first;
-      const std::vector<int> &block_ids = plan[0].second;
-      int chosen_node_id = get_node_id_by_group_id(t_stripe, group_id);
-      std::string chosen_proxy =
-          m_node_table[chosen_node_id].proxy_ip + ":" +
-          std::to_string(m_node_table[chosen_node_id].proxy_port);
-      grpc::ClientContext recovery_context;
-      proxy_proto::RecoveryRequest recovery_request;
-      proxy_proto::DegradedReadReply degraded_read_reply;
-      recovery_request.set_failed_block_id(failed_block_id);
-      recovery_request.set_failed_block_key(
-          t_stripe.blocks[failed_block_id]->block_key);
-      recovery_request.set_replaced_node_ip(client_ip);
-      recovery_request.set_replaced_node_port(client_port);
-      recovery_request.set_cross_rack_num(0);
-      add_block_list_to_recovery_request(t_stripe, block_ids,
-                                         &recovery_request);
-      status = m_proxy_ptrs[chosen_proxy]->degradedRead2Client(
-          &recovery_context, recovery_request, &degraded_read_reply);
-      if (status.ok()) {
-        std::cout << "[Coordinator] degraded read of " << stripe_id << "_"
-                  << failed_block_id << " success!" << std::endl;
-        return true;
-      }
-      std::cout << "[Coordinator] degraded read of " << stripe_id << "_"
-                << failed_block_id << " failed!" << std::endl;
-      return false;
-    }
-    int dest_group_id = t_stripe.blocks[failed_block_id]->map2group;
-    int dest_node_id = get_node_id_by_group_id(t_stripe, dest_group_id);
-    std::string dest_proxy_ip = m_node_table[dest_node_id].proxy_ip;
-    int dest_proxy_port = m_node_table[dest_node_id].proxy_port;
-    std::vector<std::string> chosen_proxies;
-    for (size_t i = 0; i < plan.size(); i++)
-      chosen_proxies.push_back(
-          m_node_table[get_node_id_by_group_id(t_stripe, plan[i].first)]
-              .proxy_ip +
-          ":" +
-          std::to_string(
-              m_node_table[get_node_id_by_group_id(t_stripe, plan[i].first)]
-                  .proxy_port));
-    std::vector<std::thread> threads;
-    int cross_rack_num = 0;
-    for (size_t i = 0; i < plan.size(); i++) {
-      if (plan[i].first == dest_group_id)
-        continue;
-      std::vector<int> block_ids = plan[i].second;
-      std::string proxy_key = chosen_proxies[i];
-      threads.push_back(
-          std::thread([this, &t_stripe, proxy_key, block_ids, failed_block_id,
-                       dest_proxy_ip, dest_proxy_port]() {
-            grpc::ClientContext degraded_read_context;
-            proxy_proto::DegradedReadRequest degraded_read_request;
-            proxy_proto::DegradedReadReply degraded_read_reply;
-            degraded_read_request.set_clientip(dest_proxy_ip);
-            degraded_read_request.set_clientport(dest_proxy_port +
-                                                 ECProject::PROXY_PORT_SHIFT);
-            degraded_read_request.set_failed_block_id(failed_block_id);
-            degraded_read_request.set_failed_block_key(
-                t_stripe.blocks[failed_block_id]->block_key);
-            add_block_list_to_degraded_read_request(t_stripe, block_ids,
-                                                    &degraded_read_request);
-            grpc::Status st = m_proxy_ptrs[proxy_key]->degradedRead(
-                &degraded_read_context, degraded_read_request,
-                &degraded_read_reply);
-            if (st.ok())
-              std::cout << "[Coordinator] partial degraded read of "
-                        << failed_block_id << " success!" << std::endl;
-            else
-              std::cout << "[Coordinator] partial degraded read of "
-                        << failed_block_id << " failed!" << std::endl;
-          }));
-      cross_rack_num++;
-    }
-    std::vector<int> dest_block_ids;
-    for (size_t i = 0; i < plan.size(); i++)
-      if (plan[i].first == dest_group_id) {
-        dest_block_ids = plan[i].second;
-        break;
-      }
-    threads.push_back(std::thread([this, &t_stripe, dest_proxy_ip,
-                                   dest_proxy_port, stripe_id, failed_block_id,
-                                   client_ip, client_port, cross_rack_num,
-                                   dest_group_id, dest_block_ids, &plan]() {
-      grpc::ClientContext recovery_context;
-      proxy_proto::RecoveryRequest recovery_request;
-      proxy_proto::DegradedReadReply recovery_reply;
-      recovery_request.set_failed_block_id(failed_block_id);
-      recovery_request.set_failed_block_key(
-          t_stripe.blocks[failed_block_id]->block_key);
-      recovery_request.set_replaced_node_ip(client_ip);
-      recovery_request.set_replaced_node_port(client_port);
-      recovery_request.set_cross_rack_num(cross_rack_num);
-      for (size_t i = 0; i < plan.size(); i++)
-        if (plan[i].first != dest_group_id) {
-          int cid = get_node_id_by_group_id(t_stripe, plan[i].first);
-          recovery_request.add_proxyip(m_node_table[cid].proxy_ip);
-          recovery_request.add_proxyport(m_node_table[cid].proxy_port);
-        }
-      add_block_list_to_recovery_request(t_stripe, dest_block_ids,
-                                         &recovery_request);
-      grpc::Status st =
-          m_proxy_ptrs[dest_proxy_ip + ":" + std::to_string(dest_proxy_port)]
-              ->degradedRead2Client(&recovery_context, recovery_request,
-                                    &recovery_reply);
-      if (st.ok())
-        std::cout << "[Coordinator] degraded read of " << stripe_id << "_"
-                  << failed_block_id << " success!" << std::endl;
-      else
-        std::cout << "[Coordinator] degraded read of " << stripe_id << "_"
-                  << failed_block_id << " failed!" << std::endl;
-    }));
-    for (size_t i = 0; i < threads.size(); i++)
-      threads[i].join();
-    return true;
+  auto stripe_it = m_stripe_table.find(stripe_id);
+  if (stripe_it == m_stripe_table.end()) {
+    std::cout << "[Coordinator] degraded read: stripe " << stripe_id
+              << " does not exist" << std::endl;
+    return false;
   }
-  std::cout << "[Coordinator] degraded_read_one_block: "
-               "get_recovery_group_and_block_ids returned empty"
-            << std::endl;
-  return false;
+
+  Stripe &stripe = stripe_it->second;
+  if (failed_block_id < 0 ||
+      failed_block_id >= static_cast<int>(stripe.blocks.size())) {
+    std::cout << "[Coordinator] degraded read: invalid failed block "
+              << failed_block_id << std::endl;
+    return false;
+  }
+
+  SingleBlockRecoveryPlan plan;
+  if (!get_min_single_block_recovery_plan(
+          stripe.k, stripe.r, stripe.z, m_sys_config->CodeType,
+          failed_block_id, {failed_block_id}, plan)) {
+    std::cout << "[Coordinator] degraded read: cannot build centralized "
+                 "single-block recovery plan for block "
+              << failed_block_id << std::endl;
+    return false;
+  }
+
+  Block *failed_block = stripe.blocks[failed_block_id];
+  const int failed_node_id = failed_block->map2node;
+  std::vector<int> source_node_ids;
+  source_node_ids.reserve(plan.source_block_ids.size());
+  for (int source_id : plan.source_block_ids)
+    source_node_ids.push_back(stripe.blocks[source_id]->map2node);
+
+  std::vector<int> healthy_node_ids;
+  for (const auto &entry : m_node_table)
+    if (entry.first != failed_node_id)
+      healthy_node_ids.push_back(entry.first);
+
+  int receiver_node_id = -1;
+  try {
+    RepairBoost::RepairTask task{0, stripe_id, failed_block_id,
+                                 source_node_ids};
+    const auto scheduling = RepairBoost::assign_repair_workers(
+        {task}, failed_node_id, healthy_node_ids,
+        static_cast<uint64_t>(failed_block->block_size));
+    receiver_node_id = scheduling.assignments.front().worker_node_id;
+  } catch (const std::exception &error) {
+    std::cout << "[Coordinator] degraded read worker scheduling failed: "
+              << error.what() << std::endl;
+    return false;
+  }
+
+  proxy_proto::RecoveryRequest request;
+  request.set_failed_block_id(failed_block_id);
+  request.set_failed_block_key(failed_block->block_key);
+  request.set_replaced_node_ip(client_ip);
+  request.set_replaced_node_port(client_port);
+  request.set_cross_rack_num(0);
+  request.set_send_to_client(true);
+  for (int source_id : plan.source_block_ids) {
+    Block *source_block = stripe.blocks[source_id];
+    const int source_node_id = source_block->map2node;
+    request.add_custom_source_block_ids(source_id);
+    request.add_blockids(source_id);
+    request.add_blockkeys(source_block->block_key);
+    request.add_source_proxy_ips(m_node_table[source_node_id].proxy_ip);
+    request.add_source_proxy_ports(m_node_table[source_node_id].proxy_port);
+  }
+
+  const Node &receiver = m_node_table[receiver_node_id];
+  const std::string endpoint =
+      receiver.proxy_ip + ":" + std::to_string(receiver.proxy_port);
+  auto proxy_it = m_proxy_ptrs.find(endpoint);
+  if (proxy_it == m_proxy_ptrs.end()) {
+    std::cout << "[Coordinator] degraded read worker is not registered: "
+              << endpoint << std::endl;
+    return false;
+  }
+
+  std::cout << "[Coordinator] centralized degraded read worker "
+            << receiver_node_id << " for stripe " << stripe_id << " block "
+            << failed_block_id << " with " << plan.source_block_ids.size()
+            << " raw source blocks" << std::endl;
+  grpc::ClientContext context;
+  proxy_proto::RecoveryReply reply;
+  grpc::Status status =
+      proxy_it->second->recovery(&context, request, &reply);
+  if (!status.ok()) {
+    std::cout << "[Coordinator] centralized degraded read failed: "
+              << status.error_message() << std::endl;
+    return false;
+  }
+  return true;
 }
 
 bool CoordinatorImpl::degraded_read_one_block_for_workload(
@@ -4277,6 +4241,162 @@ bool CoordinatorImpl::execute_global_degraded_read_to_client(
   return true;
 }
 
+// Centralized whole-stripe degraded read. A single failure uses the minimum
+// local-group equation. Multiple failures use one joint global equation. In
+// both cases each raw helper block is fetched exactly once by one recovery
+// proxy; reconstructed outputs are tagged with their data-block ids and sent
+// directly to the client without write-back.
+bool CoordinatorImpl::execute_centralized_degraded_read_to_client(
+    int stripe_id, const std::vector<int> &failed_data_block_ids,
+    std::string client_ip, int client_port) {
+  auto stripe_it = m_stripe_table.find(stripe_id);
+  if (stripe_it == m_stripe_table.end() || failed_data_block_ids.empty())
+    return false;
+  Stripe &stripe = stripe_it->second;
+
+  std::vector<int> failed = failed_data_block_ids;
+  std::sort(failed.begin(), failed.end());
+  if (std::adjacent_find(failed.begin(), failed.end()) != failed.end()) {
+    std::cout << "[Coordinator] centralized stripe read has duplicate failures"
+              << std::endl;
+    return false;
+  }
+  for (int bid : failed)
+    if (bid < 0 || bid >= stripe.k) {
+      std::cout << "[Coordinator] centralized stripe read only accepts data "
+                   "block ids; invalid id "
+                << bid << std::endl;
+      return false;
+    }
+
+  std::vector<int> source_ids;
+  const char *equation = nullptr;
+  if (failed.size() == 1) {
+    SingleBlockRecoveryPlan plan;
+    if (!get_min_single_block_recovery_plan(
+            stripe.k, stripe.r, stripe.z, m_sys_config->CodeType, failed[0],
+            failed, plan)) {
+      std::cout << "[Coordinator] centralized stripe read cannot build local "
+                   "plan for block "
+                << failed[0] << std::endl;
+      return false;
+    }
+    source_ids = std::move(plan.source_block_ids);
+    equation = "local";
+  } else {
+    int rows = 0;
+    int cols = 0;
+    if (!ECProject::get_global_decode_plan(
+            stripe.k, stripe.r, stripe.z, m_sys_config->CodeType, failed,
+            source_ids, nullptr, nullptr, rows, cols, &failed)) {
+      std::cout << "[Coordinator] centralized stripe read cannot build joint "
+                   "global plan for "
+                << failed.size() << " failures" << std::endl;
+      return false;
+    }
+    equation = "joint-global";
+  }
+
+  // The planner normally returns unique ids. Preserve its matrix order while
+  // defensively removing duplicates so no helper block crosses the network
+  // more than once.
+  std::vector<int> unique_sources;
+  unique_sources.reserve(source_ids.size());
+  std::unordered_set<int> seen_sources;
+  const std::unordered_set<int> failed_set(failed.begin(), failed.end());
+  for (int source_id : source_ids) {
+    if (source_id < 0 ||
+        source_id >= static_cast<int>(stripe.blocks.size()) ||
+        failed_set.count(source_id)) {
+      std::cout << "[Coordinator] centralized stripe read produced invalid "
+                   "source id "
+                << source_id << std::endl;
+      return false;
+    }
+    if (seen_sources.insert(source_id).second)
+      unique_sources.push_back(source_id);
+  }
+  source_ids.swap(unique_sources);
+  if (source_ids.empty())
+    return false;
+
+  // For one failure, use the same RepairBoost worker assignment as standalone
+  // D0 degraded read. For joint recovery, use the first failed block's proxy as
+  // the single reconstruction point, matching global repair's destination.
+  int worker_node_id = stripe.blocks[failed[0]]->map2node;
+  if (failed.size() == 1) {
+    const int failed_node_id = worker_node_id;
+    std::vector<int> source_node_ids;
+    source_node_ids.reserve(source_ids.size());
+    for (int source_id : source_ids)
+      source_node_ids.push_back(stripe.blocks[source_id]->map2node);
+    std::vector<int> healthy_node_ids;
+    for (const auto &entry : m_node_table)
+      if (entry.first != failed_node_id)
+        healthy_node_ids.push_back(entry.first);
+    try {
+      RepairBoost::RepairTask task{0, stripe_id, failed[0], source_node_ids};
+      const auto scheduling = RepairBoost::assign_repair_workers(
+          {task}, failed_node_id, healthy_node_ids,
+          static_cast<uint64_t>(stripe.blocks[failed[0]]->block_size));
+      worker_node_id = scheduling.assignments.front().worker_node_id;
+    } catch (const std::exception &error) {
+      std::cout << "[Coordinator] centralized stripe read worker scheduling "
+                   "failed: "
+                << error.what() << std::endl;
+      return false;
+    }
+  }
+
+  auto worker_it = m_node_table.find(worker_node_id);
+  if (worker_it == m_node_table.end())
+    return false;
+  const std::string worker_endpoint =
+      worker_it->second.proxy_ip + ":" +
+      std::to_string(worker_it->second.proxy_port);
+  auto proxy_it = m_proxy_ptrs.find(worker_endpoint);
+  if (proxy_it == m_proxy_ptrs.end()) {
+    std::cout << "[Coordinator] centralized stripe read worker is not "
+                 "registered: "
+              << worker_endpoint << std::endl;
+    return false;
+  }
+
+  proxy_proto::RecoveryRequest request;
+  request.set_send_to_client(true);
+  request.set_replaced_node_ip(client_ip);
+  request.set_replaced_node_port(client_port);
+  request.set_cross_rack_num(0);
+  // Use failed_block_ids even for one output so the proxy emits the block-id
+  // prefix required by whole-stripe assembly at the client.
+  for (int failed_id : failed)
+    request.add_failed_block_ids(failed_id);
+  for (int source_id : source_ids) {
+    Block *source = stripe.blocks[source_id];
+    const Node &owner = m_node_table[source->map2node];
+    request.add_custom_source_block_ids(source_id);
+    request.add_blockids(source_id);
+    request.add_blockkeys(source->block_key);
+    request.add_source_proxy_ips(owner.proxy_ip);
+    request.add_source_proxy_ports(owner.proxy_port);
+  }
+
+  std::cout << "[Coordinator] centralized stripe degraded read: stripe="
+            << stripe_id << " failures=" << failed.size()
+            << " equation=" << equation << " unique_raw_helpers="
+            << source_ids.size() << " worker=" << worker_node_id << std::endl;
+  grpc::ClientContext context;
+  proxy_proto::RecoveryReply reply;
+  const grpc::Status status =
+      proxy_it->second->recovery(&context, request, &reply);
+  if (!status.ok()) {
+    std::cout << "[Coordinator] centralized stripe degraded read failed: "
+              << status.error_message() << std::endl;
+    return false;
+  }
+  return true;
+}
+
 // Decide whether the leftover block(s) can be locally filled in phase 2.
 // Requires that all leftover blocks share one local group whose local parity
 // block(s) survive (are NOT on the failed rack). Fills local_parity_ids and
@@ -4670,36 +4790,17 @@ void CoordinatorImpl::maintenance_read_driver(
   for (auto &th : survivor_threads)
     th.detach();
 
-  // 2) Reconstruct the failed rack's data blocks in memory and stream them to
-  // the client.
-  //    (No disk write-back.) Phase 1 reconstructs the cross-group global batch
-  //    (N-1/N-2) in the dest proxy's memory; phase 2 in-memory local-fills the
-  //    leftover block(s), reading only the local parity anew and reusing the
-  //    surviving siblings' partials from the same round.
-  std::vector<int> leftover;
-  {
-    std::unordered_set<int> batch_set(global_batch_block_ids.begin(),
-                                      global_batch_block_ids.end());
-    for (int bid : failed_data_block_ids)
-      if (!batch_set.count(bid))
-        leftover.push_back(bid);
-  }
-  std::cout << "[Coordinator] maintenance read stripe " << stripe_id << ": "
-            << failed_data_block_ids.size()
-            << " failed data block(s); global batch "
-            << global_batch_block_ids.size() << ", local fill "
-            << leftover.size()
-            << (fell_back ? " [FELL BACK to all-global]" : " [two-phase]")
-            << std::endl;
+  // 2) Reconstruct failed data blocks at one recovery proxy and stream them
+  // to the client. The legacy global-batch/fallback arguments are retained in
+  // the RPC shape but are intentionally ignored by this centralized path.
+  (void)global_batch_block_ids;
+  (void)fell_back;
+  std::cout << "[Coordinator] centralized maintenance read stripe " << stripe_id
+            << ": " << failed_data_block_ids.size()
+            << " failed data block(s)" << std::endl;
 
-  bool success;
-  if (fell_back)
-    success = execute_global_degraded_read_to_client(
-        stripe_id, failed_data_block_ids, client_ip, client_port);
-  else
-    success = execute_two_phase_degraded_read_to_client(
-        stripe_id, failed_data_block_ids, global_batch_block_ids, leftover,
-        client_ip, client_port);
+  const bool success = execute_centralized_degraded_read_to_client(
+      stripe_id, failed_data_block_ids, client_ip, client_port);
   if (!success)
     std::cout << "[Coordinator] maintenance read stripe " << stripe_id
               << " reconstruction failed!" << std::endl;
@@ -4723,31 +4824,12 @@ grpc::Status CoordinatorImpl::maintenanceReadStripe(
   for (int i = 0; i < request->global_batch_block_ids_size(); i++)
     global_batch.push_back(request->global_batch_block_ids(i));
 
-  // Decide synchronously whether the two-phase local fill is feasible, so the
-  // client can report (in the RPC reply) whether the measured run used the
-  // two-phase scheme or fell back.
-  std::vector<int> leftover;
-  {
-    std::unordered_set<int> batch_set(global_batch.begin(), global_batch.end());
-    for (int bid : failed_data)
-      if (!batch_set.count(bid))
-        leftover.push_back(bid);
-  }
-  bool fell_back = false;
-  std::string note;
-  {
-    std::vector<int> local_parity_ids, surviving_siblings;
-    if (global_batch.empty()) {
-      fell_back = true;
-      note = "no global batch (pure local recovery); using all-global path";
-    } else if (!plan_maintenance_local_fill(stripe_id, failed_data, leftover,
-                                            local_parity_ids,
-                                            surviving_siblings, note)) {
-      fell_back = true;
-    }
-  }
-  replyClient->set_maintenance_fell_back(fell_back);
-  replyClient->set_maintenance_note(note);
+  // The centralized path chooses a local equation for one failure and a joint
+  // global equation for multiple failures; it does not use the legacy
+  // two-phase fallback protocol.
+  const bool fell_back = false;
+  replyClient->set_maintenance_fell_back(false);
+  replyClient->set_maintenance_note("centralized raw-helper recovery");
 
   // Dispatch the work and return immediately so the client can start accepting
   // the streamed blocks (the proxies connect back to the client and would

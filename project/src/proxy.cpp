@@ -2744,7 +2744,7 @@ namespace ECProject
             recovery_request->source_proxy_ports_size() != source_num ||
             recovery_request->blockkeys_size() != source_num ||
             recovery_request->blockids_size() != source_num || output_num <= 0 ||
-            (multi_output &&
+            (multi_output && !recovery_request->send_to_client() &&
              (recovery_request->custom_failed_block_keys_size() != output_num ||
               recovery_request->custom_target_proxy_ips_size() != output_num ||
               recovery_request->custom_target_proxy_ports_size() != output_num)))
@@ -2932,6 +2932,66 @@ namespace ECProject
         }
         for (char *buffer : source_bufs)
           std::free(buffer);
+
+        if (recovery_request->send_to_client())
+        {
+          if (recovery_request->replaced_node_ip().empty() ||
+              recovery_request->replaced_node_port() <= 0)
+          {
+            std::free(recovered);
+            return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                                "invalid degraded-read client target");
+          }
+          auto send_output = [this, recovery_request, recovered, multi_output,
+                              &failed_ids](int output_index) {
+            try
+            {
+              asio::io_context send_context;
+              asio::ip::tcp::resolver resolver(send_context);
+              asio::ip::tcp::socket socket(send_context);
+              asio::connect(socket, resolver.resolve(
+                  recovery_request->replaced_node_ip(),
+                  std::to_string(recovery_request->replaced_node_port())));
+              asio::error_code error;
+              if (multi_output)
+              {
+                const uint32_t block_id = static_cast<uint32_t>(
+                    failed_ids[static_cast<size_t>(output_index)]);
+                asio::write(socket, asio::buffer(&block_id, sizeof(block_id)),
+                            error);
+              }
+              if (!error)
+                asio::write(
+                    socket,
+                    asio::buffer(
+                        recovered + static_cast<size_t>(output_index) *
+                                        m_sys_config->BlockSize,
+                        m_sys_config->BlockSize),
+                    error);
+              asio::error_code ignored;
+              socket.shutdown(asio::ip::tcp::socket::shutdown_send, ignored);
+              socket.close(ignored);
+              return !error;
+            }
+            catch (const std::exception &error)
+            {
+              std::cerr << "Degraded-read client send failed: " << error.what()
+                        << std::endl;
+              return false;
+            }
+          };
+
+          std::vector<std::function<bool()>> send_jobs;
+          send_jobs.reserve(static_cast<size_t>(output_num));
+          for (int i = 0; i < output_num; ++i)
+            send_jobs.emplace_back([send_output, i] { return send_output(i); });
+          const bool all_sent = run_recovery_jobs(send_jobs);
+          std::free(recovered);
+          if (!all_sent)
+            return grpc::Status(grpc::StatusCode::INTERNAL,
+                                "failed to send reconstructed blocks to client");
+          return grpc::Status::OK;
+        }
 
         std::vector<std::function<bool()>> write_jobs;
         write_jobs.reserve(static_cast<size_t>(output_num));

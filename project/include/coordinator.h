@@ -195,6 +195,12 @@ namespace ECProject
     // blocks at the dest proxy, streamed back to the client in memory (no disk write-back).
     bool execute_global_degraded_read_to_client(int stripe_id, const std::vector<int> &all_failed,
                                                 std::string client_ip, int client_port);
+    // Centralized degraded read: transfer every unique raw helper block once to one
+    // recovery proxy, reconstruct locally (single-block local equation or multi-block
+    // global equation), then stream reconstructed blocks to the client.
+    bool execute_centralized_degraded_read_to_client(
+        int stripe_id, const std::vector<int> &failed_data_block_ids,
+        std::string client_ip, int client_port);
     // Maintenance-robust read (preferred two-phase path): reconstruct the global-batch (N-1/N-2)
     // in dest memory AND, in the same round, in-memory local-fill the leftover block(s) using the
     // surviving local-group siblings' partials + the directly-read local parity, then stream the
